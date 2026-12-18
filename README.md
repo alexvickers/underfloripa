@@ -113,6 +113,13 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Title, description and canonical URL per city.
 - [ ] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
+#### Phase 5: Event import
+
+- [ ] "Importar evento" box on the Add Event screen: paste the text of a ticket page or upload the event flyer.
+- [ ] Claude (reusing the Revisor plugin's API setup) extracts title, lineup, date, doors time, venue, city, age rating, ticket link and cover image into a **draft** event, matching an existing venue or proposing a new one.
+- [ ] Clear errors and a manual fallback; nothing is published without review.
+- [ ] Per-vendor "paste the link" adapters only where the vendor offers public data or an official API (101 Tickets does not: its event data sits behind a private API).
+
 #### Open questions (events)
 
 - Should past event pages stay public and indexable?
