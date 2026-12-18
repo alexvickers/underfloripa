@@ -116,7 +116,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 #### Phase 5: Event import
 
 - [ ] "Importar evento" box on the Add Event screen: paste a ticket page link, or paste the page text / upload the flyer.
-- [ ] With a link, WordPress fetches the page server-side. This works for vendors that render event data in the HTML (checked: Pensa no Evento, Shotgun, Meaple, Clube do Ingresso, Fastix). JavaScript-only or bot-protected sites (checked: 101 Tickets, Livepass, Blueticket) fall back to pasted text or the flyer.
+- [ ] With a link, WordPress fetches the page server-side. This works for vendors that render event data in the HTML (checked: Pensa no Evento, Shotgun, Meaple, Clube do Ingresso, Fastix). JavaScript-only or bot-protected sites (checked: 101 Tickets, Livepass, Blueticket, Q2 Ingressos) fall back to pasted text or the flyer.
 - [ ] Claude (reusing the Revisor plugin's API setup) extracts title, lineup, date, doors time, venue, address, city, age rating, ticket link and cover image into a **draft** event, matching an existing venue (by name or address, since one address can host several venue names) or proposing a new one. One extractor for all vendors, no per-site scraping code.
 - [ ] Download the cover image into the media library as the featured image.
 - [ ] Clear errors and a manual fallback; nothing is published without review.
