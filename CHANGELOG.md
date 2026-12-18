@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
-- **Repo**: `README.md` describing the theme, the events plugin and the roadmap.
+- **Repo**: `README.md` describing the theme, the events plugin, the events plugin roadmap and the website roadmap.
 - **Repo**: `CHANGELOG.md` (this file).
 - **Repo**: `CLAUDE.md` with working conventions for this repository.
 

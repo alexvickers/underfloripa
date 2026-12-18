@@ -75,14 +75,16 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-### Phase 1: Bug fixes
+### Events plugin
+
+#### Phase 1: Bug fixes
 
 - [ ] Show drafts, pending and scheduled events in the admin list again (only Past Events should be hidden by default).
 - [ ] Event Details block: read `free_event` and `ticket_office` from each event, not from the article it sits in.
 - [ ] Archiving cron: use the site's local date (`current_time`) instead of UTC, so tonight's shows aren't marked past at 9 PM.
 - [ ] Register the `past_event` status once (it is registered twice with opposite settings).
 
-### Phase 2: Cleanup
+#### Phase 2: Cleanup
 
 - [ ] Remove the `event_status` conditions from the widget and AJAX queries (no such field exists).
 - [ ] Remove the widget's second "fill up to 5" query, which never adds anything.
@@ -91,7 +93,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Remove redundant code: `remove_post_type_support('event', 'editor')`, `setlocale`, the unused jQuery dependency.
 - [ ] Use or delete the `is_festival`, `show_opening` and `show_tour` fields.
 
-### Phase 3: Polish
+#### Phase 3: Polish
 
 - [ ] Send and verify the nonce in the widget's AJAX filter.
 - [ ] Load the widget script only on pages that show the widget.
@@ -102,7 +104,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Link "Ver mais eventos" with `get_post_type_archive_link('event')`.
 - [ ] Bump the plugin to 1.3.
 
-### Phase 4: City filter on the agenda page
+#### Phase 4: City filter on the agenda page
 
 - [ ] City parameter in the agenda URL (for example `/agenda/?cidade=florianopolis`).
 - [ ] Filter the agenda query in `archive-event.php` by city, through the shared helper.
@@ -111,9 +113,59 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Title, description and canonical URL per city.
 - [ ] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
-### Open questions
+#### Open questions (events)
 
 - Should past event pages stay public and indexable?
 - Use or delete the three unused event checkboxes?
 - City URL format: `?cidade=florianopolis` or `/agenda/florianopolis/`?
 - Is there a staging site for testing each phase?
+
+### Website
+
+Collected from the site review of November 2026 (home page, a review page, the album review ACF group). Items marked *outside the repo* are WordPress settings or third-party plugins, not code here.
+
+#### Phase A: Quick fixes
+
+- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme, so it is likely a plugin or SEO setting.
+- [ ] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). Not in the theme either.
+- [ ] Twitter card `summary_large_image` and a branded 1200×630 default share image instead of the stock photo. *Outside the repo (Rank Math).*
+- [ ] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). *Outside the repo (Rank Math).*
+- [ ] Replace the "Não perca nada" image banner with real text and a button.
+- [ ] Tidy social links: `facebook.com` instead of `web.facebook.com`, no tracking parameter on WhatsApp, `aria-label` on icon links.
+- [ ] Add a "Sobre / Contato / Envie seu material" page and link it in the footer.
+- [ ] Deactivate the WPGatsby and WPGraphQL plugins (the Gatsby front end is shelved). *Outside the repo.*
+
+#### Phase B: Home page and navigation
+
+- [ ] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories (offset or a different source for each).
+- [ ] Group the 12 top-level menu items; clarify "Música" versus "Resenhas".
+- [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]".
+- [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (ties into events Phase 4).
+
+#### Phase C: Album reviews
+
+The field group and block changes below were drafted in November (`acf-album-details.json`, `album-review.php`, `review-title.php` in the project files) but are not in the repo yet.
+
+- [ ] Album Details field group: remove `media_type` and the GraphQL settings; `Nota` required, 0 to 10, step 0.1, no default; album and artist names required; Portuguese labels and help text.
+- [ ] Add a required `release_year` field and show "Ano:" in the block.
+- [ ] Block: hide empty lines, `aria-label` on the score, keep the dot decimal. Decide one order for the heading ("Album - Artist" today, titles use "Artist – Album").
+- [ ] Generate review titles as "Artist – Album (Year)" on save, and normalize old "Resenha: …" titles with redirects.
+- [ ] Fix the album art conditionals in `single.php`, which have never worked properly (consider `has_block('acf/album-review')`).
+- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), genre and country as taxonomies, standout tracks, a meta description field.
+- [ ] "Outras Resenhas": related by genre or tag instead of random posts from the same category (`inc/related-posts.php`).
+- [ ] `MusicAlbum` / `Review` structured data from the fields.
+
+#### Phase D: Instagram carousel generator
+
+Goal: after publishing a review, the three-slide carousel and caption are ready to download and upload to Buffer by hand.
+
+- [ ] Post-level fields for headline (40 characters), blurb (300 characters), similar artists (up to 5), caption and two band photos; featured image as the cover.
+- [ ] Fill those fields by pasting ChatGPT's JSON, or with a "Preencher com IA" button that calls the Claude API.
+- [ ] "Gerar posts do Instagram" button: renders three 1080×1350 JPEGs with Imagick from the Canva backgrounds, checks text lengths first, saves them to the media library, and shows a copy button for the caption.
+- Blocked on: Canva backgrounds exported without dynamic elements (plus brush strokes on black), confirmed font names (Bebas Neue and Special Elite?), and Imagick on the host.
+
+#### Open questions (website)
+
+- Should the Revisor proofreading plugin move into this repo, so it is versioned with the rest?
+- Paste ChatGPT output or a built-in Claude button for the carousel text?
+- Which of the old review titles should be renamed, and is a redirect plugin already in use?
