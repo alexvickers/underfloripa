@@ -13,7 +13,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## Baseline (2026-12-18)
 
-Versions in production when this changelog started. Earlier history is in the git log.
+Versions in the code when this changelog started. Earlier history is in the git log.
 
 - **Theme**: 1.1.1
 - **Events**: 1.2

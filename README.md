@@ -13,7 +13,7 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 
 ## Requirements
 
-- WordPress with PHP 8.x
+- WordPress
 - [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin)
 - [Rank Math SEO](https://rankmath.com/) (breadcrumbs in the theme, titles and descriptions for events)
 
