@@ -76,16 +76,18 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
+**Status (2026-12-18):** events plugin Phases 1 and 2 are merged (#39, #40), not yet released as a new version. Next up: Phase 3. The website roadmap has not started.
+
 ### Events plugin
 
-#### Phase 1: Bug fixes
+#### Phase 1: Bug fixes (done, #39)
 
 - [x] Show drafts, pending and scheduled events in the admin list again (only Past Events should be hidden by default).
 - [x] Event Details block: read `free_event` and `ticket_office` from each event, not from the article it sits in.
 - [x] Archiving cron: use the site's local date (`current_time`) instead of UTC, so tonight's shows aren't marked past at 9 PM.
 - [x] Register the `past_event` status once (it is registered twice with opposite settings).
 
-#### Phase 2: Cleanup
+#### Phase 2: Cleanup (done except the unused fields, #40)
 
 - [x] Remove the `event_status` conditions from the widget and AJAX queries (no such field exists).
 - [x] Remove the widget's second "fill up to 5" query, which never adds anything.
@@ -128,7 +130,7 @@ Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, 
 #### Open questions (events)
 
 - Should past event pages stay public and indexable?
-- Use or delete the three unused event checkboxes?
+- Use or delete the three unused event checkboxes (`is_festival`, `show_opening`, `show_tour`)?
 - City URL format: `?cidade=florianopolis` or `/agenda/florianopolis/`?
 - Is there a staging site for testing each phase?
 

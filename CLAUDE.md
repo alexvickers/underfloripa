@@ -18,12 +18,22 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Escape all output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`) and sanitize all input. AJAX handlers verify a nonce.
 - Dates: use `current_time()`, never `date()`, so the site's timezone (America/Sao_Paulo) applies. ACF stores `event_date` as `Ymd`.
 - ACF field groups for the events plugin live in `wp-content/plugins/underfloripa-events/acf-json/`. Change fields in the WordPress admin with ACF's JSON sync, or edit the JSON and bump its `modified` value.
+- Events queries go through `includes/helpers.php` (`uf_get_upcoming_events_query_args()`, `uf_get_city_meta_query()`, `uf_get_venue_city_name()`, `uf_render_widget_event_item()`). Extend these rather than writing a new event query. Theme code that calls them checks `function_exists()` first.
+- When an event changes something the widget shows, make sure `uf_clear_upcoming_event_cache()` still clears the caches (`uf_cities_with_upcoming_events`, `uf_widget_event_ids_<Ymd>`).
 - Theme styles are Sass in `sass/`, compiled with Gulp to `css/` (not committed). Do not edit `css/` by hand.
+
+## Decisions to respect
+
+- Event import (roadmap Phase 5) is link-only: no pasted text or flyer fallback. It lists the supported ticket sites and shows a clear error for any other link.
+- Never use credentials or private APIs found in a third-party site's client code (for example 101 Tickets). Only public page content or an official API.
+- Score display in album reviews keeps the dot decimal (9.1). The Gatsby/GraphQL export is shelved.
 
 ## Testing
 
 - There are no automated tests yet. Before opening a pull request, run `php -l` on every changed PHP file.
 - In the pull request, list what to check by hand on the site (admin screens, agenda, widget, single event).
+- Changelog lines end with the pull request number, for example `(#40)`.
+- If a pull request depends on another unmerged one, base it on that branch; GitHub retargets it to `main` when the first one merges.
 
 ## Dependencies
 
