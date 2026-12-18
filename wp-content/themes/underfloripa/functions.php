@@ -165,20 +165,12 @@ function uf_ajax_load_more_posts()
 		if ($author_id) $args['author'] = $author_id;
 	}
 
-	// Special handling for events
-	if ($post_type === 'event') {
-		$today = current_time('Ymd');
-		$args['meta_key']   = 'event_date';
-		$args['orderby']    = 'meta_value';
-		$args['order']      = 'ASC';
-		$args['meta_query'] = [
-			[
-				'key'     => 'event_date',
-				'compare' => '>=',
-				'value'   => $today,
-				'type'    => 'NUMERIC',
-			]
-		];
+	// Special handling for events: same upcoming-events query as the agenda page.
+	if ($post_type === 'event' && function_exists('uf_get_upcoming_events_query_args')) {
+		$args = uf_get_upcoming_events_query_args([
+			'paged'          => $paged,
+			'posts_per_page' => 11,
+		]);
 	}
 
 	$query = new WP_Query($args);

@@ -4,8 +4,6 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-setlocale(LC_TIME, 'pt_BR.UTF-8');
-
 $events = get_query_var('selected_event_ids', []);
 
 if (empty($events)) {
@@ -75,21 +73,7 @@ $is_multiple = count($events) > 1;
         if ($venue) {
             $venue_name = get_the_title($venue->ID);
             $venue_address = get_field('venue_address', $venue->ID);
-            $venue_city = '';
-            $venue_city_value = get_field('venue_city', $venue->ID);
-
-            if ($venue_city_value) {
-                if (is_array($venue_city_value) && isset($venue_city_value['name'])) {
-                    $venue_city = $venue_city_value['name'];
-                } elseif (is_object($venue_city_value) && isset($venue_city_value->name)) {
-                    $venue_city = $venue_city_value->name;
-                } elseif (is_numeric($venue_city_value)) {
-                    $term = get_term($venue_city_value);
-                    if (!is_wp_error($term) && $term) {
-                        $venue_city = $term->name;
-                    }
-                }
-            }
+            $venue_city = uf_get_venue_city_name($venue);
         }
     ?>
         <div class="event-details__item">

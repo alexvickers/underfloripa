@@ -39,23 +39,10 @@ get_header(); ?>
             </header>
 
             <?php
-            $today = current_time('Ymd');
-            $args = [
-                'post_type'      => 'event',
-                'post_status'    => 'publish',
+            $args = uf_get_upcoming_events_query_args([
                 'paged'          => get_query_var('paged') ?: 1,
                 'posts_per_page' => 11,
-                'meta_key'       => 'event_date',
-                'orderby'        => 'meta_value',
-                'order'          => 'ASC',
-                'meta_query'     => [
-                    [
-                        'key'     => 'event_date',
-                        'compare' => '>=',
-                        'value'   => $today,
-                    ]
-                ]
-            ];
+            ]);
 
             $events = new WP_Query($args);
 
