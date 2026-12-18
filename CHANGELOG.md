@@ -12,7 +12,7 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: `README.md` describing the theme, the events plugin, the events plugin roadmap and the website roadmap. (#38)
 - **Repo**: `CHANGELOG.md` (this file). (#38)
 - **Repo**: `CLAUDE.md` with working conventions for this repository. (#38)
-- **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#PR)
+- **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 
 ### Changed
 
