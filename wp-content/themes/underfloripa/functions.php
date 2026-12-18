@@ -167,7 +167,7 @@ function uf_ajax_load_more_posts()
 
 	// Special handling for events
 	if ($post_type === 'event') {
-		$today = date('Ymd');
+		$today = current_time('Ymd');
 		$args['meta_key']   = 'event_date';
 		$args['orderby']    = 'meta_value';
 		$args['order']      = 'ASC';

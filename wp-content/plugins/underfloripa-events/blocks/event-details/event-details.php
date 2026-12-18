@@ -120,8 +120,8 @@ $is_multiple = count($events) > 1;
                 <li><strong>Censura:</strong> <?php echo esc_html($min_age); ?></li>
 
                 <?php
-                $free_event = get_field('free_event');
-                $ticket_office = get_field('ticket_office');
+                $free_event = get_field('free_event', $event_id);
+                $ticket_office = get_field('ticket_office', $event_id);
 
                 if ($free_event) { ?>
                     <li><strong>Evento Gratuito</strong></li>

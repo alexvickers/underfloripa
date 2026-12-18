@@ -39,7 +39,7 @@ get_header(); ?>
             </header>
 
             <?php
-            $today = date('Ymd');
+            $today = current_time('Ymd');
             $args = [
                 'post_type'      => 'event',
                 'post_status'    => 'publish',

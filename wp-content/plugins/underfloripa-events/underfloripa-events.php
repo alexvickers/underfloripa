@@ -149,10 +149,11 @@ function uf_exclude_past_events_from_admin_list($query) {
 	}
 
 	$screen = get_current_screen();
-	if ($screen && $screen->post_type === 'event') {
-		// Only modify list view, not search or filters
+	if ($screen && $screen->base === 'edit' && $screen->post_type === 'event') {
+		// Default "All" view: hide past events but keep every other status.
+		// Status filters (including "Past Event") are left untouched.
 		if (!isset($_GET['post_status'])) {
-			$query->set('post_status', ['publish']);
+			$query->set('post_status', ['publish', 'future', 'draft', 'pending', 'private']);
 		}
 	}
 }
@@ -162,11 +163,11 @@ add_action('init', 'uf_register_past_event_status');
 function uf_register_past_event_status() {
 	register_post_status('past_event', [
 		'label'                     => 'Past Event',
-		'public'                    => false,
-		'exclude_from_search'       => true,
+		'public'                    => true,
+		'exclude_from_search'       => false,
 		'show_in_admin_all_list'    => true,
 		'show_in_admin_status_list' => true,
-		'label_count'               => _n_noop('Past Event', 'Past Events'),
+		'label_count'               => _n_noop('Past Event <span class="count">(%s)</span>', 'Past Events <span class="count">(%s)</span>'),
 	]);
 }
 
@@ -188,17 +189,6 @@ function uf_style_past_events_in_admin() {
 	echo '<style>.status-past_event { opacity: 0.5; }</style>';
 }
 
-add_action('init', function () {
-	register_post_status('past_event', [
-		'label' => 'Past Event',
-		'public' => true,
-		'exclude_from_search' => false,
-		'show_in_admin_all_list' => true,
-		'show_in_admin_status_list' => true,
-		'label_count' => _n_noop('Past Event <span class="count">(%s)</span>', 'Past Events <span class="count">(%s)</span>'),
-	]);
-});
-
 // Archive Events Cron
 add_action('wp', function () {
 	if (!wp_next_scheduled('uf_archive_past_events_daily')) {
@@ -207,7 +197,7 @@ add_action('wp', function () {
 });
 
 add_action('uf_archive_past_events_daily', function () {
-	$today = date('Y-m-d');
+	$today = current_time('Y-m-d');
 
 	$past_events = get_posts([
 		'post_type' => 'event',
