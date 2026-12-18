@@ -79,10 +79,10 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 
 #### Phase 1: Bug fixes
 
-- [ ] Show drafts, pending and scheduled events in the admin list again (only Past Events should be hidden by default).
-- [ ] Event Details block: read `free_event` and `ticket_office` from each event, not from the article it sits in.
-- [ ] Archiving cron: use the site's local date (`current_time`) instead of UTC, so tonight's shows aren't marked past at 9 PM.
-- [ ] Register the `past_event` status once (it is registered twice with opposite settings).
+- [x] Show drafts, pending and scheduled events in the admin list again (only Past Events should be hidden by default).
+- [x] Event Details block: read `free_event` and `ticket_office` from each event, not from the article it sits in.
+- [x] Archiving cron: use the site's local date (`current_time`) instead of UTC, so tonight's shows aren't marked past at 9 PM.
+- [x] Register the `past_event` status once (it is registered twice with opposite settings).
 
 #### Phase 2: Cleanup
 
