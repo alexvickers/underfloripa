@@ -124,11 +124,6 @@ class UF_Event_Plugin {
 UF_Event_Plugin::init();
 
 // Admin UI Edits
-add_action('init', 'uf_remove_editor_from_event_cpt');
-function uf_remove_editor_from_event_cpt() {
-	remove_post_type_support('event', 'editor');
-}
-
 add_action('pre_get_posts', 'uf_order_venues_alphabetically_admin');
 function uf_order_venues_alphabetically_admin($query) {
 	if (!is_admin() || !$query->is_main_query()) {
@@ -280,7 +275,7 @@ function uf_enqueue_event_assets() {
 		wp_enqueue_script(
 			'uf-events-script',
 			plugins_url('js/underfloripa-events.js', __FILE__),
-			['jquery'],
+			[],
 			'1.0',
 			true
 		);
@@ -292,6 +287,9 @@ function uf_enqueue_event_assets() {
 	}
 }
 add_action('wp_enqueue_scripts', 'uf_enqueue_event_assets');
+
+// Shared helpers
+require_once plugin_dir_path(__FILE__) . 'includes/helpers.php';
 
 // Widget Include
 require_once plugin_dir_path(__FILE__) . 'includes/widget.php';

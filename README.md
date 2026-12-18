@@ -57,6 +57,7 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 - `underfloripa-events.php`: post types, taxonomy, statuses, cron, block registration, asset loading, SEO filters.
 - `includes/widget.php`: the upcoming events widget and admin ordering.
 - `includes/ajax-handlers.php`: the widget's city filter.
+- `includes/helpers.php`: shared functions (upcoming events query, venue city name, widget list and item rendering), also used by the theme.
 - `blocks/event-details/event-details.php`: block template.
 - `js/underfloripa-events.js`: widget city filter script.
 - `acf-json/`: ACF field groups, loaded automatically.
@@ -86,11 +87,12 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 
 #### Phase 2: Cleanup
 
-- [ ] Remove the `event_status` conditions from the widget and AJAX queries (no such field exists).
-- [ ] Remove the widget's second "fill up to 5" query, which never adds anything.
-- [ ] Shared helpers for the "upcoming events" query and the venue city name, used by the widget, AJAX handler, block and theme.
-- [ ] Render widget items in one place so the first load and the city filter output the same HTML.
-- [ ] Remove redundant code: `remove_post_type_support('event', 'editor')`, `setlocale`, the unused jQuery dependency.
+- [x] Remove the `event_status` conditions from the widget and AJAX queries (no such field exists).
+- [x] Remove the widget's second "fill up to 5" query, which never adds anything.
+- [x] Shared helpers for the "upcoming events" query and the venue city name, used by the widget, AJAX handler, block and theme.
+- [x] Render widget items in one place so the first load and the city filter output the same HTML.
+- [x] Remove redundant code: `remove_post_type_support('event', 'editor')`, `setlocale`, the unused jQuery dependency.
+- [x] Cache the sidebar widget's event list (15 minutes, cleared when an event changes).
 - [ ] Use or delete the `is_festival`, `show_opening` and `show_tour` fields.
 
 #### Phase 3: Polish
