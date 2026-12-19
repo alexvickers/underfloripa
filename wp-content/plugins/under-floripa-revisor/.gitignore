@@ -1,0 +1,3 @@
+# Composer dependencies are bundled into the zip by bin/build-zip.sh, not committed.
+/vendor/
+/dist/

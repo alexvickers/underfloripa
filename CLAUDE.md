@@ -6,9 +6,9 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 
 - Never commit to `main` directly. One branch and one pull request per change or roadmap phase. Branch names: `fix/…`, `feature/…`, `docs/…`, `chore/…`.
 - Keep pull requests small and focused on one phase or topic so each can be tested and reverted on its own.
-- Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events** or **Repo**.
+- Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor** or **Repo**.
 - When a roadmap item in `README.md` is done, tick it in the same pull request.
-- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`) or theme header (`style.css`) and in the README table.
+- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`) or theme header (`style.css`) and in the README table.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`.
 
 ## Code conventions
@@ -36,5 +36,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - If a pull request depends on another unmerged one, base it on that branch; GitHub retargets it to `main` when the first one merges.
 
 ## Dependencies
+
+- The Revisor plugin's Composer dependencies (`vendor/`) are not committed. Build the installable zip with `wp-content/plugins/under-floripa-revisor/bin/build-zip.sh`. Its Claude prompt is deliberately in Portuguese.
 
 - Advanced Custom Fields and Rank Math SEO are required. Guard calls to their functions with `function_exists()` where a missing plugin would break the page.

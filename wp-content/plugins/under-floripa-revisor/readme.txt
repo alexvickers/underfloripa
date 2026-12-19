@@ -1,0 +1,18 @@
+=== Revisor Under Floripa ===
+Requires at least: 6.3
+Requires PHP: 8.1
+Stable tag: 1.2.0
+License: GPL-2.0-or-later
+
+Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de blocos. As correções aparecem como sugestões para aceitar ou ignorar.
+
+== Instalação ==
+1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
+2. Configurações › Revisor Under Floripa › cole a chave da API Anthropic › Salvar.
+3. No editor do post, clique no ícone ABC no topo (ou ⋮ › Revisar texto) e em "Revisar texto".
+
+== Observações ==
+* A chave também pode ficar no wp-config.php: define( 'UNDER_FLORIPA_REVISOR_API_KEY', 'sk-ant-...' );
+* Cada revisão é um pedido à API, cobrado na conta Anthropic.
+* Revisa título, parágrafos, títulos de seção, listas, citações, legendas e botões.
+* Se o post não tiver resumo (excerpt) ou tags, sugere um resumo de até 160 caracteres e de 3 a 8 tags, reaproveitando as tags que já existem no site. Dá para editar o resumo e desmarcar tags antes de aceitar.
