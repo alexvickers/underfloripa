@@ -172,8 +172,8 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 #### Phase A: Quick fixes
 
-- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme, so it is likely a plugin or SEO setting.
-- [ ] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). Not in the theme either.
+- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme: it is Rank Math PRO's image SEO title format (`%title% %count(title)%`, with title case). *Outside the repo (Rank Math > General Settings > Images).*
+- [x] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). It comes from Rank Math PRO's video markup; the theme repairs it with a filter (`inc/rank-math-fixes.php`).
 - [ ] Twitter card `summary_large_image` and a branded 1200×630 default share image instead of the stock photo. *Outside the repo (Rank Math).*
 - [ ] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). *Outside the repo (Rank Math).*
 - [ ] Replace the "Não perca nada" image banner with real text and a button. The theme now has a "UF: Chamada com botão" widget; swap it in for the image widget under Appearance > Widgets.

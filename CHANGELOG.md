@@ -21,6 +21,7 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 
 - **Theme**: social links in the header point to `facebook.com` instead of `web.facebook.com`, the WhatsApp link drops its tracking parameter, and the icon links have descriptive Portuguese `aria-label`s with the icons hidden from screen readers. (#45)
 - **Theme**: the footer year uses the site's timezone (`current_time()`). (#45)
+- **Theme**: repairs the `ya:ovs:upload_date` meta tag that Rank Math PRO prints for posts with a video (`2026-12-19GMT-030000:20:00-03:00` becomes `2026-12-19T00:20:00-03:00`). (#45)
 - **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#44)
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
