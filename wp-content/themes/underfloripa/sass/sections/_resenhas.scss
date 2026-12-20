@@ -9,7 +9,12 @@
 		font-size: 2rem;
 		margin-bottom: 1.5rem;
 	}
+}
 
+// Review cards (template-parts/review-card.php): home page "Resenhas" and
+// "Outras Resenhas" at the end of a review.
+.review-grid,
+.related-reviews {
 	.review-cards {
 		display: grid;
 		grid-template-columns: repeat(4, 1fr);
@@ -88,5 +93,16 @@
 			color: #666;
 			padding: 0.5rem;
 		}
+	}
+}
+
+// "Outras Resenhas" shows 4 reviews: 4 columns, then 2, then 1.
+.related-reviews .review-cards {
+	@media (max-width: 992px) {
+		grid-template-columns: repeat(2, 1fr);
+	}
+
+	@media (max-width: 480px) {
+		grid-template-columns: 1fr;
 	}
 }
