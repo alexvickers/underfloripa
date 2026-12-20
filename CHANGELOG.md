@@ -25,7 +25,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: the event importer accepts Minha Entrada links (event data in the page's JSON-LD and HTML; no street address). Version 1.6.2. (#PR)
+- **Events**: the event importer accepts Minha Entrada links (event data in the page's JSON-LD and HTML; no street address). Version 1.6.2. (#62)
 
 ## [Events 1.6.1] - 2026-12-20
 
