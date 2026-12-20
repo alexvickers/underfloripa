@@ -29,11 +29,11 @@ if (! defined('ABSPATH')) {
 	</div>
 
 	<?php
-	$coberturas = new WP_Query([
+	// Skips posts shown higher up the page (inc/trending.php).
+	$coberturas = uf_home_section_query([
 		'post_type'      => 'post',
-		'posts_per_page' => 2,
 		'category_name'  => 'coberturas',
-	]);
+	], 2);
 
 	if ($coberturas->have_posts()) : ?>
 		<div class="coverage-grid">

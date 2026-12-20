@@ -29,11 +29,11 @@ if (! defined('ABSPATH')) {
 	</div>
 
 	<?php
-	$colunas = new WP_Query([
+	// Skips posts shown higher up the page (inc/trending.php).
+	$colunas = uf_home_section_query([
 		'post_type'      => 'post',
-		'posts_per_page' => 3,
 		'category_name'  => 'colunas',
-	]);
+	], 3);
 
 	if ($colunas->have_posts()) : ?>
 		<div class="colunas-cards">

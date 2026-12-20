@@ -29,11 +29,11 @@ if (! defined('ABSPATH')) {
 	</div>
 
 	<?php
-	$reviews = new WP_Query([
+	// Skips posts shown higher up the page (inc/trending.php).
+	$reviews = uf_home_section_query([
 		'post_type'      => 'post',
-		'posts_per_page' => 8,
 		'category_name'  => 'resenhas',
-	]);
+	], 8);
 
 	if ($reviews->have_posts()) : ?>
 		<div class="review-cards">

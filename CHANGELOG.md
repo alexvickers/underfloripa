@@ -21,6 +21,23 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.6.0] - 2026-12-20
+
+Home page sections without repeated posts.
+
+### Added
+
+- **Theme**: "Destaques" shows what is trending: the most read posts of the last 7 days among those published in the last 14 days, counted by a lightweight view counter of our own (`inc/trending.php`; staff and bots are not counted), filled with the newest posts while there is not enough data. Editors can pin up to two posts for 3 days from a "Destaques" box on the post edit screen. Version 1.6.0. (#64)
+
+### Changed
+
+- **Theme**: the home page sections (Destaques, Últimas Notícias, Resenhas, Coberturas, Colunas) skip posts already shown higher up the page (by fetching a few extra posts and dropping repeats in PHP, not with `post__not_in`). (#64)
+- **Theme**: the "Últimas Publicações" widget no longer appears on the home page, only on internal pages. (#64)
+
+### Removed
+
+- **Theme**: Destaques no longer reads the authors' `top_story` checkbox. (#64)
+
 ## [Events 1.7.0 and Theme 1.5.0] - 2026-12-20
 
 Clearer past event pages.

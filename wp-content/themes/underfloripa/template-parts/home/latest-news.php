@@ -12,9 +12,9 @@ if (! defined('ABSPATH')) {
 	</div>
 
 	<?php
-	$latest_news = new WP_Query([
+	// Skips posts shown higher up the page (inc/trending.php).
+	$latest_news = uf_home_section_query([
 		'post_type'      => 'post',
-		'posts_per_page' => 7,
 		'tax_query'      => [
 			[
 				'taxonomy' => 'category',
@@ -23,7 +23,7 @@ if (! defined('ABSPATH')) {
 				'operator' => 'NOT IN',
 			],
 		],
-	]);
+	], 7);
 
 	if ($latest_news->have_posts()) :
 		$post_count = 0;
