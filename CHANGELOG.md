@@ -27,8 +27,8 @@ Phone menu fixes.
 
 ### Fixed
 
-- **Theme**: browsers kept year-old copies of `main.css` and `header.js` because `header.php` loaded `main.css` a second time without a version and `header.js` had none, so iPhones still ran the old menu code and the new dropdowns didn't open. `main.css` now loads only through `wp_enqueue_style()` (the `<noscript>` fallback carries the version too), and `header.js` and `lazy-ads.js` are versioned by file time. Version 1.7.2. (#PR)
-- **Theme**: the menu's close button stays where the hamburger was instead of moving over the search icon. (#PR)
+- **Theme**: browsers kept year-old copies of `main.css` and `header.js` because `header.php` loaded `main.css` a second time without a version and `header.js` had none, so iPhones still ran the old menu code and the new dropdowns didn't open. `main.css` now loads only through `wp_enqueue_style()` (the `<noscript>` fallback carries the version too), and `header.js` and `lazy-ads.js` are versioned by file time. Version 1.7.2. (#67)
+- **Theme**: the menu's close button stays where the hamburger was instead of moving over the search icon. (#67)
 
 ## [Events 1.8.0 and Theme 1.7.1] - 2026-12-20
 
