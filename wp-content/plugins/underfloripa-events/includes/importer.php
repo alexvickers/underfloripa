@@ -36,6 +36,7 @@ class UF_Event_Importer {
 		'Meaple'            => ['meaple.com.br'],
 		'Clube do Ingresso' => ['clubedoingresso.com'],
 		'Fastix'            => ['fastix.com.br'],
+		'Blumie'            => ['blumie.com.br'],
 	];
 
 	/** Known sites that can't be imported (JavaScript-only pages or bot protection). */
