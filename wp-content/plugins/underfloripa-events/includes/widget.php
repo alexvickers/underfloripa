@@ -26,33 +26,9 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 			echo $args['before_title'] . apply_filters('widget_title', $instance['title']) . $args['after_title'];
 		}
 
-		$cities_with_upcoming_events = get_transient('uf_cities_with_upcoming_events');
+		$cities_with_upcoming_events = uf_get_cities_with_upcoming_events();
 
-		if ($cities_with_upcoming_events === false) {
-			$event_query = new WP_Query(uf_get_upcoming_events_query_args([
-				'posts_per_page' => -1,
-				'fields'         => 'ids',
-				'no_found_rows'  => true,
-			]));
-
-			$cities_with_upcoming_events = [];
-			foreach ($event_query->posts as $event_id) {
-				$venue = get_field('venue_post', $event_id);
-				if (!$venue) {
-					continue;
-				}
-				$terms = get_the_terms($venue, 'venue_city');
-				if (!is_wp_error($terms) && !empty($terms)) {
-					foreach ($terms as $term) {
-						$cities_with_upcoming_events[$term->slug] = $term->name;
-					}
-				}
-			}
-
-			set_transient('uf_cities_with_upcoming_events', $cities_with_upcoming_events, 15 * MINUTE_IN_SECONDS);
-		}
-
-		echo '<select id="uf-event-city-filter" class="uf-event-filter">';
+		echo '<select id="uf-event-city-filter" class="uf-event-filter" aria-label="Filtrar eventos por cidade">';
 		echo '<option value="">Todas as cidades</option>';
 		foreach ($cities_with_upcoming_events as $slug => $name) {
 			echo '<option value="' . esc_attr($slug) . '">' . esc_html($name) . '</option>';
@@ -66,8 +42,8 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 		}
 		echo '</ul>';
 
-		$agenda_link = get_site_url() . '/agenda';
-		echo '<a href="' . esc_url($agenda_link) . '" class="button view-more-events"><span>Ver mais eventos</span></a>';
+		// The widget script adds the picked city to this link (?cidade=slug).
+		echo '<a href="' . esc_url(uf_get_agenda_url()) . '" class="button view-more-events"><span>Ver mais eventos</span></a>';
 
 		echo $args['after_widget'];
 	}

@@ -148,3 +148,119 @@ function uf_render_widget_event_item($event_id) {
 
 	return $html;
 }
+
+/**
+ * Cities (venue_city terms) that have upcoming events, cached for 15 minutes.
+ *
+ * Shared by the sidebar widget and the agenda's city selector.
+ * uf_clear_upcoming_event_cache() empties it when an event changes.
+ *
+ * @return array<string, string> Term names keyed by slug, sorted by name.
+ */
+function uf_get_cities_with_upcoming_events() {
+	$cities = get_transient('uf_cities_with_upcoming_events');
+
+	if ($cities === false) {
+		$event_query = new WP_Query(uf_get_upcoming_events_query_args([
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'no_found_rows'  => true,
+		]));
+
+		$cities = [];
+		foreach ($event_query->posts as $event_id) {
+			$venue = get_field('venue_post', $event_id);
+			if (!$venue) {
+				continue;
+			}
+			$terms = get_the_terms($venue, 'venue_city');
+			if (!is_wp_error($terms) && !empty($terms)) {
+				foreach ($terms as $term) {
+					$cities[$term->slug] = $term->name;
+				}
+			}
+		}
+
+		uasort($cities, function ($a, $b) {
+			return strcasecmp(remove_accents($a), remove_accents($b));
+		});
+		set_transient('uf_cities_with_upcoming_events', $cities, 15 * MINUTE_IN_SECONDS);
+	}
+
+	return $cities;
+}
+
+/**
+ * City picked on the agenda page (the "cidade" URL parameter).
+ *
+ * @return WP_Term|null The venue_city term, or null for all cities or an unknown slug.
+ */
+function uf_get_agenda_city() {
+	$value = get_query_var('cidade');
+	$slug  = is_string($value) ? sanitize_title($value) : '';
+	if ($slug === '') {
+		return null;
+	}
+
+	$term = get_term_by('slug', $slug, 'venue_city');
+	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Agenda URL, optionally for one city and page.
+ *
+ * @param string $city_slug A venue_city term slug, or '' for all cities.
+ * @param int    $paged     Page number.
+ * @return string
+ */
+function uf_get_agenda_url($city_slug = '', $paged = 1) {
+	$url = get_post_type_archive_link('event');
+	if (!$url) {
+		$url = home_url('/agenda/');
+	}
+
+	if ($paged > 1) {
+		$url = trailingslashit($url) . user_trailingslashit('page/' . (int) $paged, 'paged');
+	}
+
+	return $city_slug !== '' ? add_query_arg('cidade', $city_slug, $url) : $url;
+}
+
+/**
+ * City name for headings and titles: "Florianópolis - SC" becomes "Florianópolis (SC)".
+ *
+ * @param string $name venue_city term name ("Cidade - UF").
+ * @return string
+ */
+function uf_format_city_name($name) {
+	$parts = array_map('trim', explode(' - ', $name));
+	if (count($parts) === 2 && $parts[0] !== '' && $parts[1] !== '') {
+		return $parts[0] . ' (' . $parts[1] . ')';
+	}
+	return $name;
+}
+
+/**
+ * Query arguments for the agenda page and its "load more", optionally for one city.
+ *
+ * @param int    $paged     Page number.
+ * @param string $city_slug A venue_city term slug, or '' for all cities.
+ * @return array
+ */
+function uf_get_agenda_query_args($paged = 1, $city_slug = '') {
+	$args = [
+		'paged'          => max(1, (int) $paged),
+		'posts_per_page' => 11,
+	];
+
+	if ($city_slug !== '') {
+		$city_meta_query = uf_get_city_meta_query($city_slug);
+		if (!$city_meta_query) {
+			// A city with no venues has no events.
+			return ['post_type' => 'event', 'post__in' => [0]];
+		}
+		$args['meta_query'] = $city_meta_query;
+	}
+
+	return uf_get_upcoming_events_query_args($args);
+}

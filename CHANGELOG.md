@@ -16,6 +16,29 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
 
+## [Events 1.4.0] - 2026-12-20
+
+Roadmap Phase 4: city filter on the agenda.
+
+### Added
+
+- **Events**: city filter on the agenda: `/agenda/?cidade=<city slug>` lists only that city's events. Each city page has its own title, heading, description and canonical URL in Rank Math; a city with no upcoming events is `noindex`, and an empty or unknown city redirects (301) to `/agenda/`. New `includes/agenda.php`, and helpers `uf_get_agenda_query_args()`, `uf_get_agenda_city()`, `uf_get_agenda_url()`, `uf_get_cities_with_upcoming_events()` and `uf_format_city_name()`. (#55)
+- **Events**: the widget's "Ver mais eventos" link follows the city picked in its dropdown. (#55)
+
+### Changed
+
+- **Events**: the agenda title and description filters move from `underfloripa-events.php` to `includes/agenda.php`; the widget's city list comes from the shared, cached `uf_get_cities_with_upcoming_events()` and is sorted by name. Version 1.4.0 in the plugin header and the README. (#55)
+
+## [Theme 1.3.0] - 2026-12-20
+
+### Added
+
+- **Theme**: city selector in the agenda header (a plain form, so it also works without JavaScript), listing the cities with upcoming events; "load more" stays in the picked city, and a city with no events shows a message with a link back to all cities. (#55)
+
+### Changed
+
+- **Theme**: version 1.3.0 in `style.css` and the README; the "load more" script is versioned with the theme so browsers pick up changes. (#55)
+
 ## [Theme 1.2.0] - 2026-12-20
 
 First theme release since this changelog started: website Phases A and C (album reviews), and the agenda fixes.
