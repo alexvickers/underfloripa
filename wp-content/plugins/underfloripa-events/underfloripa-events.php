@@ -297,6 +297,11 @@ require_once plugin_dir_path(__FILE__) . 'includes/widget.php';
 // AJAX Handlers
 require_once plugin_dir_path(__FILE__) . 'includes/ajax-handlers.php';
 
+// Event import from ticket links (admin only)
+if (is_admin()) {
+	require_once plugin_dir_path(__FILE__) . 'includes/importer.php';
+}
+
 // Event Details Single Page Block
 function underfloripa_render_event_details_block($event_ids = []) {
 	if (empty($event_ids)) {
