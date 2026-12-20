@@ -35,7 +35,11 @@ if (!empty($filtered_posts)) : ?>
                             </a>
                         </div>
                         <a href="<?php echo get_permalink($post_item->ID); ?>" class="related-post-title">
-                            <?php echo get_the_title($post_item->ID); ?>
+                            <?php
+                            echo $is_resenhas
+                                ? uf_get_album_review_title_html($post_item) // Escaped.
+                                : esc_html(get_the_title($post_item->ID));
+                            ?>
                         </a>
                 </li>
             <?php endforeach; ?>
