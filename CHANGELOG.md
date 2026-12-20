@@ -15,6 +15,11 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
+- **Events**: plugin `README.md` covering features, requirements, fields, supported and unsupported import sites, agenda filter URLs, files, deploying and the version history. (#PR)
+
+### Changed
+
+- **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#PR)
 
 ## [Events 1.6.1] - 2026-12-20
 
