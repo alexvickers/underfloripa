@@ -27,6 +27,7 @@ wp-content/plugins/*
 
 # But keep custom plugins
 !wp-content/plugins/underfloripa-events/
+!wp-content/plugins/under-floripa-revisor/
 
 # Ignore all themes
 /wp-content/themes/*

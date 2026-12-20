@@ -1,0 +1,412 @@
+/* Revisor Under Floripa: block editor sidebar. Plain JS, no build step. */
+( function ( wp ) {
+	'use strict';
+
+	var el = wp.element.createElement;
+	var Fragment = wp.element.Fragment;
+	var useState = wp.element.useState;
+	var registerPlugin = wp.plugins.registerPlugin;
+	var editorPkg = wp.editor || {};
+	var editPostPkg = wp.editPost || {};
+	var PluginSidebar = editorPkg.PluginSidebar || editPostPkg.PluginSidebar;
+	var PluginSidebarMoreMenuItem = editorPkg.PluginSidebarMoreMenuItem || editPostPkg.PluginSidebarMoreMenuItem;
+	var C = wp.components;
+	var data = wp.data;
+	var apiFetch = wp.apiFetch;
+	var CFG = window.ufRevisor || {};
+
+	// Blocks and text attributes included in the review.
+	var SUPPORTED = {
+		'core/paragraph': [ 'content' ],
+		'core/heading': [ 'content' ],
+		'core/list-item': [ 'content' ],
+		'core/verse': [ 'content' ],
+		'core/quote': [ 'citation' ],
+		'core/pullquote': [ 'value', 'citation' ],
+		'core/image': [ 'caption' ],
+		'core/embed': [ 'caption' ],
+		'core/video': [ 'caption' ],
+		'core/audio': [ 'caption' ],
+		'core/table': [ 'caption' ],
+		'core/button': [ 'text' ]
+	};
+
+	var CATEGORY_LABELS = {
+		ortografia: 'Ortografia',
+		gramatica: 'Gramática',
+		pontuacao: 'Pontuação',
+		acentuacao: 'Acentuação',
+		estilo_casa: 'Estilo da casa'
+	};
+
+	function toHtml( v ) {
+		if ( v === undefined || v === null ) return '';
+		if ( typeof v === 'string' ) return v;
+		if ( typeof v.toHTMLString === 'function' ) return v.toHTMLString();
+		return String( v );
+	}
+
+	function collectSegments() {
+		var be = data.select( 'core/block-editor' );
+		var segments = [];
+		var map = {};
+		var n = 0;
+
+		var title = data.select( 'core/editor' ).getEditedPostAttribute( 'title' ) || '';
+		if ( title.trim() ) {
+			segments.push( { id: 'title', html: title } );
+			map.title = { type: 'title' };
+		}
+
+		function walk( blocks ) {
+			blocks.forEach( function ( block ) {
+				var attrs = SUPPORTED[ block.name ];
+				if ( attrs ) {
+					attrs.forEach( function ( attr ) {
+						var html = toHtml( block.attributes[ attr ] );
+						if ( html.replace( /<[^>]*>/g, '' ).trim() ) {
+							n++;
+							var id = 'b' + n;
+							segments.push( { id: id, html: html } );
+							map[ id ] = { type: 'block', clientId: block.clientId, attr: attr };
+						}
+					} );
+				}
+				if ( block.innerBlocks && block.innerBlocks.length ) walk( block.innerBlocks );
+			} );
+		}
+		walk( be.getBlocks() );
+		return { segments: segments, map: map };
+	}
+
+	function currentValue( target ) {
+		if ( target.type === 'title' ) {
+			return data.select( 'core/editor' ).getEditedPostAttribute( 'title' ) || '';
+		}
+		var block = data.select( 'core/block-editor' ).getBlock( target.clientId );
+		return block ? toHtml( block.attributes[ target.attr ] ) : null;
+	}
+
+	function writeValue( target, value ) {
+		if ( target.type === 'title' ) {
+			data.dispatch( 'core/editor' ).editPost( { title: value } );
+		} else {
+			var attrs = {};
+			attrs[ target.attr ] = value;
+			data.dispatch( 'core/block-editor' ).updateBlockAttributes( target.clientId, attrs );
+		}
+	}
+
+	// Applies a correction to the current text. Returns true on success.
+	function applyCorrection( c, map ) {
+		var target = map[ c.segment ];
+		if ( ! target ) return false;
+		var cur = currentValue( target );
+		if ( cur === null ) return false;
+		var idx = cur.indexOf( c.original );
+		if ( idx === -1 ) return false;
+		writeValue( target, cur.slice( 0, idx ) + c.corrected + cur.slice( idx + c.original.length ) );
+		return true;
+	}
+
+	// Renders HTML as React elements, keeping only bold and italic (no innerHTML).
+	var ALLOWED = { STRONG: 'strong', B: 'strong', EM: 'em', I: 'em' };
+	function renderSafe( html ) {
+		var doc = new DOMParser().parseFromString( '<div>' + html + '</div>', 'text/html' );
+		var key = 0;
+		function conv( node ) {
+			if ( node.nodeType === 3 ) return node.nodeValue;
+			if ( node.nodeType !== 1 ) return null;
+			var kids = Array.prototype.map.call( node.childNodes, conv );
+			var tag = ALLOWED[ node.tagName ];
+			if ( tag ) return el( tag, { key: key++ }, kids );
+			return el( Fragment, { key: key++ }, kids );
+		}
+		return conv( doc.body.firstChild );
+	}
+
+	function selectTarget( target ) {
+		if ( target && target.type === 'block' ) {
+			data.dispatch( 'core/block-editor' ).selectBlock( target.clientId );
+		}
+	}
+
+	function CorrectionCard( props ) {
+		var c = props.c;
+		var status = c.status;
+		var cls = 'ufr-card ufr-' + status;
+		return el(
+			'div',
+			{ className: cls },
+			el(
+				'div',
+				{ className: 'ufr-card-head' },
+				el( 'span', { className: 'ufr-badge ufr-cat-' + c.category }, CATEGORY_LABELS[ c.category ] || c.category ),
+				c.segment === 'title' ? el( 'span', { className: 'ufr-where' }, 'Título' ) : null,
+				c.segment !== 'title' ? el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( props.map[ c.segment ] ); } }, 'ver no texto' ) : null
+			),
+			el(
+				'div',
+				{ className: 'ufr-diff' },
+				el( 'div', { className: 'ufr-old' }, renderSafe( c.original ) ),
+				el( 'div', { className: 'ufr-new' }, renderSafe( c.corrected ) )
+			),
+			c.explanation ? el( 'p', { className: 'ufr-expl' }, c.explanation ) : null,
+			status === 'pending'
+				? el(
+						'div',
+						{ className: 'ufr-actions' },
+						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, 'Aceitar' ),
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+				  )
+				: el(
+						'p',
+						{ className: 'ufr-status' },
+						status === 'accepted' ? '✓ Aplicada' : status === 'ignored' ? 'Ignorada' : 'Não deu para aplicar: o trecho mudou desde a revisão.'
+				  )
+		);
+	}
+
+	var EXCERPT_MAX = 160;
+
+	function ExcerptCard( props ) {
+		var ex = props.ex;
+		var len = ex.text.length;
+		return el(
+			'div',
+			{ className: 'ufr-card ufr-extra ufr-' + ex.status },
+			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, 'Resumo (meta description)' ) ),
+			ex.status === 'pending'
+				? el( Fragment, null,
+						el( C.TextareaControl, { value: ex.text, rows: 5, onChange: props.onChange, __nextHasNoMarginBottom: true } ),
+						el( 'p', { className: 'ufr-count' + ( len > EXCERPT_MAX ? ' ufr-over' : '' ) }, len + ' / ' + EXCERPT_MAX + ' caracteres' + ( len > EXCERPT_MAX ? ': o Google pode cortar o final' : '' ) ),
+						el( 'div', { className: 'ufr-actions' },
+							el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, disabled: ! ex.text.trim() }, 'Usar como resumo' ),
+							el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+						)
+				  )
+				: el( Fragment, null,
+						el( 'p', { className: 'ufr-diff' }, ex.text ),
+						el( 'p', { className: 'ufr-status' }, ex.status === 'accepted' ? '✓ Salvo no campo Resumo do post' : 'Ignorado' )
+				  )
+		);
+	}
+
+	function TagsCard( props ) {
+		var t = props.tags;
+		var chosen = t.items.filter( function ( i ) { return i.checked; } ).length;
+		return el(
+			'div',
+			{ className: 'ufr-card ufr-extra ufr-' + t.status },
+			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, 'Tags sugeridas' ) ),
+			t.items.map( function ( item, i ) {
+				return el( C.CheckboxControl, {
+					key: i,
+					label: item.name + ( item.id ? '' : ' (nova)' ),
+					checked: item.checked,
+					disabled: t.status !== 'pending',
+					onChange: function ( v ) { props.onToggle( i, v ); },
+					__nextHasNoMarginBottom: true
+				} );
+			} ),
+			t.status === 'pending' || t.status === 'saving'
+				? el( 'div', { className: 'ufr-actions' },
+						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, isBusy: t.status === 'saving', disabled: ! chosen || t.status === 'saving' }, 'Adicionar ' + chosen + ( chosen === 1 ? ' tag' : ' tags' ) ),
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore, disabled: t.status === 'saving' }, 'Ignorar' )
+				  )
+				: el( 'p', { className: 'ufr-status' },
+						t.status === 'accepted' ? '✓ Tags adicionadas ao post' : t.status === 'error' ? 'Erro ao criar tags: ' + t.error : 'Ignoradas' )
+		);
+	}
+
+	function Panel() {
+		var s = useState( { phase: 'idle' } );
+		var state = s[ 0 ];
+		var setState = s[ 1 ];
+
+		function run() {
+			var col = collectSegments();
+			if ( ! col.segments.length ) {
+				setState( { phase: 'error', message: 'Não encontrei texto para revisar.' } );
+				return;
+			}
+			var ed = data.select( 'core/editor' );
+			var curTags = ed.getEditedPostAttribute( 'tags' );
+			var wantExcerpt = !! CFG.excerpt && ! String( ed.getEditedPostAttribute( 'excerpt' ) || '' ).trim();
+			var wantTags = !! CFG.tags && Array.isArray( curTags ) && curTags.length === 0;
+			setState( { phase: 'loading' } );
+			apiFetch( {
+				path: '/under-floripa-revisor/v1/review',
+				method: 'POST',
+				data: { post_id: ed.getCurrentPostId(), segments: col.segments, want_excerpt: wantExcerpt, want_tags: wantTags }
+			} )
+				.then( function ( res ) {
+					var list = ( res.corrections || [] ).map( function ( c, i ) {
+						return Object.assign( { idx: i, status: 'pending' }, c );
+					} );
+					setState( {
+						phase: 'done',
+						corrections: list,
+						map: col.map,
+						usage: res.usage,
+						excerpt: res.excerpt ? { text: res.excerpt, status: 'pending' } : null,
+						tags: res.tags && res.tags.length
+							? { status: 'pending', items: res.tags.map( function ( x ) { return { name: x.name, id: x.id, checked: true }; } ) }
+							: null
+					} );
+				} )
+				.catch( function ( err ) {
+					setState( { phase: 'error', message: ( err && err.message ) || 'Erro desconhecido.' } );
+				} );
+		}
+
+		function setStatus( idx, status ) {
+			setState( function ( prev ) {
+				return Object.assign( {}, prev, {
+					corrections: prev.corrections.map( function ( c ) {
+						return c.idx === idx ? Object.assign( {}, c, { status: status } ) : c;
+					} )
+				} );
+			} );
+		}
+
+		function accept( c ) {
+			setStatus( c.idx, applyCorrection( c, state.map ) ? 'accepted' : 'failed' );
+		}
+
+		function acceptAll() {
+			var results = {};
+			state.corrections.forEach( function ( c ) {
+				if ( c.status === 'pending' ) results[ c.idx ] = applyCorrection( c, state.map ) ? 'accepted' : 'failed';
+			} );
+			setState( function ( prev ) {
+				return Object.assign( {}, prev, {
+					corrections: prev.corrections.map( function ( c ) {
+						return results[ c.idx ] ? Object.assign( {}, c, { status: results[ c.idx ] } ) : c;
+					} )
+				} );
+			} );
+		}
+
+		function patch( obj ) {
+			setState( function ( prev ) { return Object.assign( {}, prev, obj ); } );
+		}
+
+		function acceptExcerpt() {
+			data.dispatch( 'core/editor' ).editPost( { excerpt: state.excerpt.text.trim() } );
+			patch( { excerpt: Object.assign( {}, state.excerpt, { status: 'accepted' } ) } );
+		}
+
+		function toggleTag( i, v ) {
+			var items = state.tags.items.map( function ( it, j ) { return j === i ? Object.assign( {}, it, { checked: v } ) : it; } );
+			patch( { tags: Object.assign( {}, state.tags, { items: items } ) } );
+		}
+
+		function acceptTags() {
+			var chosen = state.tags.items.filter( function ( i ) { return i.checked; } );
+			patch( { tags: Object.assign( {}, state.tags, { status: 'saving' } ) } );
+			Promise.all( chosen.map( function ( item ) {
+				if ( item.id ) return Promise.resolve( item.id );
+				return apiFetch( { path: '/wp/v2/tags', method: 'POST', data: { name: item.name } } )
+					.then( function ( term ) { return term.id; } )
+					.catch( function ( err ) {
+						if ( err && err.code === 'term_exists' && err.data && err.data.term_id ) return err.data.term_id;
+						throw err;
+					} );
+			} ) )
+				.then( function ( ids ) {
+					var cur = data.select( 'core/editor' ).getEditedPostAttribute( 'tags' ) || [];
+					var merged = cur.slice();
+					ids.forEach( function ( id ) { if ( merged.indexOf( id ) === -1 ) merged.push( id ); } );
+					data.dispatch( 'core/editor' ).editPost( { tags: merged } );
+					patch( { tags: Object.assign( {}, state.tags, { status: 'accepted' } ) } );
+				} )
+				.catch( function ( err ) {
+					patch( { tags: Object.assign( {}, state.tags, { status: 'error', error: ( err && err.message ) || 'erro desconhecido' } ) } );
+				} );
+		}
+
+		var body = [];
+
+		if ( ! CFG.hasKey ) {
+			body.push(
+				el( C.Notice, { key: 'nokey', status: 'warning', isDismissible: false },
+					'Falta configurar a chave da API. ',
+					CFG.settingsUrl ? el( 'a', { href: CFG.settingsUrl }, 'Abrir configurações' ) : 'Peça a um administrador.'
+				)
+			);
+		}
+
+		body.push(
+			el( 'p', { key: 'intro', className: 'ufr-intro' }, 'Revisa ortografia, gramática, pontuação, acentuação e o estilo da casa. Se faltar resumo ou tags, sugere também. Nada muda no post até você aceitar.' ),
+			el( C.Button, { key: 'run', variant: 'primary', onClick: run, isBusy: state.phase === 'loading', disabled: state.phase === 'loading' || ! CFG.hasKey, className: 'ufr-run' },
+				state.phase === 'done' ? 'Revisar de novo' : 'Revisar texto' )
+		);
+
+		if ( state.phase === 'loading' ) {
+			body.push( el( 'div', { key: 'load', className: 'ufr-loading' }, el( C.Spinner ), ' Revisando… pode levar até um minuto.' ) );
+		}
+		if ( state.phase === 'error' ) {
+			body.push( el( C.Notice, { key: 'err', status: 'error', isDismissible: false }, state.message ) );
+		}
+		if ( state.phase === 'done' && state.excerpt ) {
+			body.push( el( ExcerptCard, {
+				key: 'excerpt',
+				ex: state.excerpt,
+				onChange: function ( v ) { patch( { excerpt: Object.assign( {}, state.excerpt, { text: v } ) } ); },
+				onAccept: acceptExcerpt,
+				onIgnore: function () { patch( { excerpt: Object.assign( {}, state.excerpt, { status: 'ignored' } ) } ); }
+			} ) );
+		}
+		if ( state.phase === 'done' && state.tags ) {
+			body.push( el( TagsCard, {
+				key: 'tags',
+				tags: state.tags,
+				onToggle: toggleTag,
+				onAccept: acceptTags,
+				onIgnore: function () { patch( { tags: Object.assign( {}, state.tags, { status: 'ignored' } ) } ); }
+			} ) );
+		}
+		if ( state.phase === 'done' ) {
+			var pending = state.corrections.filter( function ( c ) { return c.status === 'pending'; } ).length;
+			if ( ! state.corrections.length ) {
+				body.push( el( C.Notice, { key: 'ok', status: 'success', isDismissible: false }, 'Nenhuma correção encontrada. 🎸' ) );
+			} else {
+				body.push(
+					el( 'div', { key: 'sum', className: 'ufr-summary' },
+						el( 'span', null, state.corrections.length + ( state.corrections.length === 1 ? ' sugestão' : ' sugestões' ) + ( pending ? ', ' + pending + ' pendente' + ( pending === 1 ? '' : 's' ) : '' ) ),
+						pending > 1 ? el( C.Button, { variant: 'secondary', size: 'compact', onClick: acceptAll }, 'Aceitar todas' ) : null
+					)
+				);
+				state.corrections.forEach( function ( c ) {
+					body.push(
+						el( CorrectionCard, {
+							key: 'c' + c.idx,
+							c: c,
+							map: state.map,
+							onAccept: function () { accept( c ); },
+							onIgnore: function () { setStatus( c.idx, 'ignored' ); }
+						} )
+					);
+				} );
+				body.push( el( 'p', { key: 'undo', className: 'ufr-hint' }, 'Aceitou sem querer? Ctrl+Z (ou Cmd+Z) desfaz no editor.' ) );
+			}
+		}
+
+		return el( C.PanelBody, { className: 'ufr-panel' }, body );
+	}
+
+	var ICON = 'editor-spellcheck';
+
+	registerPlugin( 'under-floripa-revisor', {
+		icon: ICON,
+		render: function () {
+			return el(
+				Fragment,
+				null,
+				PluginSidebarMoreMenuItem ? el( PluginSidebarMoreMenuItem, { target: 'ufr-sidebar', icon: ICON }, 'Revisar texto' ) : null,
+				el( PluginSidebar, { name: 'ufr-sidebar', title: 'Revisar texto', icon: ICON }, el( Panel ) )
+			);
+		}
+	} );
+} )( window.wp );

@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to the Under Floripa theme and plugins are recorded here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), or **Repo**.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), **Revisor** (plugin), or **Repo**.
 
 ## [Unreleased]
 
@@ -13,9 +13,11 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: `CHANGELOG.md` (this file). (#38)
 - **Repo**: `CLAUDE.md` with working conventions for this repository. (#38)
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
+- **Revisor**: the Revisor Under Floripa proofreading plugin (1.1.0, previously shipped only as a zip) is now in the repository, with a README section and `bin/build-zip.sh` to build the installable zip. Composer's `vendor/` is not committed. (#42)
 
 ### Changed
 
+- **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)
 - **Events**: shared helpers in `includes/helpers.php` for the upcoming events query, the city filter and the venue city name, used by the widget, its city filter, the Event Details block and the theme. (#40)
 - **Events**: the sidebar widget caches its event list for 15 minutes; the cache is cleared whenever an event is saved or deleted, and never carries over to the next day. (#40)
 - **Events**: the widget's first load and its city filter render items with the same code, so they look the same (links no longer open in a new tab after filtering). (#40)
@@ -41,3 +43,4 @@ Versions in the code when this changelog started. Earlier history is in the git 
 
 - **Theme**: 1.1.1
 - **Events**: 1.2
+- **Revisor**: 1.1.0 (added to the repo on 2026-12-19)
