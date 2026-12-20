@@ -138,10 +138,10 @@ See **Deploying** in the [root README](../../../README.md#deploying) for the the
 
 The original roadmap is done: Phase 1 bug fixes (#39), Phase 2 cleanup and widget caching (#40), Phase 3 polish (#59, #60), Phase 4 city filter (#55) and venue filter (#58), and Phase 5 import from links (#48, #49, #57) and pasted text (#56). Details are in the changelog.
 
-Open questions:
+Decided:
 
-- Should past event pages stay public and indexable?
-- Is there a staging site for testing changes before they go live?
+- Past event pages stay public and indexed, with a "já aconteceu" notice and no ticket offers (2026-12-20, #63). See [Past events](#past-events).
+- No staging site for now; shelved until the online store starts (2026-12-20).
 
 ## Version history
 
