@@ -26,7 +26,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Fixed
 
-- **Theme**: buttons inside plain pages (such as the author boxes on the Sobre page) no longer take the page's link color, which made their text invisible, and the "Autores atuais" boxes keep the same heading and text sizes as at the end of a post. Version 1.8.1. (#PRNUM)
+- **Theme**: buttons inside plain pages (such as the author boxes on the Sobre page) no longer take the page's link color, which made their text invisible, and the "Autores atuais" boxes keep the same heading and text sizes as at the end of a post. Version 1.8.1. (#72)
 
 ## [Theme 1.8.0] - 2026-12-20
 
