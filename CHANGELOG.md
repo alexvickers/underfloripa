@@ -38,6 +38,7 @@ Merged to `main`, not yet released as a new version.
 - **Theme**: the title on single review pages uses the same house style as the listings: **Artist** – *Album* (Year). "Outras Resenhas" at the end of a review now uses the home page review card (square cover with the score, title in house style, author and date), shared as `template-parts/review-card.php`. Review titles in cards (home page, "Outras Resenhas", Resenhas archive, search) show the artist in bold on one line and the album in italics on the next; the single review title and the album review block keep "Artist – Album". (#52)
 - **Theme**: review listings follow the same standard: the Resenhas archive and the home page "Resenhas" section show titles in house style (**Artist** – *Album* (Year)), the score with an `aria-label` (and on the cover on the home page), and "Capa do álbum X, de Y" alt text. Search results and other archives (tags, genres) now show reviews with the Resenhas archive card instead of the generic one, as "load more" on archives already did; its styles moved to a shared `resenha-card` mixin. The search page is in Portuguese and loses a stray closing `</div>`. (#51)
 - **Theme**: album covers on review pages are shown whole and square instead of cropped to 16:9 on desktop, with "Capa do álbum X, de Y" as alt text; the album fields were never read there before. (#51)
+- **Revisor**: the editor sidebar script is no longer loaded in the Customizer, which logged a "wp-editor must not be enqueued with the new widgets editor" notice. (#53)
 
 ## [Events 1.3.0] - 2026-12-20
 

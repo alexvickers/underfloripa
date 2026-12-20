@@ -72,8 +72,11 @@ add_action(
 	'enqueue_block_editor_assets',
 	static function () {
 		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-		if ( $screen && 'post' !== $screen->base ) {
-			return; // Post and page editor only, not the site editor.
+		// Post and page editor only. This hook also fires in the site editor, the
+		// block widgets screen and the Customizer (where there is no screen object),
+		// and enqueueing wp-editor next to the widgets editor triggers a core notice.
+		if ( ! $screen || 'post' !== $screen->base ) {
+			return;
 		}
 		wp_enqueue_script(
 			'uf-revisor-editor',
