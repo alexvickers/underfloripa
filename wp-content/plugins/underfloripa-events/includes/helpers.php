@@ -358,3 +358,145 @@ function uf_get_agenda_query_args($paged = 1, $city_slug = '', $venue_id = 0) {
 
 	return uf_get_upcoming_events_query_args($args);
 }
+
+/**
+ * Whether an event has already happened.
+ *
+ * True for the past_event status, and also for a published event whose date
+ * is before today, so the page is right before the daily cron moves it.
+ *
+ * @param int|WP_Post|null $event Event post or ID; defaults to the current post.
+ * @return bool
+ */
+function uf_is_past_event($event = null) {
+	$event = get_post($event);
+	if (!$event instanceof WP_Post || $event->post_type !== 'event') {
+		return false;
+	}
+
+	if ($event->post_status === 'past_event') {
+		return true;
+	}
+
+	$date = get_post_meta($event->ID, 'event_date', true);
+	return is_string($date) && preg_match('/^\d{8}$/', $date) && $date < current_time('Ymd');
+}
+
+/**
+ * An event date (ACF Ymd) in Portuguese: "24 de abril de 2025".
+ *
+ * @param string $ymd Date as stored by ACF.
+ * @return string Empty string for a missing or invalid date.
+ */
+function uf_format_event_date_long($ymd) {
+	$date = is_string($ymd) ? DateTime::createFromFormat('!Ymd', $ymd) : false;
+	if (!$date) {
+		return '';
+	}
+
+	$months = [
+		1 => 'janeiro', 'fevereiro', 'março', 'abril', 'maio', 'junho',
+		'julho', 'agosto', 'setembro', 'outubro', 'novembro', 'dezembro',
+	];
+
+	return $date->format('j') . ' de ' . $months[(int) $date->format('n')] . ' de ' . $date->format('Y');
+}
+
+/**
+ * Notice for a past event's page: when it happened, and where to find
+ * upcoming shows at the same venue, in the same city, or on the agenda.
+ *
+ * Venue and city links only appear when they have upcoming events, so a
+ * visitor never lands on an empty agenda.
+ *
+ * @param int|WP_Post|null $event Event post or ID; defaults to the current post.
+ * @return string HTML, or an empty string when the event has not happened yet.
+ */
+function uf_render_past_event_notice($event = null) {
+	$event = get_post($event);
+	if (!uf_is_past_event($event)) {
+		return '';
+	}
+
+	$venue = function_exists('get_field') ? get_field('venue_post', $event->ID) : null;
+	$venue = $venue ? get_post($venue) : null;
+	if (!$venue instanceof WP_Post) {
+		$venue = null;
+	}
+
+	$city = null;
+	if ($venue) {
+		$terms = get_the_terms($venue->ID, 'venue_city');
+		if (!is_wp_error($terms) && !empty($terms)) {
+			$city = $terms[0];
+		}
+	}
+
+	// The venue and city are in the page title, so the notice gives the date.
+	// Labels avoid "no"/"na" before venue names, whose gender varies.
+	$date = uf_format_event_date_long(get_post_meta($event->ID, 'event_date', true));
+	$when = $date !== '' ? 'Foi em ' . $date . '.' : '';
+
+	$links    = [];
+	$upcoming = [];
+	if ($city) {
+		$city_venues = uf_get_venues_with_upcoming_events($city->slug);
+		foreach ($city_venues as $venue_slug => $city_venue) {
+			if ($city_venue['id'] === (int) $venue->ID) {
+				$links[] = [
+					'url'   => uf_get_agenda_url($city->slug, 1, $venue_slug),
+					'label' => 'Agenda: ' . $city_venue['name'],
+				];
+				break;
+			}
+		}
+
+		if (!empty($city_venues)) {
+			$city_name = uf_format_city_name($city->name);
+			$links[]   = [
+				'url'   => uf_get_agenda_url($city->slug),
+				'label' => 'Agenda: ' . $city_name,
+			];
+
+			$meta_query = uf_get_city_meta_query($city->slug);
+			if ($meta_query) {
+				$query = new WP_Query(uf_get_upcoming_events_query_args([
+					'posts_per_page' => 3,
+					'fields'         => 'ids',
+					'no_found_rows'  => true,
+					'meta_query'     => $meta_query,
+				]));
+				$upcoming = $query->posts;
+			}
+		}
+	}
+
+	$links[] = [
+		'url'   => uf_get_agenda_url(),
+		'label' => 'Agenda completa',
+	];
+
+	$html  = '<aside class="uf-past-event" role="note">';
+	$html .= '<p class="uf-past-event__title">Este show já aconteceu</p>';
+	if ($when !== '') {
+		$html .= '<p class="uf-past-event__when">' . esc_html($when) . '</p>';
+	}
+
+	if ($upcoming) {
+		$html .= '<p class="uf-past-event__next">Próximos shows em ' . esc_html($city_name) . ':</p>';
+		$html .= '<ul class="uf-past-event__upcoming">';
+		foreach ($upcoming as $event_id) {
+			$html .= uf_render_widget_event_item($event_id);
+		}
+		$html .= '</ul>';
+	}
+
+	$html .= '<p class="uf-past-event__links">';
+	foreach ($links as $link) {
+		$html .= '<a class="button" href="' . esc_url($link['url']) . '">' . esc_html($link['label']) . '</a> ';
+	}
+	$html .= '</p>';
+	$html .= '</aside>';
+
+	return $html;
+}

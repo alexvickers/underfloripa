@@ -68,11 +68,14 @@ get_header();
 							?>
 						</h1>
 
-						<?php if (get_post_status() === 'past_event') : ?>
-							<div class="event-status notice notice-warning">
-								Este evento já aconteceu.
-							</div>
-						<?php endif; ?>
+						<?php
+						if (function_exists('uf_render_past_event_notice')) {
+							// Built and escaped by the events plugin.
+							echo uf_render_past_event_notice(get_the_ID()); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+						} elseif (get_post_status() === 'past_event') {
+							echo '<p class="uf-past-event"><strong class="uf-past-event__title">Este show já aconteceu</strong></p>';
+						}
+						?>
 					</header>
 
 					<div class="entry-content">

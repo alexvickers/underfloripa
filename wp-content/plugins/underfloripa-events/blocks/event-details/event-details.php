@@ -121,7 +121,9 @@ $is_multiple = count($events) > 1;
                 $free_event = get_field('free_event', $event_id);
                 $ticket_office = get_field('ticket_office', $event_id);
 
-                if ($free_event) { ?>
+                if (uf_is_past_event($event_id)) { ?>
+                    <li class="event-details__past"><strong>Este show já aconteceu.</strong></li>
+                <?php } elseif ($free_event) { ?>
                     <li><strong>Evento Gratuito</strong></li>
                 <?php } elseif ($ticket_office) { ?>
                     <li><strong>Ingressos apenas na bilheteria na hora do evento.</strong></li>

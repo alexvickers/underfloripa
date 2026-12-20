@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.6.2
+ * Version: 1.7.0
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
  */
@@ -213,13 +213,39 @@ add_action('pre_get_posts', function ($query) {
 	}
 });
 
-add_filter('the_title', function ($title, $post_id) {
-	$post = get_post($post_id);
-	if ($post && $post->post_type === 'event' && $post->post_status === 'past_event') {
-		$title .= ' (Expirado)';
+// Label past events in the admin list ("— Past Event"). On the front end the
+// theme shows uf_render_past_event_notice() instead of changing the title, so
+// SEO titles, breadcrumbs and share cards keep the plain event name.
+add_filter('display_post_states', 'uf_past_event_post_state', 10, 2);
+function uf_past_event_post_state($states, $post) {
+	if ($post->post_type === 'event' && $post->post_status === 'past_event') {
+		$states['past_event'] = 'Past Event';
 	}
-	return $title;
-}, 10, 2);
+	return $states;
+}
+
+// Past events keep their pages in search results, but no longer offer tickets:
+// drop "offers" from any Event in Rank Math's structured data.
+add_filter('rank_math/json_ld', 'uf_remove_past_event_offers', 99, 2);
+function uf_remove_past_event_offers($data, $jsonld = null) {
+	if (!is_array($data) || !is_singular('event') || !uf_is_past_event(get_queried_object_id())) {
+		return $data;
+	}
+
+	foreach ($data as $key => $entity) {
+		if (!is_array($entity) || !isset($entity['offers'])) {
+			continue;
+		}
+		$types = isset($entity['@type']) ? (array) $entity['@type'] : [];
+		if (array_filter($types, function ($type) {
+			return is_string($type) && substr($type, -5) === 'Event';
+		})) {
+			unset($data[$key]['offers']);
+		}
+	}
+
+	return $data;
+}
 
 add_action('pre_get_posts', function ($query) {
 	if (
