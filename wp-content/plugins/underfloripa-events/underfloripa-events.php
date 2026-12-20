@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.6.1
+ * Version: 1.6.2
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
  */
@@ -259,7 +259,7 @@ function uf_enqueue_event_assets() {
 			'uf-events-script',
 			plugins_url('js/underfloripa-events.js', __FILE__),
 			[],
-			'1.6.1',
+			'1.6.2',
 			true
 		);
 

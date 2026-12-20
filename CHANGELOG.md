@@ -21,6 +21,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Events 1.6.2] - 2026-12-20
+
+### Added
+
+- **Events**: the event importer accepts Minha Entrada links (event data in the page's JSON-LD and HTML; no street address). Version 1.6.2. (#PR)
+
 ## [Events 1.6.1] - 2026-12-20
 
 Roadmap Phase 3: polish.
