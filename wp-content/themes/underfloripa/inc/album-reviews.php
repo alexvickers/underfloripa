@@ -170,17 +170,27 @@ function uf_build_album_review_title(array $fields): string
 }
 
 /**
- * Review title as HTML in house style for listings: artist in bold, album in
- * italics, "<strong>Artist</strong> – <em>Album</em> (Year)". Falls back to the
- * escaped post title (without an old "Resenha: " prefix) when the artist or
- * album is missing. Returns escaped HTML.
+ * Review title as HTML in house style: artist in bold, album in italics,
+ * "<strong>Artist</strong> – <em>Album</em> (Year)" (single review page).
+ *
+ * With $stacked, the card format used in listings: the artist on one line and
+ * the album on the next, no year (spans .review-title-artist and
+ * .review-title-album, shown as blocks by the theme styles).
+ *
+ * Falls back to the escaped post title (without an old "Resenha: " prefix)
+ * when the artist or album is missing. Returns escaped HTML.
  */
-function uf_get_album_review_title_html($post = null): string
+function uf_get_album_review_title_html($post = null, bool $stacked = false): string
 {
 	$post   = get_post($post);
 	$fields = uf_get_album_review_data($post);
 
 	if ($fields && $fields['artist_name'] !== '' && $fields['album_name'] !== '') {
+		if ($stacked) {
+			return '<strong class="review-title-artist">' . esc_html($fields['artist_name']) . '</strong> '
+				. '<em class="review-title-album">' . esc_html($fields['album_name']) . '</em>';
+		}
+
 		$html = '<strong>' . esc_html($fields['artist_name']) . '</strong> – <em>' . esc_html($fields['album_name']) . '</em>';
 		if (preg_match('/^\d{4}$/', $fields['release_year'])) {
 			$html .= ' (' . esc_html($fields['release_year']) . ')';

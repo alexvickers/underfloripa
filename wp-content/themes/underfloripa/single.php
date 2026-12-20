@@ -41,7 +41,15 @@ get_header(); ?>
 							</script>
 						</div>
 
-						<h1 class="entry-title"><?php the_title(); ?></h1>
+						<h1 class="entry-title">
+							<?php
+							// Album reviews: "Artist – Album (Year)" in house style
+							// (artist in bold, album in italics).
+							echo uf_is_album_review()
+								? uf_get_album_review_title_html()
+								: esc_html(get_the_title());
+							?>
+						</h1>
 						<div class="entry-meta">
 							<span class="entry-author">
 								<?php the_author_posts_link(); ?>

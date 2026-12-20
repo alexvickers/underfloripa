@@ -43,3 +43,15 @@
 		line-height: 1.4;
 	}
 }
+
+// Review titles in cards: artist on one line, album on the next
+// (uf_get_album_review_title_html() with $stacked).
+.review-title-artist,
+.review-title-album {
+	display: block;
+}
+
+.review-title-album {
+	font-style: italic;
+	font-weight: 400;
+}
