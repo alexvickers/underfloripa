@@ -4,6 +4,9 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+// Uses the shared helpers; load them here too so this file never runs without them.
+require_once dirname(__DIR__, 2) . '/includes/helpers.php';
+
 $events = get_query_var('selected_event_ids', []);
 
 if (empty($events)) {
