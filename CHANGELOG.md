@@ -31,6 +31,7 @@ Roadmap Phase 3: polish.
 - **Events**: Event Details block ("Serviço"): a blank doors time shows "A confirmar" instead of "Horário desconhecido", empty "Endereço" and "Censura" lines are hidden (no stray comma), the "Com:" line is a list item, and an empty block says "Nenhum evento selecionado." (#59)
 - **Events**: the importer ticks Festival, Abertura or Turnê when it fills Line-up, Opening acts or Tour, so those fields show in the editor on imported drafts. The checkboxes stay: they show those fields in the editor. (#59)
 - **Events**: the admin event list still sorts by event date by default, but clicking a column header now sorts by that column. (#59)
+- **Events**: events with no date (for example drafts made by Duplicate Post) show in the admin event list again; sorting by event date used to hide them. (#60)
 - **Events**: Rank Math title for an event whose venue has no city drops the empty ", " part. (#59)
 - **Events**: text domain `underfloripa-events` in the plugin header and block labels, replacing the placeholder; the daily archive job is unscheduled when the plugin is deactivated. Version 1.6.1 in the plugin header and the README. (#59)
 
