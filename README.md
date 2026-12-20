@@ -7,7 +7,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Component | Path | Version |
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.3.0 |
-| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.4.0 |
+| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.5.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
@@ -73,7 +73,7 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 - **City filter on the agenda**: `/agenda/?cidade=<city slug>` (for example `?cidade=florianopolis-sc`) lists only that city's events, in the first page and in "load more". The selector in the agenda header lists the cities with upcoming events. Each city gets its own title, description and canonical URL; a city with no upcoming events is `noindex`, and an empty or unknown city redirects to `/agenda/`.
 - ACF block **Event Details** ("Serviço"): event details inside articles. Also rendered on single event pages through `underfloripa_render_event_details_block()`.
 - Rank Math title and description overrides for single events and the agenda (per city on the agenda).
-- **Importar evento** box on the Add Event screen: paste a ticket page link and Claude fills in a **draft** event (title, lineup, date, doors time, age rating, ticket link, venue, city and cover image). It uses the Anthropic API key and model from the Revisor Under Floripa plugin, which must be active. Only links from Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie and Uhuu are accepted; any other link gets a clear error. Venues are matched by name or address, or created as new venues to check.
+- **Importar evento** box on the Add Event screen: paste a ticket page link and Claude fills in a **draft** event (title, lineup, date, doors time, age rating, ticket link, venue, city and cover image). It uses the Anthropic API key and model from the Revisor Under Floripa plugin, which must be active. Only links from Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie and Uhuu are accepted; any other link gets a clear error. For other sources, switch the box to **Texto colado** and paste the announcement (for example a press release's "Serviço"): Claude creates one draft per event in the text (a tour in two cities gives two drafts), leaves "a confirmar" fields blank and turns a ticket site given as a bare domain into the ticket link; no image is imported. Venues are matched by name or address, or created as new venues to check.
 
 **Files**
 
@@ -82,7 +82,7 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 - `includes/widget.php`: the upcoming events widget and admin ordering.
 - `includes/ajax-handlers.php`: the widget's city filter.
 - `includes/helpers.php`: shared functions (upcoming events query, agenda query and URL per city, cities with upcoming events, venue city name, widget list and item rendering), also used by the theme.
-- `includes/importer.php`: event import from ticket links (admin only).
+- `includes/importer.php`: event import from ticket links and pasted text (admin only).
 - `js/admin-import.js`: script for the "Importar evento" box.
 - `blocks/event-details/event-details.php`: block template.
 - `js/underfloripa-events.js`: widget city filter script.
@@ -133,7 +133,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.4.0 with Phases 1, 2, 4 (city filter on the agenda, #55) and 5 (event import, #48, #49); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), and theme 1.3.0 adds the agenda's city selector (#55); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin is at 1.5.0 with Phases 1, 2, 4 (city filter on the agenda, #55) and 5 (event import from links, #48, #49, and from pasted text, #PR); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), and theme 1.3.0 adds the agenda's city selector (#55); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -174,15 +174,16 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Title, description and canonical URL per city.
 - [x] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
-#### Phase 5: Event import (done, #48, #49)
+#### Phase 5: Event import (done, #48, #49, #PR)
 
 - [x] "Importar evento" box on the Add Event screen: paste a ticket page link.
 - [x] WordPress fetches the page server-side; Claude (reusing the Revisor plugin's API setup) extracts title, lineup, date, doors time, venue, address, city, age rating, ticket link and cover image into a **draft** event. Venues are matched by name or address (one address can host several venue names), or a new one is proposed.
 - [x] Download the cover image into the media library as the featured image (the event's own image, not a vendor's generic share image).
 - [x] Show the supported sites next to the box, and a clear error for any other link. Nothing is published without review.
+- [x] Import from pasted text for sites that can't be read: one draft per event in the text, "a confirmar" fields blank, a bare ticket domain as the ticket link. (Replaces the 2026-12-18 decision to import from links only.)
 
 Supported (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu.
-Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Blueticket, Q2 Ingressos, Eventim, Shotgun. Events from these sites are added by hand.
+Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Blueticket, Q2 Ingressos, Eventim, Shotgun. Events from these sites are imported from pasted text or added by hand.
 
 Shotgun moved to the unsupported list on 2026-12-20: it answers servers, the live site included, with a bot check (Vercel "Security Checkpoint", error 429) instead of the event page.
 

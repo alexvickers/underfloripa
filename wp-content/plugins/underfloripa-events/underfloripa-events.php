@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.4.0
+ * Version: 1.5.0
  * Author: Alexandre Aimbiré
  */
 
