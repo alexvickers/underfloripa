@@ -7,6 +7,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#PR)
+
+## [Docs] - 2026-12-20
+
+Repository documentation only; nothing to upload to the site.
+
 ### Added
 
 - **Repo**: `README.md` describing the theme, the events plugin, the events plugin roadmap and the website roadmap. (#38)

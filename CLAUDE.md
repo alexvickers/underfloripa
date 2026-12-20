@@ -9,7 +9,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor**, **Share** or **Repo**.
 - When a roadmap item is done, tick it in the same pull request: the website roadmap is in the root `README.md`; the events plugin's finished roadmap and open questions are in its own `README.md`.
 - Events plugin features, fields, supported import sites and files are documented in `wp-content/plugins/underfloripa-events/README.md`. Update it in the same pull request when they change; the root README keeps only a short entry that links to it.
-- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README.
+- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README. Docs-only **Repo** lines have no release: once merged, move them to the `[Docs]` section below Unreleased.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`. Once it has more than a few features, give it its own `README.md` and keep the root section short.
 
 ## Deploying
@@ -28,6 +28,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Events queries go through `includes/helpers.php` (`uf_get_upcoming_events_query_args()`, `uf_get_agenda_query_args()` for the agenda and its "load more", `uf_get_city_meta_query()`, `uf_get_venue_city_name()`, `uf_render_widget_event_item()`). Cities merged on the agenda (São José under Florianópolis) are set in `uf_get_city_groups()`; use `uf_get_main_city_slug()` and `uf_get_city_name()` rather than the raw term. Extend these rather than writing a new event query. Theme code that calls them checks `function_exists()` first.
 - When an event changes something the widget shows, make sure `uf_clear_upcoming_event_cache()` still clears the caches (`uf_cities_with_upcoming_events`, `uf_venues_with_upcoming_events`, `uf_widget_event_ids_<Ymd>`).
 - Album review data and titles go through the theme's `inc/album-reviews.php` (`uf_get_album_review_data()`, `uf_format_album_score()`, `uf_get_album_review_title_html()`, `uf_get_album_cover_alt()`). Review listings use the shared cards (`template-parts/content-resenha.php` for archives and search, `template-parts/review-card.php` for the home page and "Outras Resenhas") rather than new markup. Search results choose their card in `uf_search_result_template()` (events use `template-parts/content-event-card.php`).
+- Automatic excerpts and Rank Math's automatic meta descriptions go through the theme's `inc/excerpts.php`, which ends them at a full sentence. Don't add another `excerpt_length` or `excerpt_more` filter.
 - Theme styles are Sass in `sass/`, compiled with Gulp to `css/` (not committed). Do not edit `css/` by hand.
 - The host caches theme files for a year, so every stylesheet and script is enqueued with a version (`filemtime()` of the file), never loaded unversioned (#67).
 - Home page sections get their posts through the theme's `uf_home_section_query()` (`inc/trending.php`), which skips posts already shown higher up. Over-fetch and drop repeats in PHP; do not use `post__not_in`.
@@ -41,6 +42,8 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - The home page "Destaques" is trending posts from the theme's own view counter, not the authors' `top_story` checkbox and not Site Kit or Rank Math analytics (#64).
 - WhatsApp sharing stays one-tap from the editor's own phone or computer (Share plugin): no unofficial WhatsApp automation, which breaks its terms.
 - No staging site until the online store starts (decided 2026-12-20).
+- The agenda widget adapts in the browser because pages are cached: the picked city lives in `localStorage`, and the "Perto de mim" location is asked only on a button press and never stored or sent to the site (#74).
+- Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
 
 ## Testing
 
