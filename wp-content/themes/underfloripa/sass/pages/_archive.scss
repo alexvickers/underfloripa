@@ -95,6 +95,53 @@
 							}
 						}
 
+						// Events in search results (template-parts/content-event-card.php).
+						&.event-card {
+							.event-card__meta {
+								display: flex;
+								flex-direction: column;
+								gap: 0.25rem;
+								margin: 0 0 1rem;
+								font-size: 0.95rem;
+								color: $color-dark;
+							}
+
+							.event-card__date {
+								font-weight: 700;
+								color: $color-accent;
+							}
+
+							.event-card__past {
+								margin: auto 0 0;
+								font-size: 0.875rem;
+								font-weight: 700;
+								text-transform: uppercase;
+								letter-spacing: 0.02em;
+								color: $color-dark;
+							}
+
+							.event-card__buttons {
+								margin: auto 0 0;
+							}
+
+							.archive-post-content {
+								display: flex;
+								flex-direction: column;
+								flex: 1;
+							}
+
+							&.event-card--past {
+								.event-card__poster img {
+									filter: grayscale(1);
+									opacity: 0.75;
+								}
+
+								.event-card__date {
+									color: $color-dark;
+								}
+							}
+						}
+
 						// Reviews use the Resenhas archive card.
 						&.resenha-card {
 							flex-direction: row;

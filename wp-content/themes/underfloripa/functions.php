@@ -208,11 +208,12 @@ function my_ajax_load_more_search()
 	$paged        = isset($_GET['page']) ? intval($_GET['page']) : 1;
 	$search_query = isset($_GET['s']) ? sanitize_text_field($_GET['s']) : '';
 
+	// No post_status: like the search page itself, this covers every public
+	// status, so past events (past_event) keep showing after the first page.
 	$args = [
-		'post_type'   => ['post', 'event'],
-		'post_status' => 'publish',
-		'paged'       => $paged,
-		's'           => $search_query,
+		'post_type' => ['post', 'event'],
+		'paged'     => $paged,
+		's'         => $search_query,
 	];
 
 	$query = new WP_Query($args);
@@ -220,20 +221,29 @@ function my_ajax_load_more_search()
 	if ($query->have_posts()) {
 		while ($query->have_posts()) {
 			$query->the_post();
-
-			if (get_post_type() === 'event') {
-				get_template_part('template-parts/content', 'event');
-			} elseif (has_category('resenhas')) {
-				get_template_part('template-parts/content', 'resenha');
-			} else {
-				get_template_part('template-parts/content', 'ajax');
-			}
+			get_template_part('template-parts/content', uf_search_result_template());
 		}
 	} else {
 		echo 'no-more-posts';
 	}
 
+	wp_reset_postdata();
 	wp_die();
+}
+
+/**
+ * Card template for the current post in search results, for the search page
+ * and its "load more": events get the event card, album reviews the review
+ * card, everything else the standard post card.
+ *
+ * @return string Template slug suffix for get_template_part('template-parts/content', ...).
+ */
+function uf_search_result_template()
+{
+	if (get_post_type() === 'event') {
+		return 'event-card';
+	}
+	return has_category('resenhas') ? 'resenha' : 'ajax';
 }
 add_action('wp_ajax_load_more_search', 'my_ajax_load_more_search');
 add_action('wp_ajax_nopriv_load_more_search', 'my_ajax_load_more_search');

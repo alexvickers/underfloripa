@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.8.1 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.8.4 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.8.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -33,7 +33,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
-- `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
+- `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). Search results and their "load more" pick each card with `uf_search_result_template()`: events get the event card (`template-parts/content-event-card.php`: poster, "Agenda" label, date with weekday and year, venue and city, a ticket button, or a grey poster and "Este show já aconteceu" for a past event), reviews the Resenhas card and other posts the standard card. The agenda itself keeps `template-parts/content-event.php`. The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
 - `inc/`: ACF options page, admin notices, Gutenberg blocks (album review, current writers), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
@@ -120,7 +120,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.8.1 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.8.4 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 

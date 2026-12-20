@@ -22,6 +22,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.8.4] - 2026-12-20
+
+### Fixed
+
+- **Theme**: events in search results show as events instead of as articles with a publish date and author: a new event card (`template-parts/content-event-card.php`) with the poster, an "Agenda" label, the show's date with weekday and year, venue and city, and a ticket button, or a grey poster and "Este show já aconteceu" for a past event. Search's "load more" uses the same cards as the first page (through `uf_search_result_template()`) and now includes past events too. Version 1.8.4. (#75)
+
 ## [Theme 1.8.1] - 2026-12-20
 
 ### Fixed
