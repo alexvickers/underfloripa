@@ -31,7 +31,7 @@ Home page sections without repeated posts.
 
 ### Changed
 
-- **Theme**: the home page sections (Destaques, Últimas Notícias, Resenhas, Coberturas, Colunas) skip posts already shown higher up the page. (#64)
+- **Theme**: the home page sections (Destaques, Últimas Notícias, Resenhas, Coberturas, Colunas) skip posts already shown higher up the page (by fetching a few extra posts and dropping repeats in PHP, not with `post__not_in`). (#64)
 - **Theme**: the "Últimas Publicações" widget no longer appears on the home page, only on internal pages. (#64)
 
 ### Removed

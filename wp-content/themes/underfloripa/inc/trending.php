@@ -236,8 +236,7 @@ function uf_get_destaques_ids()
 		$trending = get_posts([
 			'post_type'      => 'post',
 			'post_status'    => 'publish',
-			'posts_per_page' => UF_TRENDING_COUNT - count($ids),
-			'post__not_in'   => $ids ?: [0],
+			'posts_per_page' => UF_TRENDING_COUNT + UF_TRENDING_MAX_PINS,
 			'fields'         => 'ids',
 			'meta_key'       => 'uf_views_7d',
 			'meta_compare'   => '>',
@@ -247,24 +246,45 @@ function uf_get_destaques_ids()
 			'date_query'     => [['after' => UF_TRENDING_MAX_AGE . ' days ago', 'inclusive' => true]],
 			'no_found_rows'  => true,
 		]);
-		$ids = array_merge($ids, $trending);
+		$ids = uf_merge_unique_ids($ids, $trending, UF_TRENDING_COUNT);
 	}
 
 	if (count($ids) < UF_TRENDING_COUNT) {
 		$recent = get_posts([
 			'post_type'           => 'post',
 			'post_status'         => 'publish',
-			'posts_per_page'      => UF_TRENDING_COUNT - count($ids),
-			'post__not_in'        => $ids ?: [0],
+			'posts_per_page'      => UF_TRENDING_COUNT * 2,
 			'fields'              => 'ids',
 			'ignore_sticky_posts' => true,
 			'no_found_rows'       => true,
 		]);
-		$ids = array_merge($ids, $recent);
+		$ids = uf_merge_unique_ids($ids, $recent, UF_TRENDING_COUNT);
 	}
 
 	$ids = array_map('intval', $ids);
 	set_transient('uf_destaques_ids', $ids, 15 * MINUTE_IN_SECONDS);
+
+	return $ids;
+}
+
+/**
+ * Append new IDs to a list, skipping ones already in it, up to a limit.
+ *
+ * @param int[] $ids   IDs so far.
+ * @param int[] $more  Candidates, in order.
+ * @param int   $limit Maximum length of the result.
+ * @return int[]
+ */
+function uf_merge_unique_ids($ids, $more, $limit)
+{
+	foreach ($more as $id) {
+		if (count($ids) >= $limit) {
+			break;
+		}
+		if (! in_array((int) $id, array_map('intval', $ids), true)) {
+			$ids[] = (int) $id;
+		}
+	}
 
 	return $ids;
 }
@@ -364,6 +384,46 @@ function uf_home_shown_ids($ids = [])
 	}
 
 	return array_keys($shown);
+}
+
+/**
+ * Query for a home page section that skips posts shown higher up the page.
+ *
+ * Instead of `post__not_in` (slow NOT IN queries, no query cache), it asks
+ * for a few extra posts and drops the repeats in PHP, then records what the
+ * section shows for the sections below it.
+ *
+ * @param array $args  WP_Query arguments, without posts_per_page.
+ * @param int   $count Posts the section shows.
+ * @return WP_Query
+ */
+function uf_home_section_query($args, $count)
+{
+	$shown = uf_home_shown_ids();
+
+	$query = new WP_Query(array_merge($args, [
+		'posts_per_page'      => $count + count($shown),
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	]));
+
+	$posts = [];
+	foreach ($query->posts as $post) {
+		if (! in_array((int) $post->ID, $shown, true)) {
+			$posts[] = $post;
+		}
+		if (count($posts) >= $count) {
+			break;
+		}
+	}
+
+	$query->posts      = $posts;
+	$query->post_count = count($posts);
+	$query->rewind_posts();
+
+	uf_home_shown_ids(wp_list_pluck($posts, 'ID'));
+
+	return $query;
 }
 
 /**
