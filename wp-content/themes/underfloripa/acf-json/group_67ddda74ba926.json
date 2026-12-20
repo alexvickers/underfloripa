@@ -1,0 +1,155 @@
+{
+    "key": "group_67ddda74ba926",
+    "title": "Detalhes do Álbum",
+    "fields": [
+        {
+            "key": "field_67ddda99cb96d",
+            "label": "Nome do Artista",
+            "name": "artist_name",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Banda ou artista, como deve aparecer no título. Ex.: King Buffalo.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_67ddda75cb96c",
+            "label": "Nome do Álbum",
+            "name": "album_name",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Nome do álbum ou EP, sem aspas nem itálico. Ex.: Doomsayer.",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_6912a7c4e8b35",
+            "label": "Ano de Lançamento",
+            "name": "release_year",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "Quatro dígitos. Ex.: 2026. O título da resenha é gerado como \"Artista – Álbum (Ano)\".",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "min": 1900,
+            "max": 2100,
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "step": 1,
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_67dddaa8cb970",
+            "label": "Gravadora",
+            "name": "record_label",
+            "aria-label": "",
+            "type": "text",
+            "instructions": "Deixe em branco se não souber. Ex.: Independente.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 1,
+            "placeholder": "",
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_67e848a3ea7a3",
+            "label": "Nota",
+            "name": "mark",
+            "aria-label": "",
+            "type": "number",
+            "instructions": "De 0 a 10, em passos de 0.1, com ponto (ex.: 9.1).",
+            "required": 1,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "50",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "min": 0,
+            "max": 10,
+            "allow_in_bindings": 0,
+            "placeholder": "",
+            "step": 0.1,
+            "prepend": "",
+            "append": ""
+        },
+        {
+            "key": "field_67e848ccea7a4",
+            "label": "Resumo",
+            "name": "description",
+            "aria-label": "",
+            "type": "textarea",
+            "instructions": "Frase curta exibida no bloco, abaixo da gravadora.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "default_value": "",
+            "maxlength": "",
+            "allow_in_bindings": 1,
+            "rows": "",
+            "placeholder": "",
+            "new_lines": ""
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "block",
+                "operator": "==",
+                "value": "acf/album-review"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Campos do bloco Album Review (resenhas de álbuns).",
+    "show_in_rest": 0,
+    "modified": 1797787070
+}

@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../components/resenha-card" as *;
 
 .site-container {
 	&.archive,
@@ -92,6 +93,13 @@
 									transform: scale(1.05);
 								}
 							}
+						}
+
+						// Reviews use the Resenhas archive card.
+						&.resenha-card {
+							flex-direction: row;
+
+							@include resenha-card;
 						}
 
 						.archive-post-content {

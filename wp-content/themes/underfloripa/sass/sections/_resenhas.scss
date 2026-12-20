@@ -35,6 +35,7 @@
 		color: inherit;
 
 		.review-image {
+			position: relative;
 			width: 100%;
 			aspect-ratio: 1 / 1;
 			overflow: hidden;
@@ -53,6 +54,23 @@
 					transform: scale(1.05);
 				}
 			}
+		}
+
+		.review-score {
+			position: absolute;
+			right: 0.5rem;
+			bottom: 0.5rem;
+			display: flex;
+			align-items: center;
+			justify-content: center;
+			width: 3rem;
+			height: 3rem;
+			border: 3px solid $color-dark;
+			border-radius: 50%;
+			background-color: $color-offwhite-bright;
+			font-weight: 700;
+			font-size: 1.1rem;
+			line-height: 1;
 		}
 
 		.review-title {

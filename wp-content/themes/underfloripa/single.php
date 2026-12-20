@@ -63,24 +63,20 @@ get_header(); ?>
 
 					<?php if (has_post_thumbnail()) : ?>
 						<?php
-						$is_resenha = in_category('resenhas');
-						$is_mobile  = wp_is_mobile();
-
-						$ratio_class = ($is_resenha && $is_mobile) ? 'ratio-1-1' : 'ratio-16-9';
+						// Album reviews are the posts with the album review block.
+						// Their featured image is the (square) album cover.
+						$album       = uf_get_album_review_data();
+						$is_resenha  = $album !== null || in_category('resenhas');
+						$ratio_class = $is_resenha ? 'ratio-1-1' : 'ratio-16-9';
 
 						$alt = get_the_title();
 
-						if ($is_resenha) {
-							$album_name  = get_field('album_name');
-							$artist_name = get_field('artist_name');
-
-							if ($album_name && $artist_name) {
-								$alt = sprintf(
-									'Capa do álbum %s por %s',
-									$album_name,
-									$artist_name
-								);
-							}
+						if ($album && $album['album_name'] !== '' && $album['artist_name'] !== '') {
+							$alt = sprintf(
+								'Capa do álbum %s, de %s',
+								$album['album_name'],
+								$album['artist_name']
+							);
 						}
 
 						$thumbnail_id = get_post_thumbnail_id();
@@ -89,7 +85,7 @@ get_header(); ?>
 
 						<?php if ($is_resenha) : ?>
 
-							<figure class="entry-thumbnail">
+							<figure class="entry-thumbnail album-cover">
 								<?php the_post_thumbnail('large', [
 									'alt'   => $alt,
 									'class' => $ratio_class,

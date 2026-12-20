@@ -1,29 +1,24 @@
 <?php
-$blocks = parse_blocks(get_the_content());
-$album_review_data = null;
-
-foreach ($blocks as $block) {
-    if ($block['blockName'] === 'acf/album-review') {
-        $album_review_data = $block['attrs']['data'] ?? [];
-        break;
-    }
+// Exit if accessed directly.
+if (! defined('ABSPATH')) {
+    exit;
 }
 
-$album_name   = $album_review_data['album_name'] ?? '';
-$artist_name  = $album_review_data['artist_name'] ?? '';
-$record_label = $album_review_data['record_label'] ?? '';
-$mark         = $album_review_data['mark'] ?? '';
-$formatted_mark = ($mark === '10' || $mark === '0') ? (string) intval($mark) : (is_numeric($mark) ? number_format((float) $mark, 1) : '');
+$album_review_data = uf_get_album_review_data() ?? [];
 
-// Strip "Resenha:" from title
+$record_label   = $album_review_data['record_label'] ?? '';
+$formatted_mark = uf_format_album_score($album_review_data['mark'] ?? '');
+$cover_alt      = uf_get_album_cover_alt();
+
+// Plain title (without an old "Resenha:" prefix) for the image fallback alt.
 $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
 ?>
 
-<article id="post-<?php the_ID(); ?>" <?php post_class('archive-post'); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class('archive-post resenha-card'); ?>>
     <div class="resenha-cover">
         <a href="<?php the_permalink(); ?>">
             <?php if (has_post_thumbnail()) {
-                the_post_thumbnail('thumbnail', ['alt' => $album_name ?: $title]);
+                the_post_thumbnail('thumbnail', ['alt' => $cover_alt ?: $title]);
             } else {
                 echo '<div class="no-cover">(Sem capa)</div>';
             } ?>
@@ -33,7 +28,7 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
     <div class="resenha-content">
         <div>
             <h3 class="resenha-title">
-                <a href="<?php the_permalink(); ?>"><?php echo esc_html($title); ?></a>
+                <a href="<?php the_permalink(); ?>"><?php echo uf_get_album_review_title_html(); // Escaped. ?></a>
             </h3>
             <?php if ($record_label) : ?>
                 <p class="resenha-label"><?php echo esc_html($record_label); ?></p>
@@ -46,8 +41,8 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
             </p>
             <?php if ($formatted_mark !== '') : ?>
                 <div class="resenha-mark">
-                    <div class="mark">
-                        <span><?php echo esc_html($formatted_mark); ?></span>
+                    <div class="mark" role="img" aria-label="<?php echo esc_attr('Nota: ' . $formatted_mark . ' de 10'); ?>">
+                        <span aria-hidden="true"><?php echo esc_html($formatted_mark); ?></span>
                     </div>
                 </div>
             <?php endif; ?>
