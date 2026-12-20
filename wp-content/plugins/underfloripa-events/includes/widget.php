@@ -95,10 +95,22 @@ function uf_order_events_in_admin($query)
 {
 	// Event date is the default order; a click on a column header overrides it.
 	if (is_admin() && $query->is_main_query() && $query->get('post_type') === 'event' && !$query->get('orderby')) {
-		$query->set('meta_key', 'event_date');
-		$query->set('orderby', 'meta_value');
-		$query->set('order', 'ASC');
-		$query->set('meta_type', 'DATE');
+		// Not 'meta_key' => 'event_date': that drops every event without a date
+		// (for example drafts made by Duplicate Post) from the list. The NOT EXISTS
+		// clause keeps them; they sort first.
+		$query->set('meta_query', [
+			'relation'      => 'OR',
+			'uf_event_date' => [
+				'key'     => 'event_date',
+				'compare' => 'EXISTS',
+				'type'    => 'DATE',
+			],
+			'uf_no_event_date' => [
+				'key'     => 'event_date',
+				'compare' => 'NOT EXISTS',
+			],
+		]);
+		$query->set('orderby', ['uf_event_date' => 'ASC']);
 	}
 }
 add_action('pre_get_posts', 'uf_order_events_in_admin');
