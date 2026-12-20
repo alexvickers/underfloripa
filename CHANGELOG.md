@@ -30,6 +30,11 @@ The sidebar agenda widget follows the visitor's city.
 
 - **Events**: the sidebar widget remembers the city a visitor picked (in their browser only) and shows it again on their next page view, and a "Perto de mim" button picks the nearest city with upcoming events from the browser's location, asked only when the button is pressed and never sent to the site or stored. City coordinates come from `uf_get_city_coordinates()` (filter `uf_city_coordinates`). The widget script is now versioned by file time. Version 1.9.0. (#74)
 - **Theme**: styles for the "Perto de mim" button and its status line beside the widget's city dropdown. Version 1.8.3. (#74)
+## [Theme 1.8.2] - 2026-12-20
+
+### Changed
+
+- **Theme**: when a post has no hand-written excerpt, the automatic excerpt (home page, archives, search, related posts) keeps whole sentences up to the usual 55 words instead of cutting mid-sentence and adding "[…]", and Rank Math's automatic meta description keeps whole sentences up to 160 characters (`inc/excerpts.php`). Hand-written excerpts and Rank Math descriptions are unchanged. Version 1.8.2. (#73)
 
 ## [Theme 1.8.1] - 2026-12-20
 
