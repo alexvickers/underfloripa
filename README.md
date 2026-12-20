@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.6.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.7.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.7.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
@@ -131,7 +131,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 #### Phase B: Home page and navigation
 
 - [x] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories. Destaques now shows the most read posts of the last 7 days (theme view counter) with up to two editor pins, each home section skips posts shown above it, and "Últimas Publicações" only appears on internal pages.
-- [ ] Group the 12 top-level menu items; clarify "Música" versus "Resenhas".
+- [x] Group the 12 top-level menu items; clarify "Música" versus "Resenhas". The header now has six items with "Notícias" and "Colunas" dropdowns, and the footer lists the sections, columns, agenda cities and site pages in columns for crawlers. The theme opens sub-menus with a button on phones and shows grouped footer menus as columns; the menus themselves are built in wp-admin.
 - [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]".
 - [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (the agenda's city filter, `?cidade=florianopolis-sc`, is in place).
 

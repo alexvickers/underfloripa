@@ -391,5 +391,25 @@ class Underfloripa_Walker_Nav_Menu extends Walker_Nav_Menu {
 		}
 
 		$output .= '</a>';
+
+		// On small screens the parent link still opens its page, so a separate
+		// button opens the sub-menu (styles hide it on desktop, where hover works).
+		if (in_array('menu-item-has-children', $classes)) {
+			$output .= '<button type="button" class="submenu-toggle" aria-expanded="false" aria-label="' . esc_attr(sprintf('Abrir submenu de %s', wp_strip_all_tags($title))) . '">';
+			$output .= '<svg width="12" height="8" viewBox="0 0 12 8" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" focusable="false"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>';
+			$output .= '</button>';
+		}
 	}
 }
+
+/**
+ * Footer menu: a custom link whose URL is just "#" is a column heading, not a link.
+ * Dropping its href keeps crawlers and visitors from following an empty link.
+ */
+function uf_footer_menu_heading_link($atts, $item, $args) {
+	if (isset($args->theme_location) && 'footer_menu' === $args->theme_location && isset($atts['href']) && '#' === trim($atts['href'])) {
+		unset($atts['href']);
+	}
+	return $atts;
+}
+add_filter('nav_menu_link_attributes', 'uf_footer_menu_heading_link', 10, 3);
