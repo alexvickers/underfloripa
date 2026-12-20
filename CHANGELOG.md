@@ -17,7 +17,7 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 
 ### Fixed
 
-- **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#43)
+- **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#44)
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
 
