@@ -1,0 +1,31 @@
+/* Compartilhar Under Floripa: editor box. */
+.uf-share__buttons {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	margin: 4px 0 8px;
+}
+
+/* Big enough to tap on a phone. */
+.uf-share__buttons .components-button {
+	min-height: 40px;
+	justify-content: center;
+}
+
+.uf-share__whatsapp.components-button.is-primary {
+	background: #1a7f45;
+	color: #fff;
+	text-decoration: none;
+}
+
+.uf-share__whatsapp.components-button.is-primary:hover,
+.uf-share__whatsapp.components-button.is-primary:focus {
+	background: #146536;
+	color: #fff;
+}
+
+.uf-share__note {
+	color: #50575e;
+	font-size: 12px;
+	margin: 4px 0 8px;
+}

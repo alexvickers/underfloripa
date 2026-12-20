@@ -1,7 +1,7 @@
 # Changelog
 
 All notable changes to the Under Floripa theme and plugins are recorded here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), **Revisor** (plugin), or **Repo**.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), **Revisor** (plugin), **Share** (plugin), or **Repo**.
 
 ## [Unreleased]
 
@@ -20,6 +20,15 @@ Merged to `main`, not yet released as a new version.
 ### Changed
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
+
+## [Share 1.0.0] - 2026-12-20
+
+One-tap WhatsApp sharing.
+
+### Added
+
+- **Share**: new Compartilhar Under Floripa plugin. After publishing, the block editor shows a ready-made WhatsApp message (title in bold, summary, link; album reviews as *Artist* – _Album_ (Year)) that can be edited, with **Enviar no WhatsApp** (opens `wa.me` with the text filled in) and **Copiar** buttons; published posts also get a WhatsApp panel in the sidebar and a **WhatsApp** link in the posts list. Version 1.0.0. (#68)
+- **Repo**: README section and table row for the plugin, `.gitignore` exception, WhatsApp item ticked in the website backlog. (#68)
 
 ## [Theme 1.7.2] - 2026-12-20
 
