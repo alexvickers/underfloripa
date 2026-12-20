@@ -20,6 +20,9 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 
 	public function widget($args, $instance)
 	{
+		// The city filter script loads only on pages that show this widget.
+		wp_enqueue_script('uf-events-script');
+
 		echo $args['before_widget'];
 
 		if (!empty($instance['title'])) {
@@ -90,7 +93,8 @@ add_action('deleted_post', 'uf_clear_upcoming_event_cache');
 
 function uf_order_events_in_admin($query)
 {
-	if (is_admin() && $query->is_main_query() && $query->get('post_type') === 'event') {
+	// Event date is the default order; a click on a column header overrides it.
+	if (is_admin() && $query->is_main_query() && $query->get('post_type') === 'event' && !$query->get('orderby')) {
 		$query->set('meta_key', 'event_date');
 		$query->set('orderby', 'meta_value');
 		$query->set('order', 'ASC');

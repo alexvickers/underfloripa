@@ -16,6 +16,24 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
 
+## [Events 1.6.1] - 2026-12-20
+
+Roadmap Phase 3: polish.
+
+### Added
+
+- **Events**: new events get the city in their URL when they are first published or scheduled, for example `/agenda/thrice-sao-paulo/` instead of `/agenda/thrice-2/` (city without the state, no venue). Events that were already published keep their URLs, and a slug typed by hand is kept. New `includes/event-slug.php`. (#59)
+- **Events**: "Past Event" is in the status dropdown on Add Event too, not only on Edit. (#59)
+
+### Changed
+
+- **Events**: the widget's city filter sends and checks a nonce, and its script loads only on pages that show the widget. (#59)
+- **Events**: Event Details block ("Serviço"): a blank doors time shows "A confirmar" instead of "Horário desconhecido", empty "Endereço" and "Censura" lines are hidden (no stray comma), the "Com:" line is a list item, and an empty block says "Nenhum evento selecionado." (#59)
+- **Events**: the importer ticks Festival, Abertura or Turnê when it fills Line-up, Opening acts or Tour, so those fields show in the editor on imported drafts. The checkboxes stay: they show those fields in the editor. (#59)
+- **Events**: the admin event list still sorts by event date by default, but clicking a column header now sorts by that column. (#59)
+- **Events**: Rank Math title for an event whose venue has no city drops the empty ", " part. (#59)
+- **Events**: text domain `underfloripa-events` in the plugin header and block labels, replacing the placeholder; the daily archive job is unscheduled when the plugin is deactivated. Version 1.6.1 in the plugin header and the README. (#59)
+
 ## [Events 1.6.0] - 2026-12-20
 
 ### Added

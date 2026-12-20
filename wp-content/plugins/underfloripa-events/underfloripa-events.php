@@ -3,8 +3,9 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.6.0
+ * Version: 1.6.1
  * Author: Alexandre Aimbiré
+ * Text Domain: underfloripa-events
  */
 
 if (! defined('ABSPATH')) {
@@ -149,9 +150,10 @@ function uf_register_past_event_status() {
 }
 
 add_action('admin_footer-post.php', 'uf_add_custom_status_to_dropdown');
+add_action('admin_footer-post-new.php', 'uf_add_custom_status_to_dropdown');
 function uf_add_custom_status_to_dropdown() {
 	global $post;
-	if ($post->post_type !== 'event') return;
+	if (!$post || $post->post_type !== 'event') return;
 
 	$selected = $post->post_status === 'past_event' ? 'selected="selected"' : '';
 	echo "<script>
@@ -167,6 +169,11 @@ function uf_style_past_events_in_admin() {
 }
 
 // Archive Events Cron
+register_deactivation_hook(__FILE__, 'uf_unschedule_archive_cron');
+function uf_unschedule_archive_cron() {
+	wp_clear_scheduled_hook('uf_archive_past_events_daily');
+}
+
 add_action('wp', function () {
 	if (!wp_next_scheduled('uf_archive_past_events_daily')) {
 		wp_schedule_event(time(), 'daily', 'uf_archive_past_events_daily');
@@ -225,19 +232,13 @@ add_action('pre_get_posts', function ($query) {
 });
 
 // Event Details Gutenberg Block
-add_action('init', function () {
-	if (function_exists('load_plugin_textdomain')) {
-		load_plugin_textdomain('your-plugin-domain', false, plugin_dir_path(__FILE__) . 'languages');
-	}
-});
-
 add_action('acf/init', 'uf_register_event_details_block');
 function uf_register_event_details_block() {
 	if (function_exists('acf_register_block_type')) {
 		acf_register_block_type([
 			'name'              => 'event-details',
-			'title'             => __('Event Details'),
-			'description'       => __('Display selected event details'),
+			'title'             => __('Event Details', 'underfloripa-events'),
+			'description'       => __('Display selected event details', 'underfloripa-events'),
 			'render_template'   => plugin_dir_path(__FILE__) . 'blocks/event-details/event-details.php',
 			'category'          => 'widgets',
 			'icon'              => 'calendar-alt',
@@ -251,14 +252,14 @@ function uf_register_event_details_block() {
 	}
 }
 
-// Enqueue Styles and Scripts for Event Widget + City Filter
+// Register the widget's city filter script; the widget enqueues it when shown.
 function uf_enqueue_event_assets() {
 	if (!is_admin()) {
-		wp_enqueue_script(
+		wp_register_script(
 			'uf-events-script',
 			plugins_url('js/underfloripa-events.js', __FILE__),
 			[],
-			'1.6.0',
+			'1.6.1',
 			true
 		);
 
@@ -282,6 +283,9 @@ require_once plugin_dir_path(__FILE__) . 'includes/ajax-handlers.php';
 // Agenda page: city filter, titles and canonical URLs
 require_once plugin_dir_path(__FILE__) . 'includes/agenda.php';
 
+// Event URLs with the city for newly published events
+require_once plugin_dir_path(__FILE__) . 'includes/event-slug.php';
+
 // Event import from ticket links (admin only)
 if (is_admin()) {
 	require_once plugin_dir_path(__FILE__) . 'includes/importer.php';
@@ -301,7 +305,7 @@ function underfloripa_render_event_details_block($event_ids = []) {
 
 // Event Single Custom Title
 add_filter('rank_math/frontend/title', function ($title) {
-	if (is_singular('event')) {
+	if (is_singular('event') && function_exists('get_field')) {
 		$event_title = get_the_title();
 
 		$venue = get_field('venue_post');
@@ -319,7 +323,9 @@ add_filter('rank_math/frontend/title', function ($title) {
 				$venue_city = $venue_city_terms[0]->name;
 			}
 
-			$custom_title = "$event_title - $venue_title, $venue_city | Under Floripa";
+			// "Show - Venue, City", or "Show - Venue" when the venue has no city.
+			$place = implode(', ', array_filter([$venue_title, $venue_city]));
+			$custom_title = "$event_title - $place | Under Floripa";
 
 			return $custom_title;
 		}

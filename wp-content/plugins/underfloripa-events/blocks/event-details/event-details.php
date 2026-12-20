@@ -14,7 +14,7 @@ if (empty($events)) {
 }
 
 if (empty($events)) {
-    echo '<p>No event selected.</p>';
+    echo '<p>Nenhum evento selecionado.</p>';
     return;
 }
 
@@ -63,7 +63,13 @@ $is_multiple = count($events) > 1;
         }
 
         $doors_time_raw = get_post_meta($event_id, 'doors_time', true);
-        $doors_time = $doors_time_raw ? date('H\hi', strtotime($doors_time_raw)) : 'Horário desconhecido';
+        $doors_time = 'A confirmar';
+        if ($doors_time_raw) {
+            $doors_time_obj = DateTime::createFromFormat('H:i:s', $doors_time_raw) ?: DateTime::createFromFormat('H:i', $doors_time_raw);
+            if ($doors_time_obj) {
+                $doors_time = $doors_time_obj->format('H\hi');
+            }
+        }
         $min_age = get_post_meta($event_id, 'min_age', true);
         $tickets_link = get_post_meta($event_id, 'ticket_link', true);
         $lineup = get_post_meta($event_id, 'lineup', true);
@@ -92,9 +98,8 @@ $is_multiple = count($events) > 1;
                 </li>
 
                 <?php if (!empty($lineup)) { ?>
-                    <span class="posted-on"><strong>Com:</strong> <?php echo esc_html($lineup); ?></span><br />
+                    <li class="posted-on"><strong>Com:</strong> <?php echo esc_html($lineup); ?></li>
                 <?php } ?>
-
 
                 <?php if (!empty($opening_acts)) { ?>
                     <li><strong>Abertura com:</strong> <?php echo esc_html($opening_acts); ?></li>
@@ -102,9 +107,15 @@ $is_multiple = count($events) > 1;
 
                 <li><strong>Data:</strong> <?php echo esc_html($event_date); ?></li>
                 <li><strong>Local:</strong> <?php echo esc_html($venue_name); ?></li>
-                <li><strong>Endereço:</strong> <?php echo esc_html($venue_address); ?>, <?php echo esc_html($venue_city); ?></li>
+                <?php
+                $full_address = implode(', ', array_filter([$venue_address, $venue_city]));
+                if ($full_address !== '') { ?>
+                    <li><strong>Endereço:</strong> <?php echo esc_html($full_address); ?></li>
+                <?php } ?>
                 <li><strong>Abertura das Portas:</strong> <?php echo esc_html($doors_time); ?></li>
-                <li><strong>Censura:</strong> <?php echo esc_html($min_age); ?></li>
+                <?php if (!empty($min_age)) { ?>
+                    <li><strong>Censura:</strong> <?php echo esc_html($min_age); ?></li>
+                <?php } ?>
 
                 <?php
                 $free_event = get_field('free_event', $event_id);

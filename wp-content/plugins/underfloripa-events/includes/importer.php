@@ -68,6 +68,9 @@ class UF_Event_Importer {
 		'tour'          => 'field_681e7873d5ac2',
 		'ticket_link'   => 'field_68056c2385809',
 		'free_event'    => 'field_68880a65f6c28',
+		'is_festival'   => 'field_68295cefe955e',
+		'show_opening'  => 'field_68295c1dd4461',
+		'show_tour'     => 'field_6889457bae427',
 		'venue_address' => 'field_68059ad9177c8',
 		'venue_city'    => 'field_68059af6177c9',
 	];
@@ -1040,10 +1043,20 @@ PROMPT;
 			$notes[] = 'Não achei o horário.';
 		}
 
+		// Line-up, opening acts and tour only show in the editor when their
+		// checkbox is ticked, so tick it whenever the field gets a value.
+		$toggles = [
+			'lineup'       => 'is_festival',
+			'opening_acts' => 'show_opening',
+			'tour'         => 'show_tour',
+		];
 		foreach (['min_age', 'lineup', 'opening_acts', 'tour'] as $field) {
 			$value = sanitize_text_field((string) ($data[$field] ?? ''));
 			if ($value !== '') {
 				update_field(self::FIELDS[$field], $value, $event_id);
+				if (isset($toggles[$field])) {
+					update_field(self::FIELDS[$toggles[$field]], ['Yes'], $event_id);
+				}
 			}
 		}
 		if ((string) ($data['min_age'] ?? '') === '') {
