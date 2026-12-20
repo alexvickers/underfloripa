@@ -1,0 +1,67 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Plain pages (page.php), such as "Sobre / Contato".
+.uf-page {
+	display: flex;
+	gap: 2rem;
+	padding-top: 3rem;
+	margin-top: 180px;
+
+	main {
+		flex: 0 1 75%;
+	}
+
+	.sidebar {
+		flex: 0 1 25%;
+	}
+
+	.entry-title {
+		line-height: 1.2;
+		margin-bottom: 2rem;
+	}
+
+	.entry-content {
+		h2 {
+			font-size: 1.8rem;
+			margin: 2.2rem 0 1rem;
+			line-height: 1.3;
+		}
+
+		h3 {
+			font-size: 1.6rem;
+			line-height: 1.2;
+			margin-bottom: 1rem;
+		}
+
+		p,
+		ul,
+		ol {
+			margin-bottom: 1.5rem;
+			line-height: 1.8;
+		}
+
+		ul,
+		ol {
+			padding-left: 1.5rem;
+		}
+
+		a {
+			color: $color-accent;
+		}
+
+		strong,
+		b {
+			font-weight: 600;
+		}
+	}
+
+	@include respond-to(lg) {
+		flex-direction: column;
+
+		main,
+		.sidebar {
+			flex: 1 1 100%;
+		}
+	}
+}

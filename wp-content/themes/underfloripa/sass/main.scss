@@ -20,6 +20,7 @@
 @use "components/latest-posts-widget";
 @use "components/album-review";
 @use "components/related";
+@use "components/cta-widget";
 @use "components/spinner";
 
 // Page sections
@@ -37,6 +38,7 @@
 @use "pages/events";
 @use "pages/event-single";
 @use "pages/resenha-archive";
+@use "pages/page";
 
 // Utilities
 @use "utilities/helpers";

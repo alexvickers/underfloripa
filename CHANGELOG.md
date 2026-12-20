@@ -14,9 +14,13 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: `CLAUDE.md` with working conventions for this repository. (#38)
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Revisor**: the Revisor Under Floripa proofreading plugin (1.1.0, previously shipped only as a zip) is now in the repository, with a README section and `bin/build-zip.sh` to build the installable zip. Composer's `vendor/` is not committed. (#42)
+- **Theme**: "UF: Chamada com botão" widget (heading, text and a button as real text), to replace the "Não perca nada" image banner in the sidebar. (#45)
+- **Theme**: `page.php` template for plain pages such as "Sobre / Contato", with the same layout as posts; pages used to fall back to the bare `index.php`. (#45)
 
 ### Fixed
 
+- **Theme**: social links in the header point to `facebook.com` instead of `web.facebook.com`, the WhatsApp link drops its tracking parameter, and the icon links have descriptive Portuguese `aria-label`s with the icons hidden from screen readers. (#45)
+- **Theme**: the footer year uses the site's timezone (`current_time()`). (#45)
 - **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#44)
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
