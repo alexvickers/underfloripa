@@ -21,6 +21,15 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Events 1.8.0 and Theme 1.7.1] - 2026-12-20
+
+Florianópolis and São José share one agenda.
+
+### Changed
+
+- **Events**: São José is treated as part of Florianópolis on the agenda: `/agenda/?cidade=florianopolis-sc` lists events in both cities under "Florianópolis e São José (SC)", the agenda and widget city selectors no longer list São José on its own, past event pages in São José point to that agenda, and `?cidade=sao-jose-sc` redirects (301) to it. Groups live in `uf_get_city_groups()` (filter `uf_city_groups`), with `uf_get_main_city_slug()`, `uf_get_city_group_slugs()` and `uf_get_city_name()`. Version 1.8.0. (#66)
+- **Theme**: the agenda's empty-city message and city selector use the group name. Version 1.7.1. (#66)
+
 ## [Theme 1.7.0] - 2026-12-20
 
 Navigation menus with dropdowns that work on phones, and a footer menu in columns.

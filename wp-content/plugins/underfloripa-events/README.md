@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.7.0 (see [Version history](#version-history))
+- **Version:** 1.8.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
 
@@ -41,7 +41,8 @@ The agenda can be narrowed to one city, and within a city to one venue. Both fil
 
 - The city selector in the agenda header lists only cities with upcoming events. Once a city with more than one venue is picked, a second selector lists its venues with upcoming events.
 - Each city and venue page has its own title, heading, description and canonical URL in Rank Math, for example "Agenda de Shows e Eventos em Venue, Cidade (UF)". A city with no upcoming events is `noindex`.
-- Redirects (301): an empty or unknown city goes to `/agenda/`; an empty or unknown venue, or one with no upcoming events, goes to its city; a venue without a city goes to the full city and venue URL.
+- Grouped cities: São José is listed and filtered as part of Florianópolis ("Florianópolis e São José (SC)"), because readers don't tell the two apart. `/agenda/?cidade=florianopolis-sc` shows events in both, the selectors and the sidebar widget list only Florianópolis, and `?cidade=sao-jose-sc` redirects to it. Groups are set in `uf_get_city_groups()` (filter `uf_city_groups`).
+- Redirects (301): an empty or unknown city goes to `/agenda/`; a city merged into another goes to that city; an empty or unknown venue, or one with no upcoming events, goes to its city; a venue without a city goes to the full city and venue URL.
 
 ### Sidebar widget
 

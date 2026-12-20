@@ -47,8 +47,11 @@ get_header(); ?>
                 $venues       = ($agenda_city && function_exists('uf_get_venues_with_upcoming_events')) ? uf_get_venues_with_upcoming_events($agenda_city->slug) : [];
 
                 // Keep the current city in the list even when it has no upcoming events.
+                $agenda_city_name = $agenda_city
+                    ? (function_exists('uf_get_city_name') ? uf_get_city_name($agenda_city->slug, $agenda_city->name) : $agenda_city->name)
+                    : '';
                 if ($agenda_city && !isset($cities[$agenda_city->slug])) {
-                    $cities[$agenda_city->slug] = $agenda_city->name;
+                    $cities[$agenda_city->slug] = $agenda_city_name;
                 }
 
                 if (count($cities) > 1 || $agenda_city) : ?>
@@ -113,7 +116,7 @@ get_header(); ?>
                     printf(
                         /* translators: %s: city name */
                         esc_html__('Nenhum evento marcado em %s por enquanto.', 'underfloripa'),
-                        esc_html(function_exists('uf_format_city_name') ? uf_format_city_name($agenda_city->name) : $agenda_city->name)
+                        esc_html(function_exists('uf_format_city_name') ? uf_format_city_name($agenda_city_name) : $agenda_city_name)
                     );
                     ?>
                     <a href="<?php echo esc_url(uf_get_agenda_url()); ?>"><?php esc_html_e('Ver todas as cidades', 'underfloripa'); ?></a>
