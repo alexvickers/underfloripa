@@ -42,6 +42,7 @@ class UF_Event_Importer {
 		'Fastix'            => ['fastix.com.br'],
 		'Blumie'            => ['blumie.com.br'],
 		'Uhuu'              => ['uhuu.com'],
+		'Minha Entrada'     => ['minhaentrada.com.br'],
 	];
 
 	/** Known sites that can't be imported (JavaScript-only pages or bot protection). */

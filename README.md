@@ -7,7 +7,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Component | Path | Version |
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.4.0 |
-| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.6.1 |
+| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.6.2 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -103,7 +103,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done (Events 1.6.1). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin roadmap is done (Events 1.6.1; 1.6.2 adds Minha Entrada to the importer). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 

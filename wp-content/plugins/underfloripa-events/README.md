@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.6.1 (see [Version history](#version-history))
+- **Version:** 1.6.2 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
 
@@ -60,7 +60,7 @@ The **Importar evento** box on the Add Event screen creates **draft** events wit
 - Venues are matched by name or address (one address can host several venue names). When none matches, a new venue is created for the editor to check.
 - The importer ticks Festival, Abertura or Turnê when it fills Line-up, Opening acts or Tour, so those fields show in the editor.
 
-**Supported sites** (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu.
+**Supported sites** (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu, Minha Entrada.
 
 **Not supported** (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Eventim, Blueticket, Q2 Ingressos, Shotgun, Ingresse. A link from these, or from any other site, gets a clear error. Import their events from pasted text or add them by hand.
 
@@ -68,6 +68,7 @@ The **Importar evento** box on the Add Event screen creates **draft** events wit
 - Ingresse's Cloudflare blocks servers with a 403 page.
 - 101 Tickets is a Flutter app. Its client code contains private API credentials, which must never be used: only public page content or an official API.
 - Pensa no Evento returns 410 for past events.
+- Uhuu and Minha Entrada pages give the venue name and city but no street address, so a new venue from them has no address.
 
 To add a site, check that its event pages carry the data in the HTML when fetched from a server, then add it to `UF_Event_Importer::SITES` in `includes/importer.php` and to the lists above.
 
