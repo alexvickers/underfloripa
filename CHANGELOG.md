@@ -22,6 +22,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.8.2] - 2026-12-20
+
+### Changed
+
+- **Theme**: when a post has no hand-written excerpt, the automatic excerpt (home page, archives, search, related posts) keeps whole sentences up to the usual 55 words instead of cutting mid-sentence and adding "[…]", and Rank Math's automatic meta description keeps whole sentences up to 160 characters (`inc/excerpts.php`). Hand-written excerpts and Rank Math descriptions are unchanged. Version 1.8.2. (#73)
+
 ## [Theme 1.8.1] - 2026-12-20
 
 ### Fixed
