@@ -139,7 +139,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 #### Backlog
 
-- [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#PRNUM).
+- [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
 
 #### Phase B: Home page and navigation

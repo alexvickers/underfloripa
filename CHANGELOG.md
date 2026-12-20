@@ -27,8 +27,8 @@ One-tap WhatsApp sharing.
 
 ### Added
 
-- **Share**: new Compartilhar Under Floripa plugin. After publishing, the block editor shows a ready-made WhatsApp message (title in bold, summary, link; album reviews as *Artist* – _Album_ (Year)) that can be edited, with **Enviar no WhatsApp** (opens `wa.me` with the text filled in) and **Copiar** buttons; published posts also get a WhatsApp panel in the sidebar and a **WhatsApp** link in the posts list. Version 1.0.0. (#PRNUM)
-- **Repo**: README section and table row for the plugin, `.gitignore` exception, WhatsApp item ticked in the website backlog. (#PRNUM)
+- **Share**: new Compartilhar Under Floripa plugin. After publishing, the block editor shows a ready-made WhatsApp message (title in bold, summary, link; album reviews as *Artist* – _Album_ (Year)) that can be edited, with **Enviar no WhatsApp** (opens `wa.me` with the text filled in) and **Copiar** buttons; published posts also get a WhatsApp panel in the sidebar and a **WhatsApp** link in the posts list. Version 1.0.0. (#68)
+- **Repo**: README section and table row for the plugin, `.gitignore` exception, WhatsApp item ticked in the website backlog. (#68)
 
 ## [Theme 1.7.2] - 2026-12-20
 
