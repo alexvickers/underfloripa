@@ -5,7 +5,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
-Merged to `main`, not yet released as a new version. The plugin header still says 1.2; bump to 1.3 after Phase 3.
+Merged to `main`, not yet released as a new version.
 
 ### Added
 
@@ -15,9 +15,13 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Revisor**: the Revisor Under Floripa proofreading plugin (1.1.0, previously shipped only as a zip) is now in the repository, with a README section and `bin/build-zip.sh` to build the installable zip. Composer's `vendor/` is not committed. (#42)
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
-- **Events**: "Importar evento" box on the Add Event screen. Paste a link from Pensa no Evento, Shotgun, Meaple, Clube do Ingresso or Fastix and Claude (through the Revisor plugin's API key and model) fills in a draft event: title, lineup, tour, date, doors time, age rating, ticket link, venue (matched by name or address, or created) and the event's cover image as the featured image. Other links get a clear error listing the supported sites; links already imported are refused. (#48)
 - **Theme**: "UF: Chamada com botão" widget (heading, text and a button as real text), to replace the "Não perca nada" image banner in the sidebar. (#45)
 - **Theme**: `page.php` template for plain pages such as "Sobre / Contato", with the same layout as posts; pages used to fall back to the bare `index.php`. (#45)
+
+### Changed
+
+- **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)
+- **Theme**: the agenda page, its "load more" and the event cards use the plugin's helpers. (#40)
 
 ### Fixed
 
@@ -26,32 +30,39 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Theme**: repairs the `ya:ovs:upload_date` meta tag that Rank Math PRO prints for posts with a video (`2026-12-19GMT-030000:20:00-03:00` becomes `2026-12-19T00:20:00-03:00`). (#46)
 - **Theme**: the home page (a static page) no longer carries article metadata from Rank Math: no published or modified dates, no "Escrito por" or "Tempo para leitura" labels, and no Article schema. (#46)
 - **Theme**: the whole "UF: Chamada com botão" card is clickable, not only its button. (#46)
-- **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#44)
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
+- **Theme**: the agenda page and its "load more" use the site's local date, so today's events stay listed until midnight. (#39)
+
+## [Events 1.3.0] - 2026-12-20
+
+First events plugin release since this changelog started: roadmap Phases 1 and 2, the widget cache, and event import from ticket links (Phase 5).
+
+### Added
+
+- **Events**: "Importar evento" box on the Add Event screen. Paste a link from Pensa no Evento, Shotgun, Meaple, Clube do Ingresso or Fastix and Claude (through the Revisor plugin's API key and model) fills in a draft event: title, lineup, tour, date, doors time, age rating, ticket link, venue (matched by name or address, or created) and the event's cover image as the featured image. Other links get a clear error listing the supported sites; links already imported are refused. (#48)
 
 ### Changed
 
+- **Events**: version 1.3.0 in the plugin header and the README. (#PR)
 - **Events**: the event importer accepts Blumie and Uhuu links, and no longer accepts Shotgun links, which are blocked by Shotgun's bot check; they get the "not supported" error. (#49)
-- **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)
 - **Events**: shared helpers in `includes/helpers.php` for the upcoming events query, the city filter and the venue city name, used by the widget, its city filter, the Event Details block and the theme. (#40)
 - **Events**: the sidebar widget caches its event list for 15 minutes; the cache is cleared whenever an event is saved or deleted, and never carries over to the next day. (#40)
 - **Events**: the widget's first load and its city filter render items with the same code, so they look the same (links no longer open in a new tab after filtering). (#40)
-- **Theme**: the agenda page, its "load more" and the event cards use the plugin's helpers. (#40)
+
+### Fixed
+
+- **Events**: the widget, its city filter and the Event Details block load `includes/helpers.php` themselves, so updating those files without the main plugin file no longer crashes the site. (#44)
+- **Events**: the admin event list shows drafts, pending, scheduled and private events again; only past events are hidden from the default view. (#39)
+- **Events**: the Event Details block reads "free event" and "box office only" from each event instead of the post it is placed in. (#39)
+- **Events**: the daily archiving job uses the site's local date, so tonight's events are no longer marked past after 21:00. (#39)
+- **Events**: the "Past Event" status is registered once (it was registered twice with conflicting settings; the public one, already in effect, is kept). (#39)
 
 ### Removed
 
 - **Events**: filters on a nonexistent `event_status` field, which added two joins to every widget query. (#40)
 - **Events**: the widget's second "fill up to 5" query, which never added events. (#40)
 - **Events**: redundant code (`remove_post_type_support` for the editor, `setlocale` in the block, the unused jQuery dependency). (#40)
-
-### Fixed
-
-- **Events**: the admin event list shows drafts, pending, scheduled and private events again; only past events are hidden from the default view. (#39)
-- **Events**: the Event Details block reads "free event" and "box office only" from each event instead of the post it is placed in. (#39)
-- **Events**: the daily archiving job uses the site's local date, so tonight's events are no longer marked past after 21:00. (#39)
-- **Events**: the "Past Event" status is registered once (it was registered twice with conflicting settings; the public one, already in effect, is kept). (#39)
-- **Theme**: the agenda page and its "load more" use the site's local date, so today's events stay listed until midnight. (#39)
 
 ## Baseline (2026-12-18)
 

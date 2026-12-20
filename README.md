@@ -7,7 +7,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Component | Path | Version |
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.1.1 |
-| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.2 |
+| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.3.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.1 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
@@ -119,7 +119,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** events plugin Phases 1 and 2 are merged (#39, #40), not yet released as a new version. Phase 5 (event import) is in #48; next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; next up for the website is Phase C (album reviews). The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
+**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; next up for the website is Phase C (album reviews). The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
 
 ### Events plugin
 
@@ -149,7 +149,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Rank Math title: handle venues without a city.
 - [ ] Replace placeholder text domains; fix invalid HTML (`<span>` in `<ul>`, `</br>`).
 - [ ] Link "Ver mais eventos" with `get_post_type_archive_link('event')`.
-- [ ] Bump the plugin to 1.3.
+- [ ] Bump the plugin version.
 
 #### Phase 4: City filter on the agenda page
 
@@ -160,7 +160,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Title, description and canonical URL per city.
 - [ ] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
-#### Phase 5: Event import (done, #48)
+#### Phase 5: Event import (done, #48, #49)
 
 - [x] "Importar evento" box on the Add Event screen: paste a ticket page link.
 - [x] WordPress fetches the page server-side; Claude (reusing the Revisor plugin's API setup) extracts title, lineup, date, doors time, venue, address, city, age rating, ticket link and cover image into a **draft** event. Venues are matched by name or address (one address can host several venue names), or a new one is proposed.
