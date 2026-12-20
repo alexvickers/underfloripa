@@ -14,7 +14,7 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: `CLAUDE.md` with working conventions for this repository. (#38)
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
-- **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#PRNUM)
+- **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
 
 ## [Theme 1.2.0] - 2026-12-20
 
@@ -28,7 +28,7 @@ First theme release since this changelog started: website Phases A and C (album 
 
 ### Changed
 
-- **Theme**: version 1.2.0 in `style.css` and the README. (#PRNUM)
+- **Theme**: version 1.2.0 in `style.css` and the README. (#54)
 - **Theme**: the agenda page, its "load more" and the event cards use the plugin's helpers. (#40)
 - **Theme**: the album review block shows its heading as "Artist – Album" (the title's order), with the artist in bold and the album in italics, adds "Ano:", hides empty lines and gives the score an `aria-label`. (#51)
 
@@ -49,7 +49,7 @@ First theme release since this changelog started: website Phases A and C (album 
 
 ### Changed
 
-- **Revisor**: version 1.2.2 in the plugin header, `UF_REVISOR_VERSION`, `readme.txt` and the README. (#PRNUM)
+- **Revisor**: version 1.2.2 in the plugin header, `UF_REVISOR_VERSION`, `readme.txt` and the README. (#54)
 
 ### Fixed
 
