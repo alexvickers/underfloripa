@@ -15,6 +15,11 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Revisor**: the Revisor Under Floripa proofreading plugin (1.1.0, previously shipped only as a zip) is now in the repository, with a README section and `bin/build-zip.sh` to build the installable zip. Composer's `vendor/` is not committed. (#42)
 
+### Fixed
+
+- **Revisor**: version 1.2.1. The 1.2.0 zip took the whole site down with a critical error on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#PR)
+- **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#PR)
+
 ### Changed
 
 - **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)

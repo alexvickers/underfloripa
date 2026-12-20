@@ -1,7 +1,7 @@
 === Revisor Under Floripa ===
 Requires at least: 6.3
 Requires PHP: 8.1
-Stable tag: 1.2.0
+Stable tag: 1.2.1
 License: GPL-2.0-or-later
 
 Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de blocos. As correções aparecem como sugestões para aceitar ou ignorar.

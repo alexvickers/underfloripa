@@ -8,7 +8,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.1.1 |
 | Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.2 |
-| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.0 |
+| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.1 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
 
