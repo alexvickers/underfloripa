@@ -78,8 +78,10 @@ add_action('widgets_init', 'uf_register_events_widget');
 
 function uf_clear_upcoming_event_cache($post_id)
 {
-	if (get_post_type($post_id) === 'event') {
+	// Venues too: a renamed venue or one moved to another city changes the lists.
+	if (in_array(get_post_type($post_id), ['event', 'venue'], true)) {
 		delete_transient('uf_cities_with_upcoming_events');
+		delete_transient('uf_venues_with_upcoming_events');
 		delete_transient('uf_widget_event_ids_' . current_time('Ymd'));
 	}
 }

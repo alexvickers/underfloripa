@@ -38,10 +38,13 @@ get_header(); ?>
                 <div class="archive-description"><?php the_archive_description(); ?></div>
 
                 <?php
-                // City selector: a plain GET form, so it works without JavaScript
-                // and every city has its own shareable URL (/agenda/?cidade=slug).
-                $agenda_city = function_exists('uf_get_agenda_city') ? uf_get_agenda_city() : null;
-                $cities      = function_exists('uf_get_cities_with_upcoming_events') ? uf_get_cities_with_upcoming_events() : [];
+                // City and venue selectors: a plain GET form, so it works without
+                // JavaScript and every view has its own shareable URL
+                // (/agenda/?cidade=slug, /agenda/?cidade=slug&local=slug).
+                $agenda_city  = function_exists('uf_get_agenda_city') ? uf_get_agenda_city() : null;
+                $agenda_venue = ($agenda_city && function_exists('uf_get_agenda_venue')) ? uf_get_agenda_venue($agenda_city) : null;
+                $cities       = function_exists('uf_get_cities_with_upcoming_events') ? uf_get_cities_with_upcoming_events() : [];
+                $venues       = ($agenda_city && function_exists('uf_get_venues_with_upcoming_events')) ? uf_get_venues_with_upcoming_events($agenda_city->slug) : [];
 
                 // Keep the current city in the list even when it has no upcoming events.
                 if ($agenda_city && !isset($cities[$agenda_city->slug])) {
@@ -50,19 +53,37 @@ get_header(); ?>
 
                 if (count($cities) > 1 || $agenda_city) : ?>
                     <form class="agenda-city-filter" method="get" action="<?php echo esc_url(uf_get_agenda_url()); ?>">
-                        <label for="agenda-city"><?php esc_html_e('Cidade', 'underfloripa'); ?></label>
-                        <select id="agenda-city" name="cidade">
-                            <option value=""><?php esc_html_e('Todas as cidades', 'underfloripa'); ?></option>
-                            <?php foreach ($cities as $slug => $name) : ?>
-                                <option value="<?php echo esc_attr($slug); ?>" data-url="<?php echo esc_url(uf_get_agenda_url($slug)); ?>" <?php selected($agenda_city ? $agenda_city->slug : '', $slug); ?>><?php echo esc_html($name); ?></option>
-                            <?php endforeach; ?>
-                        </select>
+                        <div class="agenda-city-filter__field">
+                            <label for="agenda-city"><?php esc_html_e('Cidade', 'underfloripa'); ?></label>
+                            <select id="agenda-city" name="cidade">
+                                <option value=""><?php esc_html_e('Todas as cidades', 'underfloripa'); ?></option>
+                                <?php foreach ($cities as $slug => $name) : ?>
+                                    <option value="<?php echo esc_attr($slug); ?>" data-url="<?php echo esc_url(uf_get_agenda_url($slug)); ?>" <?php selected($agenda_city ? $agenda_city->slug : '', $slug); ?>><?php echo esc_html($name); ?></option>
+                                <?php endforeach; ?>
+                            </select>
+                        </div>
+
+                        <?php // The venue selector appears once a city with more than one venue is picked. ?>
+                        <?php if ($agenda_city && (count($venues) > 1 || $agenda_venue)) : ?>
+                            <div class="agenda-city-filter__field">
+                                <label for="agenda-venue"><?php esc_html_e('Local', 'underfloripa'); ?></label>
+                                <select id="agenda-venue" name="local">
+                                    <option value="" data-url="<?php echo esc_url(uf_get_agenda_url($agenda_city->slug)); ?>"><?php esc_html_e('Todos os locais', 'underfloripa'); ?></option>
+                                    <?php foreach ($venues as $slug => $venue) : ?>
+                                        <option value="<?php echo esc_attr($slug); ?>" data-url="<?php echo esc_url(uf_get_agenda_url($agenda_city->slug, 1, $slug)); ?>" <?php selected($agenda_venue ? $agenda_venue['slug'] : '', $slug); ?>><?php echo esc_html($venue['name']); ?></option>
+                                    <?php endforeach; ?>
+                                </select>
+                            </div>
+                        <?php endif; ?>
+
                         <noscript><button type="submit" class="button"><?php esc_html_e('Filtrar', 'underfloripa'); ?></button></noscript>
                     </form>
                     <script>
-                        document.getElementById('agenda-city').addEventListener('change', function () {
-                            var option = this.options[this.selectedIndex];
-                            window.location.href = option.dataset.url || this.form.action;
+                        document.querySelectorAll('.agenda-city-filter select').forEach(function (select) {
+                            select.addEventListener('change', function () {
+                                var option = this.options[this.selectedIndex];
+                                window.location.href = option.dataset.url || this.form.action;
+                            });
                         });
                     </script>
                 <?php endif; ?>
@@ -71,7 +92,11 @@ get_header(); ?>
             <?php
             // Without the events plugin there are no events to list.
             $args = function_exists('uf_get_agenda_query_args')
-                ? uf_get_agenda_query_args(get_query_var('paged') ?: 1, $agenda_city ? $agenda_city->slug : '')
+                ? uf_get_agenda_query_args(
+                    get_query_var('paged') ?: 1,
+                    $agenda_city ? $agenda_city->slug : '',
+                    $agenda_venue ? $agenda_venue['id'] : 0
+                )
                 : ['post__in' => [0]];
 
             $events = new WP_Query($args);
