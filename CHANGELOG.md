@@ -24,7 +24,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Events**: Ingresse links get the "not supported" error: Cloudflare blocks servers from its event pages. (#PR)
+- **Events**: Ingresse links get the "not supported" error: Cloudflare blocks servers from its event pages. (#57)
 - **Events**: the link and text imports share one Claude call and the same field rules in the prompt. Version 1.5.0 in the plugin header and the README. (#56)
 
 ## [Events 1.4.0] - 2026-12-20
