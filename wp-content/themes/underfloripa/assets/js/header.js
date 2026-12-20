@@ -33,6 +33,16 @@
     }
   });
 
+  // Small screens: the button next to a parent item opens its sub-menu.
+  primaryMenu.querySelectorAll(".submenu-toggle").forEach((button) => {
+    button.addEventListener("click", () => {
+      const item = button.closest("li");
+      if (!item) return;
+      const isOpen = item.classList.toggle("submenu-open");
+      button.setAttribute("aria-expanded", isOpen ? "true" : "false");
+    });
+  });
+
   document.addEventListener("keydown", (e) => {
     if (e.key === "Escape" && nav.classList.contains("is-open")) {
       nav.classList.remove("is-open");

@@ -10,6 +10,7 @@ if (! defined('ABSPATH')) {
 			'theme_location' => 'footer_menu',
 			'menu_id'        => 'footer-menu',
 			'container'      => false,
+			'depth'          => 2,
 		]); ?>
 	</nav>
 	<div class="site-container">

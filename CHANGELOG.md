@@ -21,6 +21,19 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.7.0] - 2026-12-20
+
+Navigation menus with dropdowns that work on phones, and a footer menu in columns.
+
+### Added
+
+- **Theme**: header menu items with a sub-menu get a button that opens it in the phone and tablet menu, so the parent link still goes to its page. Version 1.7.0. (#65)
+- **Theme**: a footer menu with nested items shows each top-level item as a column heading; a custom link with the URL `#` becomes a heading without a link. (#65)
+
+### Changed
+
+- **Theme**: header dropdowns open on hover or keyboard focus only above 1024px, where the hamburger menu ends. (#65)
+
 ## [Theme 1.6.0] - 2026-12-20
 
 Home page sections without repeated posts.
