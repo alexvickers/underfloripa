@@ -23,15 +23,17 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Prefix PHP functions, hooks, options and transients with `uf_` (classes `UF_`). Every PHP file starts with the `ABSPATH` guard.
 - Escape all output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`) and sanitize all input. AJAX handlers verify a nonce.
 - Dates: use `current_time()`, never `date()`, so the site's timezone (America/Sao_Paulo) applies. ACF stores `event_date` as `Ymd`.
-- ACF field groups for the events plugin live in `wp-content/plugins/underfloripa-events/acf-json/`. Change fields in the WordPress admin with ACF's JSON sync, or edit the JSON and bump its `modified` value.
+- ACF field groups for the events plugin live in `wp-content/plugins/underfloripa-events/acf-json/`, and the theme's album review group ("Detalhes do Álbum") in `wp-content/themes/underfloripa/acf-json/`. Change fields in the WordPress admin with ACF's JSON sync, or edit the JSON and bump its `modified` value.
 - Events queries go through `includes/helpers.php` (`uf_get_upcoming_events_query_args()`, `uf_get_city_meta_query()`, `uf_get_venue_city_name()`, `uf_render_widget_event_item()`). Extend these rather than writing a new event query. Theme code that calls them checks `function_exists()` first.
 - When an event changes something the widget shows, make sure `uf_clear_upcoming_event_cache()` still clears the caches (`uf_cities_with_upcoming_events`, `uf_widget_event_ids_<Ymd>`).
+- Album review data and titles go through the theme's `inc/album-reviews.php` (`uf_get_album_review_data()`, `uf_format_album_score()`, `uf_get_album_review_title_html()`, `uf_get_album_cover_alt()`). Review listings use the shared cards (`template-parts/content-resenha.php` for archives and search, `template-parts/review-card.php` for the home page and "Outras Resenhas") rather than new markup.
 - Theme styles are Sass in `sass/`, compiled with Gulp to `css/` (not committed). Do not edit `css/` by hand.
 
 ## Decisions to respect
 
 - Event import (roadmap Phase 5) is link-only: no pasted text or flyer fallback. It lists the supported ticket sites and shows a clear error for any other link.
 - Never use credentials or private APIs found in a third-party site's client code (for example 101 Tickets). Only public page content or an official API.
+- Album review titles follow house style: **Artist** – *Album* (Year) on the single review, and in cards the artist in bold on one line and the album in italics on the next, without the year. The album review block keeps "Artist – Album".
 - Score display in album reviews keeps the dot decimal (9.1). The Gatsby/GraphQL export is shelved.
 
 ## Testing

@@ -6,9 +6,9 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.1.1 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.2.0 |
 | Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.3.0 |
-| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.1 |
+| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
 
@@ -131,7 +131,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; Website Phase C (album reviews) is built (#51), apart from streaming links, country, standout tracks and old title cleanup. The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
+**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -217,20 +217,22 @@ Collected from the site review of November 2026 (home page, a review page, the a
 - [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]".
 - [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (ties into events Phase 4).
 
-#### Phase C: Album reviews
-
-The field group and block changes below were drafted in November (`acf-album-details.json`, `album-review.php`, `review-title.php` in the project files) but are not in the repo yet.
+#### Phase C: Album reviews (done, #51, #52)
 
 - [x] Album Details field group: remove `media_type` and the GraphQL settings; `Nota` required, 0 to 10, step 0.1, no default; album and artist names required; Portuguese labels and help text. Now in the theme's `acf-json/`.
 - [x] Add a required `release_year` field and show "Ano:" in the block.
 - [x] Block: hide empty lines, `aria-label` on the score, keep the dot decimal. Heading in the same order as titles, "Artist – Album", artist in bold and album in italics.
 - [x] Generate review titles as "Artist – Album (Year)" on save.
-- [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in now renames it; slugs stay, so no redirects are needed).
 - [x] Fix the album art conditionals in `single.php`, which have never worked properly: square cover and real alt text, detected from the block.
 - [x] Genre as a taxonomy (`uf_genre`).
-- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
 - [x] "Outras Resenhas": related by genre instead of random posts from the same category (`inc/related-posts.php`).
 - [x] `MusicAlbum` / `Review` structured data from the fields.
+- [x] One review card everywhere: the Resenhas archive card in search and tag or genre archives, the home page card in "Outras Resenhas", titles in house style (artist in bold, album in italics, stacked in cards).
+
+##### Phase C backlog
+
+- [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in now renames it; slugs stay, so no redirects are needed).
+- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
 
 #### Phase D: Instagram carousel generator
 
