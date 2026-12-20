@@ -4,10 +4,12 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-$author_id   = get_the_author_meta('ID');
-$author_name = get_the_author();
-$author_bio  = get_the_author_meta('description');
-$custom_avatar = get_field('custom_author_avatar', 'user_' . $author_id);
+// Pass 'author_id' in $args to show a given author (the Sobre page's current
+// writers block); otherwise it shows the current post's author.
+$author_id   = ! empty($args['author_id']) ? absint($args['author_id']) : (int) get_the_author_meta('ID');
+$author_name = get_the_author_meta('display_name', $author_id);
+$author_bio  = get_the_author_meta('description', $author_id);
+$custom_avatar = function_exists('get_field') ? get_field('custom_author_avatar', 'user_' . $author_id) : null;
 $default_avatar = get_avatar($author_id, 120);
 
 $avatar_url = '';
@@ -23,7 +25,7 @@ $author_avatar = $avatar_url
 
 $author_posts_url = get_author_posts_url($author_id);
 
-$instagram_raw = get_field('instagram', 'user_' . $author_id);
+$instagram_raw = function_exists('get_field') ? get_field('instagram', 'user_' . $author_id) : '';
 
 $instagram_url = '';
 if ($instagram_raw) {
