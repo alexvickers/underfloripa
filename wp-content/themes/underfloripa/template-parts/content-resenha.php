@@ -28,7 +28,7 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
     <div class="resenha-content">
         <div>
             <h3 class="resenha-title">
-                <a href="<?php the_permalink(); ?>"><?php echo uf_get_album_review_title_html(); // Escaped. ?></a>
+                <a href="<?php the_permalink(); ?>"><?php echo uf_get_album_review_title_html(null, true); // Escaped. ?></a>
             </h3>
             <?php if ($record_label) : ?>
                 <p class="resenha-label"><?php echo esc_html($record_label); ?></p>

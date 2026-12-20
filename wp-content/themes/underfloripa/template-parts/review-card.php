@@ -41,7 +41,7 @@ $review_score = $album_review ? uf_format_album_score($album_review['mark']) : '
 
 	<div class="review-meta">
 		<h3 class="review-title">
-			<?php echo uf_get_album_review_title_html($review_post); // Escaped. ?>
+			<?php echo uf_get_album_review_title_html($review_post, true); // Escaped. ?>
 		</h3>
 		<div class="review-info">
 			<?php echo esc_html(get_the_author_meta('display_name', $review_post->post_author)); ?><br />
