@@ -133,7 +133,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.5.0 with Phases 1, 2, 4 (city filter on the agenda, #55) and 5 (event import from links, #48, #49, and from pasted text, #PR); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), and theme 1.3.0 adds the agenda's city selector (#55); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin is at 1.5.0 with Phases 1, 2, 4 (city filter on the agenda, #55) and 5 (event import from links, #48, #49, and from pasted text, #56); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), and theme 1.3.0 adds the agenda's city selector (#55); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -174,7 +174,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Title, description and canonical URL per city.
 - [x] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
-#### Phase 5: Event import (done, #48, #49, #PR)
+#### Phase 5: Event import (done, #48, #49, #56)
 
 - [x] "Importar evento" box on the Add Event screen: paste a ticket page link.
 - [x] WordPress fetches the page server-side; Claude (reusing the Revisor plugin's API setup) extracts title, lineup, date, doors time, venue, address, city, age rating, ticket link and cover image into a **draft** event. Venues are matched by name or address (one address can host several venue names), or a new one is proposed.

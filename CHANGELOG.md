@@ -20,11 +20,11 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: import from pasted text in the "Importar evento" box, next to the link import: paste an event announcement (for example a press release's "Serviço") and Claude creates one **draft** per event in it, so a tour with dates in two cities gives two drafts. Fields marked "a confirmar" stay blank, a ticket site given only as a domain becomes the ticket link (`101tickets.com.br` → `https://101tickets.com.br`), venues are matched by name or address as in the link import, a new venue is created only once per paste, and an event with the same title and date as an existing one is skipped. No image is imported. After a paste with several events, the events list shows links to each new draft. (#PR)
+- **Events**: import from pasted text in the "Importar evento" box, next to the link import: paste an event announcement (for example a press release's "Serviço") and Claude creates one **draft** per event in it, so a tour with dates in two cities gives two drafts. Fields marked "a confirmar" stay blank, a ticket site given only as a domain becomes the ticket link (`101tickets.com.br` → `https://101tickets.com.br`), venues are matched by name or address as in the link import, a new venue is created only once per paste, and an event with the same title and date as an existing one is skipped. No image is imported. After a paste with several events, the events list shows links to each new draft. (#56)
 
 ### Changed
 
-- **Events**: the link and text imports share one Claude call and the same field rules in the prompt. Version 1.5.0 in the plugin header and the README. (#PR)
+- **Events**: the link and text imports share one Claude call and the same field rules in the prompt. Version 1.5.0 in the plugin header and the README. (#56)
 
 ## [Events 1.4.0] - 2026-12-20
 
