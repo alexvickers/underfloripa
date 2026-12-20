@@ -4,6 +4,9 @@ if (! defined('ABSPATH')) {
 	exit;
 }
 
+// Uses the shared helpers; load them here too so this file never runs without them.
+require_once __DIR__ . '/helpers.php';
+
 class UF_Upcoming_Events_Widget extends WP_Widget
 {
 	public function __construct()

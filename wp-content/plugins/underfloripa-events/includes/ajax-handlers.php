@@ -4,6 +4,9 @@ if (!defined('ABSPATH')) {
 	exit;
 }
 
+// Uses the shared helpers; load them here too so this file never runs without them.
+require_once __DIR__ . '/helpers.php';
+
 add_action('wp_ajax_uf_filter_events_by_city', 'uf_filter_events_by_city');
 add_action('wp_ajax_nopriv_uf_filter_events_by_city', 'uf_filter_events_by_city');
 
