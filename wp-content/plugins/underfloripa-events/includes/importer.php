@@ -52,6 +52,7 @@ class UF_Event_Importer {
 		'Blueticket'   => ['blueticket.com.br'],
 		'Q2 Ingressos' => ['q2ingressos.com.br'],
 		'Shotgun'      => ['shotgun.live'],
+		'Ingresse'     => ['ingresse.com'],
 	];
 
 	const NONCE = 'uf_import_event';
