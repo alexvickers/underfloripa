@@ -25,7 +25,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: the home page "Destaques" section's code is named after it: `template-parts/home/destaques.php` and `sass/sections/_destaques.scss` (were `top-stories`), with `.destaques`, `.destaques-grid` and `.destaque*` classes. No visible change. Version 1.7.3. (#PR)
+- **Theme**: the home page "Destaques" section's code is named after it: `template-parts/home/destaques.php` and `sass/sections/_destaques.scss` (were `top-stories`), with `.destaques`, `.destaques-grid` and `.destaque*` classes. No visible change. Version 1.7.3. (#69)
 
 ## [Share 1.0.0] - 2026-12-20
 
