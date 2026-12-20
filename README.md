@@ -145,7 +145,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 - [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
-- [x] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]" (moved from Phase B). The Revisor already suggests an excerpt when a post has none, and when a post still has none, the automatic excerpt and meta description now end at a full sentence, without "[…]" (theme `inc/excerpts.php`, #PR).
+- [x] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]" (moved from Phase B). The Revisor already suggests an excerpt when a post has none, and when a post still has none, the automatic excerpt and meta description now end at a full sentence, without "[…]" (theme `inc/excerpts.php`, #73).
 - [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (moved from Phase B; the agenda's city filter, `?cidade=florianopolis-sc`, is in place and includes São José).
 
 #### Phase B: Home page and navigation (done, #64 to #67)

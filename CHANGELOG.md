@@ -26,7 +26,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: when a post has no hand-written excerpt, the automatic excerpt (home page, archives, search, related posts) keeps whole sentences up to the usual 55 words instead of cutting mid-sentence and adding "[…]", and Rank Math's automatic meta description keeps whole sentences up to 160 characters (`inc/excerpts.php`). Hand-written excerpts and Rank Math descriptions are unchanged. Version 1.8.2. (#PR)
+- **Theme**: when a post has no hand-written excerpt, the automatic excerpt (home page, archives, search, related posts) keeps whole sentences up to the usual 55 words instead of cutting mid-sentence and adding "[…]", and Rank Math's automatic meta description keeps whole sentences up to 160 characters (`inc/excerpts.php`). Hand-written excerpts and Rank Math descriptions are unchanged. Version 1.8.2. (#73)
 
 ## [Theme 1.8.1] - 2026-12-20
 
