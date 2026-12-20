@@ -22,6 +22,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.8.1] - 2026-12-20
+
+### Fixed
+
+- **Theme**: buttons inside plain pages (such as the author boxes on the Sobre page) no longer take the page's link color, which made their text invisible, and the "Autores atuais" boxes keep the same heading and text sizes as at the end of a post. Version 1.8.1. (#72)
+
 ## [Theme 1.8.0] - 2026-12-20
 
 ### Added

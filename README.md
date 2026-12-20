@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.8.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.8.1 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.8.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -120,7 +120,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.8.0 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.8.1 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 

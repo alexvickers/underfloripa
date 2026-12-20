@@ -104,5 +104,33 @@
 		&:last-child {
 			margin-bottom: 0;
 		}
+
+		// Undo the plain page's content heading and paragraph sizes, so the
+		// boxes look the same as at the end of a post.
+		.author-info {
+			h3 {
+				font-size: 1.4rem;
+				line-height: 1.2;
+				margin: 0 0 0.5rem;
+			}
+
+			p {
+				margin: 0 0 1rem;
+				font-size: 1rem;
+				line-height: 1.4;
+			}
+		}
+
+		@media (max-width: 600px) {
+			.author-info {
+				h3 {
+					font-size: 1.3rem;
+				}
+
+				p {
+					font-size: 0.9rem;
+				}
+			}
+		}
 	}
 }
