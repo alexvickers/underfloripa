@@ -23,7 +23,7 @@ get_header(); ?>
             <div class="archive-posts" id="posts-container">
                 <?php if (have_posts()) : ?>
                     <?php while (have_posts()) : the_post(); ?>
-                        <?php get_template_part('template-parts/content', has_category('resenhas') ? 'resenha' : 'ajax'); ?>
+                        <?php get_template_part('template-parts/content', uf_search_result_template()); ?>
                     <?php endwhile; ?>
                 <?php else : ?>
                     <p>Nenhum resultado encontrado. Tente outra busca.</p>
