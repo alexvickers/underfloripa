@@ -170,6 +170,41 @@ function uf_build_album_review_title(array $fields): string
 }
 
 /**
+ * Review title as HTML in house style for listings: artist in bold, album in
+ * italics, "<strong>Artist</strong> – <em>Album</em> (Year)". Falls back to the
+ * escaped post title (without an old "Resenha: " prefix) when the artist or
+ * album is missing. Returns escaped HTML.
+ */
+function uf_get_album_review_title_html($post = null): string
+{
+	$post   = get_post($post);
+	$fields = uf_get_album_review_data($post);
+
+	if ($fields && $fields['artist_name'] !== '' && $fields['album_name'] !== '') {
+		$html = '<strong>' . esc_html($fields['artist_name']) . '</strong> – <em>' . esc_html($fields['album_name']) . '</em>';
+		if (preg_match('/^\d{4}$/', $fields['release_year'])) {
+			$html .= ' (' . esc_html($fields['release_year']) . ')';
+		}
+		return $html;
+	}
+
+	return esc_html(preg_replace('/^Resenha:\s*/i', '', get_the_title($post)));
+}
+
+/**
+ * Alt text for an album cover: "Capa do álbum Album, de Artist", or '' when
+ * the post is not a review or a name is missing.
+ */
+function uf_get_album_cover_alt($post = null): string
+{
+	$fields = uf_get_album_review_data($post);
+	if (! $fields || $fields['artist_name'] === '' || $fields['album_name'] === '') {
+		return '';
+	}
+	return sprintf('Capa do álbum %s, de %s', $fields['album_name'], $fields['artist_name']);
+}
+
+/**
  * Generate the title of album reviews from the block on save:
  * "Artist – Album (Year)".
  *
@@ -227,19 +262,6 @@ function uf_album_review_generate_title(array $data, array $postarr): array
 	return $data;
 }
 add_filter('wp_insert_post_data', 'uf_album_review_generate_title', 10, 2);
-
-/**
- * Clear a post's cached "Outras matérias / Outras Resenhas" block when it is
- * saved, so a change of genre shows up at once.
- */
-function uf_clear_related_posts_cache($post_id)
-{
-	if (wp_is_post_revision($post_id)) {
-		return;
-	}
-	delete_transient('related_posts_block_' . $post_id);
-}
-add_action('save_post_post', 'uf_clear_related_posts_cache');
 
 /**
  * Add Review structured data (a MusicAlbum with the score) to Rank Math's

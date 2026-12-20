@@ -2,10 +2,17 @@
 // Exit if accessed directly.
 if (! defined('ABSPATH')) {
     exit;
-} ?>
+}
+
+// Album reviews (search results, genre pages) show the whole cover, the score
+// and the title in house style.
+$album_review = uf_get_album_review_data();
+$review_score = $album_review ? uf_format_album_score($album_review['mark']) : '';
+$cover_alt    = uf_get_album_cover_alt() ?: get_the_title();
+?>
 
 <article
-    <?php post_class('archive-post post-fade-in'); ?>
+    <?php post_class($album_review ? 'archive-post post-fade-in is-album-review' : 'archive-post post-fade-in'); ?>
     id="post-<?php the_ID(); ?>"
     itemscope
     itemtype="https://schema.org/Article">
@@ -23,14 +30,19 @@ if (! defined('ABSPATH')) {
         </span>
         <?php if (has_post_thumbnail()) : ?>
             <a href="<?php the_permalink(); ?>" class="archive-post-thumbnail" itemprop="url">
-                <?php the_post_thumbnail('medium_large', ['itemprop' => 'image', 'alt' => get_the_title()]); ?>
+                <?php the_post_thumbnail('medium_large', ['itemprop' => 'image', 'alt' => $cover_alt]); ?>
             </a>
+        <?php endif; ?>
+        <?php if ($review_score !== '') : ?>
+            <span class="archive-score mark" role="img" aria-label="<?php echo esc_attr('Nota: ' . $review_score . ' de 10'); ?>">
+                <span aria-hidden="true"><?php echo esc_html($review_score); ?></span>
+            </span>
         <?php endif; ?>
     </div>
 
     <div class="archive-post-content">
         <h2 class="archive-post-title" itemprop="headline">
-            <a href="<?php the_permalink(); ?>" itemprop="url"><?php the_title(); ?></a>
+            <a href="<?php the_permalink(); ?>" itemprop="url"><?php echo $album_review ? uf_get_album_review_title_html() : esc_html(get_the_title()); // Escaped. ?></a>
         </h2>
 
         <div class="archive-meta">

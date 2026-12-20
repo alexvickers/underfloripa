@@ -38,23 +38,35 @@ if (! defined('ABSPATH')) {
 	if ($reviews->have_posts()) : ?>
 		<div class="review-cards">
 			<?php while ($reviews->have_posts()) : $reviews->the_post(); ?>
+				<?php
+				$album_review = uf_get_album_review_data();
+				$review_score = $album_review ? uf_format_album_score($album_review['mark']) : '';
+				?>
 				<a href="<?php the_permalink(); ?>" class="review-card">
 					<?php if (has_post_thumbnail()) : ?>
 						<div class="review-image">
 							<?php the_post_thumbnail(
 								[220, 220],
-								['style' => 'width: 100%; height: auto; object-fit: cover;']
+								[
+									'style' => 'width: 100%; height: auto; object-fit: cover;',
+									'alt'   => uf_get_album_cover_alt() ?: get_the_title(),
+								]
 							); ?>
+							<?php if ($review_score !== '') : ?>
+								<span class="review-score" role="img" aria-label="<?php echo esc_attr('Nota: ' . $review_score . ' de 10'); ?>">
+									<span aria-hidden="true"><?php echo esc_html($review_score); ?></span>
+								</span>
+							<?php endif; ?>
 						</div>
 					<?php endif; ?>
 
 					<div class="review-meta">
 						<h3 class="review-title">
-							<?php echo preg_replace('/^Resenha:\s*/i', '', get_the_title()); ?>
+							<?php echo uf_get_album_review_title_html(); // Escaped. ?>
 						</h3>
 						<div class="review-info">
-							<?php echo get_the_author(); ?><br />
-							<?php echo get_the_date(); ?>
+							<?php echo esc_html(get_the_author()); ?><br />
+							<?php echo esc_html(get_the_date()); ?>
 						</div>
 					</div>
 				</a>

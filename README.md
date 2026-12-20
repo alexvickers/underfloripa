@@ -45,6 +45,7 @@ A review is a post with the **Album Review** block (`acf/album-review`). Its fie
 - **Title**: on save, a post whose block has the artist, the album and a four-digit year gets the title "Artist – Album (Year)". The slug follows it only on first publish, so published URLs never change. Return false from the `uf_album_review_generate_title` filter to turn it off.
 - **Genres**: the **Gêneros** taxonomy (`uf_genre`, archive at `/genero/<slug>/`), picked in the post sidebar.
 - **Album art**: the featured image is shown square on the review page, with "Capa do álbum X, de Y" as its alt text.
+- **Listings**: the Resenhas archive, the home page "Resenhas" section, search results and genre pages show the title in house style (`uf_get_album_review_title_html()`: **Artist** – *Album* (Year)) and the score.
 - **Outras Resenhas**: reviews of the same genre first, then the same author's, then any other reviews.
 - **Structured data**: adds a `Review` of a `MusicAlbum` with the score (`ratingValue`, `bestRating` 10) to Rank Math's JSON-LD, linked to Rank Math's page, author and organization nodes. Skipped when the page already has a `Review` node, so there is no duplicate.
 
