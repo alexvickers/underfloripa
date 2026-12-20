@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.6.2 (see [Version history](#version-history))
+- **Version:** 1.7.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
 
@@ -25,7 +25,7 @@ The site runs PHP 8.2. The Revisor, and so the importer, needs PHP 8.1 or later.
 - **Event** (`event`): public, archive at `/agenda`, single events at `/agenda/<slug>/`. Supports title, featured image and custom fields.
 - **Venue** (`venue`): admin only, listed under Events › Venues, ordered alphabetically.
 - **City** (`venue_city`): taxonomy on venues, one city per venue (extra cities are dropped on save). Terms are named "Cidade - UF", for example "Florianópolis - SC" (slug `florianopolis-sc`).
-- **Past Event** (`past_event`): a custom status. A daily cron job (`uf_archive_past_events_daily`, using the site's local date) moves events whose date has passed to it. Past events leave the agenda but their pages stay online with "(Expirado)" added to the title. They are hidden from the admin list by default, and "Past Event" can be picked in the status dropdown on Add Event and Edit.
+- **Past Event** (`past_event`): a custom status. A daily cron job (`uf_archive_past_events_daily`, using the site's local date) moves events whose date has passed to it. Past events leave the agenda but their pages stay online and indexed, with their plain title (see [Past events](#past-events)). The admin list labels them "Past Event". They are hidden from the admin list by default, and "Past Event" can be picked in the status dropdown on Add Event and Edit.
 - **Event URLs**: a new event gets its city in the slug when first published or scheduled, for example `/agenda/thrice-sao-paulo/` (city without the state, no venue). Published URLs and slugs typed by hand never change.
 - **Admin list**: sorted by event date by default, and by any column on click. Events without a date (for example Duplicate Post drafts) still show.
 
@@ -76,6 +76,17 @@ To add a site, check that its event pages carry the data in the HTML when fetche
 
 Rank Math title overrides for single events ("Event - Venue, City | Under Floripa", or without the city when the venue has none), and title, description, canonical and robots for the agenda, per city and venue as described under [Agenda filters](#agenda-filters).
 
+
+## Past events
+
+Past event pages stay online and in search results, because they still bring visitors from searches for a band, venue or tour.
+
+- An event counts as past when it has the Past Event status, or its date is before today (`uf_is_past_event()`), so the page is right even before the daily cron runs.
+- `uf_render_past_event_notice()` builds the notice the theme shows under the title on a past event: "Este show já aconteceu", the date, up to three upcoming shows in the same city, and buttons to the agenda for the venue and the city (each only when it has upcoming shows) and the full agenda.
+- The theme greys out the poster of a past event.
+- The Event Details block ("Serviço") shows "Este show já aconteceu." instead of the ticket button, so old articles stop sending readers to dead ticket links.
+- Titles no longer get "(Expirado)", so SEO titles, breadcrumbs and share cards keep the plain name.
+- If Rank Math's structured data for a past event includes an Event with `offers`, the offers are removed so Google does not show tickets for a show that is over. Rank Math currently outputs no Event schema for events (only the breadcrumb), so this is a safeguard.
 ## Fields
 
 Field groups live in `acf-json/` and load automatically. Change them in the WordPress admin with ACF's JSON sync, or edit the JSON and bump its `modified` value.
@@ -94,8 +105,8 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 
 | File | What it does |
 | --- | --- |
-| `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title. |
-| `includes/helpers.php` | Shared functions, also used by the theme: upcoming events query, agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
+| `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
+| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |

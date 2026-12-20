@@ -1,3 +1,5 @@
+@use "../base/variables" as *;
+
 .event-single {
 	display: flex;
 	padding-top: 3rem;
@@ -56,5 +58,84 @@
 				max-width: 100%;
 			}
 		}
+	}
+}
+// Past event: grey poster and a notice with links to upcoming shows.
+.event-single article.status-past_event .featured-image img {
+	filter: grayscale(1);
+	opacity: 0.75;
+}
+
+.uf-past-event {
+	background-color: $color-offwhite-bright;
+	border: 1px solid $color-accent-light;
+	border-left: 6px solid $color-accent;
+	border-radius: 6px;
+	padding: 1rem 1.25rem;
+	margin: 0 0 2rem;
+
+	p {
+		margin: 0 0 0.75rem;
+	}
+
+	&__title {
+		font-family: $font-headings;
+		font-size: 1.75rem;
+		line-height: 1.1;
+		letter-spacing: 0.02em;
+		text-transform: uppercase;
+		color: $color-accent;
+	}
+
+	&__next {
+		font-weight: 600;
+	}
+
+	&__upcoming {
+		list-style: none;
+		padding: 0;
+		margin: 0 0 1rem;
+
+		li.event {
+			margin: 0;
+			padding: 0.5rem 0;
+			border-bottom: 1px solid $color-accent-light;
+
+			br {
+				display: none;
+			}
+
+			small {
+				display: block;
+				margin: 0.15rem 0 0;
+			}
+
+			&:last-child {
+				border-bottom: 0;
+			}
+		}
+
+		a {
+			color: $color-text;
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+
+		h4 {
+			font-size: 1.2rem;
+			line-height: 1.1;
+			margin: 0;
+			text-transform: uppercase;
+		}
+	}
+
+	&__links {
+		display: flex;
+		flex-wrap: wrap;
+		gap: 0.5rem;
+		margin-bottom: 0;
 	}
 }

@@ -21,6 +21,22 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Events 1.7.0 and Theme 1.5.0] - 2026-12-20
+
+Clearer past event pages.
+
+### Added
+
+- **Events**: past event pages show a notice, "Este show já aconteceu", with the date, up to three upcoming shows in the same city, and links to the agenda for the venue, the city and the full agenda (`uf_render_past_event_notice()`, `uf_is_past_event()` in `includes/helpers.php`). Version 1.7.0. (#PR)
+- **Events**: ticket offers are removed from past events' Rank Math structured data, as a safeguard (Rank Math outputs no Event schema today). (#PR)
+- **Theme**: style for the past event notice, and a greyed-out poster on past event pages. Version 1.5.0. (#PR)
+
+### Changed
+
+- **Events**: past events no longer get "(Expirado)" in their title, so their SEO title, breadcrumbs and share cards keep the plain name; the admin list labels them "Past Event" instead. (#PR)
+- **Events**: the Event Details block shows "Este show já aconteceu." instead of the ticket button for past events. (#PR)
+- **Theme**: the single event page shows the plugin's past event notice instead of "Este evento já aconteceu." (#PR)
+
 ## [Events 1.6.2] - 2026-12-20
 
 ### Added
