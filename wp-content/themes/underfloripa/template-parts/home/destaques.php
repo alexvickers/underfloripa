@@ -8,7 +8,7 @@ if (! defined('ABSPATH')) {
 $destaques_ids = uf_get_destaques_ids();
 uf_home_shown_ids($destaques_ids);
 
-$top_stories = new WP_Query([
+$destaques = new WP_Query([
 	'post_type'           => 'post',
 	'post__in'            => $destaques_ids ?: [0],
 	'orderby'             => 'post__in',
@@ -17,18 +17,18 @@ $top_stories = new WP_Query([
 	'no_found_rows'       => true,
 ]);
 
-if ($top_stories->have_posts()) : ?>
-	<section class="top-stories">
+if ($destaques->have_posts()) : ?>
+	<section class="destaques">
 		<div class="site-container">
 			<h2>Destaques</h2>
-			<div class="top-stories-grid">
-				<?php while ($top_stories->have_posts()) : $top_stories->the_post(); ?>
-					<article class="top-story">
+			<div class="destaques-grid">
+				<?php while ($destaques->have_posts()) : $destaques->the_post(); ?>
+					<article class="destaque">
 						<div class="post-categories">
 							<?php the_category(''); ?>
 						</div>
 						<a href="<?php the_permalink(); ?>">
-							<div class="top-story-img">
+							<div class="destaque-img">
 								<?php
 								the_post_thumbnail(
 									[320, 180],
@@ -42,8 +42,8 @@ if ($top_stories->have_posts()) : ?>
 								);
 								?>
 							</div>
-							<span class="top-story-date"><?php echo get_the_date(); ?></span>
-							<h3 class="top-story-title"><?php the_title(); ?></h3>
+							<span class="destaque-date"><?php echo get_the_date(); ?></span>
+							<h3 class="destaque-title"><?php the_title(); ?></h3>
 						</a>
 					</article>
 				<?php endwhile; ?>

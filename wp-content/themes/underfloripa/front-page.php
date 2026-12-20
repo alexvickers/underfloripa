@@ -6,7 +6,7 @@ if (! defined('ABSPATH')) {
 
 get_header(); ?>
 
-<?php get_template_part('template-parts/home/top-stories'); ?>
+<?php get_template_part('template-parts/home/destaques'); ?>
 
 <div class="content-area site-container">
     <main class="main-content" id="site-main">
