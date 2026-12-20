@@ -102,6 +102,29 @@ function uf_get_city_name($city_slug, $fallback = '') {
 }
 
 /**
+ * Approximate centre of each city the widget's "Perto de mim" button can pick,
+ * keyed by the main city's venue_city slug.
+ *
+ * The visitor's position is compared with these in the browser only; it is
+ * never sent to the site or anyone else. A city missing here is never picked
+ * by the button but still works in the dropdown.
+ *
+ * @return array<string, array{0: float, 1: float}> [latitude, longitude] keyed by slug.
+ */
+function uf_get_city_coordinates() {
+	return apply_filters('uf_city_coordinates', [
+		'florianopolis-sc'      => [-27.5954, -48.5480],
+		'blumenau-sc'           => [-26.9194, -49.0661],
+		'balneario-camboriu-sc' => [-26.9906, -48.6348],
+		'joinville-sc'          => [-26.3045, -48.8487],
+		'curitiba-pr'           => [-25.4284, -49.2733],
+		'porto-alegre-rs'       => [-30.0346, -51.2177],
+		'sao-paulo-sp'          => [-23.5505, -46.6333],
+		'rio-de-janeiro-rj'     => [-22.9068, -43.1729],
+	]);
+}
+
+/**
  * Meta query that limits events to venues in one city, including the cities
  * merged into it (uf_get_city_groups()).
  *

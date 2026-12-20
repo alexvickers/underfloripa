@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.8.0 (see [Version history](#version-history))
+- **Version:** 1.9.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
 
@@ -47,6 +47,12 @@ The agenda can be narrowed to one city, and within a city to one venue. Both fil
 ### Sidebar widget
 
 **Underfloripa: Upcoming Events** shows the next 5 events with a city dropdown. Picking a city reloads the list through AJAX (`uf_filter_events_by_city`, nonce checked) and carries the city into the "Ver mais eventos" link. The script loads only on pages that show the widget. The list is cached for 15 minutes and cleared when an event or venue changes.
+
+Pages are cached, so the widget adapts to the visitor in the browser:
+
+- **Remembered city**: the city a visitor picks is kept in their browser's `localStorage` (key `ufEventsCity`, the city slug only) and picked again on their next page view, as long as that city still has upcoming events. Picking "Todas as cidades" forgets it.
+- **Perto de mim**: a button next to the dropdown, shown only on HTTPS in browsers with geolocation. The browser asks for the visitor's location only when they press it. The script compares the position with each listed city's coordinates (`data-lat` and `data-lng` on the options, from `uf_get_city_coordinates()`, filter `uf_city_coordinates`) and picks the nearest city with upcoming events within 150 km, or "Todas as cidades" with a short note if none is that close. The position is never stored or sent to the site or anyone else; only the chosen city is remembered. A city without coordinates still works in the dropdown but is never picked by the button.
+- If the list can't be reloaded (for example a cached page whose nonce has expired), the dropdown goes back to the city the list still shows.
 
 ### Event Details block
 
@@ -108,14 +114,14 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | File | What it does |
 | --- | --- |
 | `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
-| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
+| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |
 | `includes/ajax-handlers.php` | The widget's city filter. |
 | `includes/importer.php` | Event import from ticket links and pasted text (admin only). |
 | `js/admin-import.js` | Script for the "Importar evento" box. |
-| `js/underfloripa-events.js` | Widget city filter script. |
+| `js/underfloripa-events.js` | Widget script: city filter, remembered city and "Perto de mim". |
 | `blocks/event-details/event-details.php` | Event Details block template. |
 | `acf-json/` | ACF field groups. |
 

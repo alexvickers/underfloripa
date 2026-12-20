@@ -31,12 +31,26 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 
 		$cities_with_upcoming_events = uf_get_cities_with_upcoming_events();
 
+		$city_coordinates = uf_get_city_coordinates();
+
+		echo '<div class="uf-event-filter-row">';
 		echo '<select id="uf-event-city-filter" class="uf-event-filter" aria-label="Filtrar eventos por cidade">';
 		echo '<option value="">Todas as cidades</option>';
 		foreach ($cities_with_upcoming_events as $slug => $name) {
-			echo '<option value="' . esc_attr($slug) . '">' . esc_html($name) . '</option>';
+			// Coordinates let "Perto de mim" find the nearest city in the browser.
+			$coords = '';
+			if (isset($city_coordinates[$slug])) {
+				$coords = ' data-lat="' . esc_attr($city_coordinates[$slug][0]) . '" data-lng="' . esc_attr($city_coordinates[$slug][1]) . '"';
+			}
+			echo '<option value="' . esc_attr($slug) . '"' . $coords . '>' . esc_html($name) . '</option>'; // phpcs:ignore WordPress.Security.EscapeOutput -- $coords is escaped above.
 		}
 		echo '</select>';
+
+		// Hidden until the script knows the browser can share its location.
+		// Nothing asks for the location until the visitor presses the button.
+		echo '<button type="button" class="uf-event-near-me" hidden>Perto de mim</button>';
+		echo '</div>';
+		echo '<p class="uf-event-near-me-status" role="status" aria-live="polite"></p>';
 
 		// Always print the list, even empty, so the city filter has a target.
 		echo '<ul class="uf-widget-events">';
