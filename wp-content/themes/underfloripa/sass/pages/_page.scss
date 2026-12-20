@@ -46,7 +46,8 @@
 			padding-left: 1.5rem;
 		}
 
-		a {
+		// Text links only: buttons (such as the author boxes') keep their own colors.
+		a:not(.button) {
 			color: $color-accent;
 		}
 
