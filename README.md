@@ -6,8 +6,8 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.2.0 |
-| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.3.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.3.0 |
+| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.4.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
@@ -69,17 +69,19 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 
 - Registers the **Event** post type (public, archive at `/agenda`) and the **Venue** post type (admin only), plus the **City** taxonomy (`venue_city`) on venues, one city per venue.
 - A daily cron job (`uf_archive_past_events_daily`) moves events whose date has passed to the custom `past_event` status. They leave the agenda but their pages stay online with "(Expirado)" added to the title.
-- Sidebar widget **Underfloripa: Upcoming Events**: the next 5 events with a city dropdown that reloads the list through AJAX (`uf_filter_events_by_city`).
+- Sidebar widget **Underfloripa: Upcoming Events**: the next 5 events with a city dropdown that reloads the list through AJAX (`uf_filter_events_by_city`) and carries the city into its "Ver mais eventos" link.
+- **City filter on the agenda**: `/agenda/?cidade=<city slug>` (for example `?cidade=florianopolis-sc`) lists only that city's events, in the first page and in "load more". The selector in the agenda header lists the cities with upcoming events. Each city gets its own title, description and canonical URL; a city with no upcoming events is `noindex`, and an empty or unknown city redirects to `/agenda/`.
 - ACF block **Event Details** ("Serviço"): event details inside articles. Also rendered on single event pages through `underfloripa_render_event_details_block()`.
-- Rank Math title and description overrides for single events and the agenda.
+- Rank Math title and description overrides for single events and the agenda (per city on the agenda).
 - **Importar evento** box on the Add Event screen: paste a ticket page link and Claude fills in a **draft** event (title, lineup, date, doors time, age rating, ticket link, venue, city and cover image). It uses the Anthropic API key and model from the Revisor Under Floripa plugin, which must be active. Only links from Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie and Uhuu are accepted; any other link gets a clear error. Venues are matched by name or address, or created as new venues to check.
 
 **Files**
 
-- `underfloripa-events.php`: post types, taxonomy, statuses, cron, block registration, asset loading, SEO filters.
+- `underfloripa-events.php`: post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title.
+- `includes/agenda.php`: the agenda's `cidade` parameter and redirects, archive title and description, Rank Math title, description, canonical and robots.
 - `includes/widget.php`: the upcoming events widget and admin ordering.
 - `includes/ajax-handlers.php`: the widget's city filter.
-- `includes/helpers.php`: shared functions (upcoming events query, venue city name, widget list and item rendering), also used by the theme.
+- `includes/helpers.php`: shared functions (upcoming events query, agenda query and URL per city, cities with upcoming events, venue city name, widget list and item rendering), also used by the theme.
 - `includes/importer.php`: event import from ticket links (admin only).
 - `js/admin-import.js`: script for the "Importar evento" box.
 - `blocks/event-details/event-details.php`: block template.
@@ -131,7 +133,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin is at 1.4.0 with Phases 1, 2, 4 (city filter on the agenda, #55) and 5 (event import, #48, #49); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), and theme 1.3.0 adds the agenda's city selector (#55); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -163,14 +165,14 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [ ] Link "Ver mais eventos" with `get_post_type_archive_link('event')`.
 - [ ] Bump the plugin version.
 
-#### Phase 4: City filter on the agenda page
+#### Phase 4: City filter on the agenda page (done, #55)
 
-- [ ] City parameter in the agenda URL (for example `/agenda/?cidade=florianopolis`).
-- [ ] Filter the agenda query in `archive-event.php` by city, through the shared helper.
-- [ ] Pass the city to the theme's `load_more_posts` so scrolling stays in that city.
-- [ ] City selector in the agenda header, listing only cities with upcoming events.
-- [ ] Title, description and canonical URL per city.
-- [ ] Optionally carry the widget's city choice into its "Ver mais eventos" link.
+- [x] City parameter in the agenda URL (for example `/agenda/?cidade=florianopolis-sc`, the city term's slug).
+- [x] Filter the agenda query in `archive-event.php` by city, through the shared helper.
+- [x] Pass the city to the theme's `load_more_posts` so scrolling stays in that city.
+- [x] City selector in the agenda header, listing only cities with upcoming events.
+- [x] Title, description and canonical URL per city.
+- [x] Optionally carry the widget's city choice into its "Ver mais eventos" link.
 
 #### Phase 5: Event import (done, #48, #49)
 

@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.3.0
+ * Version: 1.4.0
  * Author: Alexandre Aimbiré
  */
 
@@ -27,8 +27,6 @@ class UF_Event_Plugin {
 		add_action('save_post', [__CLASS__, 'enforce_single_city'], 20);
 		add_action('admin_menu', [__CLASS__, 'remove_city_metabox']);
 		add_action('admin_menu', [__CLASS__, 'add_taxonomy_submenu']);
-		add_filter('get_the_archive_title', [__CLASS__, 'filter_archive_title']);
-		add_filter('get_the_archive_description', [__CLASS__, 'filter_archive_description']);
 	}
 
 	public static function register_post_types() {
@@ -102,22 +100,6 @@ class UF_Event_Plugin {
 			'manage_categories',
 			'edit-tags.php?taxonomy=venue_city&post_type=venue'
 		);
-	}
-
-	public static function filter_archive_title($title) {
-		if (is_post_type_archive('event')) {
-			$title = esc_html__('Agenda de Shows e Eventos Culturais em Florianópolis e no Brasil', 'your-text-domain');
-		}
-		return $title;
-	}
-
-	public static function filter_archive_description($description) {
-		if (is_post_type_archive('event')) {
-			$description = wp_kses_post(
-				'<p>' . esc_html__('Confira os melhores shows, festas e eventos culturais em Florianópolis. Atualizamos nossa agenda semanalmente com as principais atrações da cena local, da música independente e os grandes shows Brasil afora.', 'your-text-domain') . '</p>'
-			);
-		}
-		return $description;
 	}
 }
 
@@ -276,7 +258,7 @@ function uf_enqueue_event_assets() {
 			'uf-events-script',
 			plugins_url('js/underfloripa-events.js', __FILE__),
 			[],
-			'1.0',
+			'1.4.0',
 			true
 		);
 
@@ -296,6 +278,9 @@ require_once plugin_dir_path(__FILE__) . 'includes/widget.php';
 
 // AJAX Handlers
 require_once plugin_dir_path(__FILE__) . 'includes/ajax-handlers.php';
+
+// Agenda page: city filter, titles and canonical URLs
+require_once plugin_dir_path(__FILE__) . 'includes/agenda.php';
 
 // Event import from ticket links (admin only)
 if (is_admin()) {
@@ -341,19 +326,4 @@ add_filter('rank_math/frontend/title', function ($title) {
 	}
 
 	return $title;
-});
-
-// Custom Title tag and meta description for event archive
-add_filter('rank_math/frontend/title', function ($title) {
-    if (is_post_type_archive('event')) {
-        return 'Agenda de Shows e Eventos em Florianópolis | Under Floripa';
-    }
-    return $title;
-});
-
-add_filter('rank_math/frontend/description', function ($description) {
-    if (is_post_type_archive('event')) {
-        return 'Confira a agenda atualizada de shows e eventos culturais em Florianópolis. Saiba datas, locais, horários e como garantir seu ingresso.';
-    }
-    return $description;
 });
