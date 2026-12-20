@@ -60,7 +60,7 @@ Manages and displays upcoming concerts and events (`wp-content/plugins/underflor
 - Sidebar widget **Underfloripa: Upcoming Events**: the next 5 events with a city dropdown that reloads the list through AJAX (`uf_filter_events_by_city`).
 - ACF block **Event Details** ("Serviço"): event details inside articles. Also rendered on single event pages through `underfloripa_render_event_details_block()`.
 - Rank Math title and description overrides for single events and the agenda.
-- **Importar evento** box on the Add Event screen: paste a ticket page link and Claude fills in a **draft** event (title, lineup, date, doors time, age rating, ticket link, venue, city and cover image). It uses the Anthropic API key and model from the Revisor Under Floripa plugin, which must be active. Only links from Pensa no Evento, Meaple, Clube do Ingresso, Fastix and Blumie are accepted; any other link gets a clear error. Venues are matched by name or address, or created as new venues to check.
+- **Importar evento** box on the Add Event screen: paste a ticket page link and Claude fills in a **draft** event (title, lineup, date, doors time, age rating, ticket link, venue, city and cover image). It uses the Anthropic API key and model from the Revisor Under Floripa plugin, which must be active. Only links from Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie and Uhuu are accepted; any other link gets a clear error. Venues are matched by name or address, or created as new venues to check.
 
 **Files**
 
@@ -167,7 +167,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Download the cover image into the media library as the featured image (the event's own image, not a vendor's generic share image).
 - [x] Show the supported sites next to the box, and a clear error for any other link. Nothing is published without review.
 
-Supported (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie.
+Supported (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu.
 Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Blueticket, Q2 Ingressos, Eventim, Shotgun. Events from these sites are added by hand.
 
 Shotgun moved to the unsupported list on 2026-12-20: it answers servers, the live site included, with a bot check (Vercel "Security Checkpoint", error 429) instead of the event page.
