@@ -27,14 +27,9 @@ if (! defined('ABSPATH')) {
 		/>
 	</noscript>
 
-	<link
-		href="<?php echo get_template_directory_uri(); ?>/css/main.css"
-		rel="stylesheet"
-		media="print"
-		onload="this.media='all'"
-	/>
+	<?php // main.css itself is enqueued in functions.php with its file time as version, so browsers never keep an old copy. ?>
 	<noscript>
-		<link rel="stylesheet" href="<?php echo get_template_directory_uri(); ?>/css/main.css">
+		<link rel="stylesheet" href="<?php echo esc_url(add_query_arg('ver', filemtime(get_template_directory() . '/css/main.css'), get_template_directory_uri() . '/css/main.css')); ?>">
 	</noscript>
 
 	<?php wp_head(); ?>
