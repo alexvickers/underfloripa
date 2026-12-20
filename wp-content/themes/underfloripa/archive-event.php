@@ -39,10 +39,13 @@ get_header(); ?>
             </header>
 
             <?php
-            $args = uf_get_upcoming_events_query_args([
-                'paged'          => get_query_var('paged') ?: 1,
-                'posts_per_page' => 11,
-            ]);
+            // Without the events plugin there are no events to list.
+            $args = function_exists('uf_get_upcoming_events_query_args')
+                ? uf_get_upcoming_events_query_args([
+                    'paged'          => get_query_var('paged') ?: 1,
+                    'posts_per_page' => 11,
+                ])
+                : ['post__in' => [0]];
 
             $events = new WP_Query($args);
 

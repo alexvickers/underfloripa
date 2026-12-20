@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Revisor Under Floripa
  * Description:       Revisão de gramática e estilo da casa com IA (Claude), direto no editor de blocos. Sugere correções para você aceitar ou ignorar.
- * Version:           1.2.0
+ * Version:           1.2.1
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UF_REVISOR_VERSION', '1.2.0' );
+define( 'UF_REVISOR_VERSION', '1.2.1' );
 define( 'UF_REVISOR_FILE', __FILE__ );
 define( 'UF_REVISOR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UF_REVISOR_URL', plugin_dir_url( __FILE__ ) );
@@ -44,7 +44,23 @@ if ( ! file_exists( UF_REVISOR_DIR . 'vendor/autoload.php' ) ) {
 	return;
 }
 
-require_once UF_REVISOR_DIR . 'vendor/autoload.php';
+// A broken or mismatched vendor folder must never take the whole site down:
+// show an admin notice and stay inactive instead.
+try {
+	require_once UF_REVISOR_DIR . 'vendor/autoload.php';
+} catch ( \Throwable $e ) {
+	$uf_revisor_error = $e->getMessage();
+	add_action(
+		'admin_notices',
+		static function () use ( $uf_revisor_error ) {
+			echo '<div class="notice notice-error"><p>';
+			echo esc_html( 'Revisor Under Floripa ficou desativado porque as dependências (pasta vendor) não carregaram: ' . $uf_revisor_error );
+			echo '</p></div>';
+		}
+	);
+	return;
+}
+
 require_once UF_REVISOR_DIR . 'includes/class-uf-revisor-settings.php';
 require_once UF_REVISOR_DIR . 'includes/class-uf-revisor-reviewer.php';
 require_once UF_REVISOR_DIR . 'includes/class-uf-revisor-rest.php';
