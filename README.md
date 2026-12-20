@@ -31,11 +31,22 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
 - `functions.php`: setup, asset loading, sidebars, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`).
-- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), latest posts widget, related posts.
+- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), latest posts widget, related posts.
+- `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`), block templates (`blocks/`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
 - `assets/js/`: header, lazy-loaded ads, load more.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
+
+### Album reviews
+
+A review is a post with the **Album Review** block (`acf/album-review`). Its fields (artist, album, release year, label, score and summary) are stored in the block, not as post meta, so read them with `uf_get_album_review_data()`, not `get_field()` outside the block. `uf_format_album_score()` formats the score with a dot decimal (9.1; 0 and 10 without a decimal).
+
+- **Title**: on save, a post whose block has the artist, the album and a four-digit year gets the title "Artist – Album (Year)". The slug follows it only on first publish, so published URLs never change. Return false from the `uf_album_review_generate_title` filter to turn it off.
+- **Genres**: the **Gêneros** taxonomy (`uf_genre`, archive at `/genero/<slug>/`), picked in the post sidebar.
+- **Album art**: the featured image is shown square on the review page, with "Capa do álbum X, de Y" as its alt text.
+- **Outras Resenhas**: reviews of the same genre first, then the same author's, then any other reviews.
+- **Structured data**: adds a `Review` of a `MusicAlbum` with the score (`ratingValue`, `bestRating` 10) to Rank Math's JSON-LD, linked to Rank Math's page, author and organization nodes. Skipped when the page already has a `Review` node, so there is no duplicate.
 
 ### Building styles
 
@@ -119,7 +130,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; next up for the website is Phase C (album reviews). The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
+**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; Website Phase C (album reviews) is built (#PR), apart from streaming links, country, standout tracks and old title cleanup. The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
 
 ### Events plugin
 
@@ -209,14 +220,16 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 The field group and block changes below were drafted in November (`acf-album-details.json`, `album-review.php`, `review-title.php` in the project files) but are not in the repo yet.
 
-- [ ] Album Details field group: remove `media_type` and the GraphQL settings; `Nota` required, 0 to 10, step 0.1, no default; album and artist names required; Portuguese labels and help text.
-- [ ] Add a required `release_year` field and show "Ano:" in the block.
-- [ ] Block: hide empty lines, `aria-label` on the score, keep the dot decimal. Decide one order for the heading ("Album - Artist" today, titles use "Artist – Album").
-- [ ] Generate review titles as "Artist – Album (Year)" on save, and normalize old "Resenha: …" titles with redirects.
-- [ ] Fix the album art conditionals in `single.php`, which have never worked properly (consider `has_block('acf/album-review')`).
-- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), genre and country as taxonomies, standout tracks, a meta description field.
-- [ ] "Outras Resenhas": related by genre or tag instead of random posts from the same category (`inc/related-posts.php`).
-- [ ] `MusicAlbum` / `Review` structured data from the fields.
+- [x] Album Details field group: remove `media_type` and the GraphQL settings; `Nota` required, 0 to 10, step 0.1, no default; album and artist names required; Portuguese labels and help text. Now in the theme's `acf-json/`.
+- [x] Add a required `release_year` field and show "Ano:" in the block.
+- [x] Block: hide empty lines, `aria-label` on the score, keep the dot decimal. Heading in the same order as titles, "Artist – Album", artist in bold and album in italics.
+- [x] Generate review titles as "Artist – Album (Year)" on save.
+- [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in now renames it; slugs stay, so no redirects are needed).
+- [x] Fix the album art conditionals in `single.php`, which have never worked properly: square cover and real alt text, detected from the block.
+- [x] Genre as a taxonomy (`uf_genre`).
+- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
+- [x] "Outras Resenhas": related by genre instead of random posts from the same category (`inc/related-posts.php`).
+- [x] `MusicAlbum` / `Review` structured data from the fields.
 
 #### Phase D: Instagram carousel generator
 

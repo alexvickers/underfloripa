@@ -19,5 +19,5 @@ add_action('acf/init', function() {
 });
 
 function render_acf_album_review_block($block, $content = '', $is_preview = false, $post_id = 0) {
-    get_template_part('template-parts/blocks/album-review');
+    get_template_part('template-parts/blocks/album-review', null, ['is_preview' => $is_preview]);
 }

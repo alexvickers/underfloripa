@@ -75,20 +75,46 @@ function get_related_posts_block($post) {
 			$related_posts  = array_merge($related_posts, $fallback_posts);
 		}
 	} elseif ($is_resenhas) {
+		// Reviews of the same genre first, then the same author's reviews,
+		// then any other reviews.
 		$base_args = [
 			'category__in'        => $category_ids,
 			'posts_per_page'      => $posts_to_show,
 			'orderby'             => 'rand',
 			'no_found_rows'       => true,
 			'ignore_sticky_posts' => true,
-			'author'              => $post->post_author,
+			'post__not_in'        => [$post->ID],
 		];
 
-		$related_posts = get_posts($base_args);
+		$genre_ids = wp_get_post_terms($post->ID, 'uf_genre', ['fields' => 'ids']);
+		if (! is_wp_error($genre_ids) && ! empty($genre_ids)) {
+			$related_posts = get_posts($base_args + [
+				'tax_query' => [
+					[
+						'taxonomy' => 'uf_genre',
+						'field'    => 'term_id',
+						'terms'    => $genre_ids,
+					],
+				],
+			]);
+		}
 
-		if (count($related_posts) < $posts_to_show) {
-			unset($base_args['author']);
-			$related_posts = get_posts($base_args);
+		$fill_ups = [
+			['author' => $post->post_author],
+			[],
+		];
+
+		foreach ($fill_ups as $extra_args) {
+			if (count($related_posts) >= $posts_to_show) {
+				break;
+			}
+
+			$exclude = array_merge([$post->ID], wp_list_pluck($related_posts, 'ID'));
+			$more    = get_posts(array_merge($base_args, $extra_args, [
+				'posts_per_page' => $posts_to_show - count($related_posts),
+				'post__not_in'   => $exclude,
+			]));
+			$related_posts = array_merge($related_posts, $more);
 		}
 	} elseif ($is_colunas || $is_coberturas) {
 		$base_args = [

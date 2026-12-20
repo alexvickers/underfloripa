@@ -1,19 +1,18 @@
 <?php
-$blocks = parse_blocks(get_the_content());
-$album_review_data = null;
-
-foreach ($blocks as $block) {
-    if ($block['blockName'] === 'acf/album-review') {
-        $album_review_data = $block['attrs']['data'] ?? [];
-        break;
-    }
+// Exit if accessed directly.
+if (! defined('ABSPATH')) {
+    exit;
 }
 
-$album_name   = $album_review_data['album_name'] ?? '';
-$artist_name  = $album_review_data['artist_name'] ?? '';
-$record_label = $album_review_data['record_label'] ?? '';
-$mark         = $album_review_data['mark'] ?? '';
-$formatted_mark = ($mark === '10' || $mark === '0') ? (string) intval($mark) : (is_numeric($mark) ? number_format((float) $mark, 1) : '');
+$album_review_data = uf_get_album_review_data() ?? [];
+
+$album_name     = $album_review_data['album_name'] ?? '';
+$artist_name    = $album_review_data['artist_name'] ?? '';
+$record_label   = $album_review_data['record_label'] ?? '';
+$formatted_mark = uf_format_album_score($album_review_data['mark'] ?? '');
+$cover_alt      = ($album_name !== '' && $artist_name !== '')
+    ? sprintf('Capa do álbum %s, de %s', $album_name, $artist_name)
+    : '';
 
 // Strip "Resenha:" from title
 $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
@@ -23,7 +22,7 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
     <div class="resenha-cover">
         <a href="<?php the_permalink(); ?>">
             <?php if (has_post_thumbnail()) {
-                the_post_thumbnail('thumbnail', ['alt' => $album_name ?: $title]);
+                the_post_thumbnail('thumbnail', ['alt' => $cover_alt ?: $title]);
             } else {
                 echo '<div class="no-cover">(Sem capa)</div>';
             } ?>
