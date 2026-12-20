@@ -26,7 +26,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Theme**: "Autores atuais" block for the Sobre page, showing the end-of-post author box for every author with a published post in the last 12 months (cached for a day, cleared when posts are published or unpublished). The author box template now takes an `author_id`. Version 1.8.0. (#PRNUM)
+- **Theme**: "Autores atuais" block for the Sobre page, showing the end-of-post author box for every author with a published post in the last 12 months (cached for a day, cleared when posts are published or unpublished). The author box template now takes an `author_id`. Version 1.8.0. (#71)
 
 ## [Theme 1.7.3] - 2026-12-20
 
