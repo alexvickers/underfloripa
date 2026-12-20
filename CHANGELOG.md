@@ -16,6 +16,16 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
 
+## [Events 1.5.0] - 2026-12-20
+
+### Added
+
+- **Events**: import from pasted text in the "Importar evento" box, next to the link import: paste an event announcement (for example a press release's "Serviço") and Claude creates one **draft** per event in it, so a tour with dates in two cities gives two drafts. Fields marked "a confirmar" stay blank, a ticket site given only as a domain becomes the ticket link (`101tickets.com.br` → `https://101tickets.com.br`), venues are matched by name or address as in the link import, a new venue is created only once per paste, and an event with the same title and date as an existing one is skipped. No image is imported. After a paste with several events, the events list shows links to each new draft. (#56)
+
+### Changed
+
+- **Events**: the link and text imports share one Claude call and the same field rules in the prompt. Version 1.5.0 in the plugin header and the README. (#56)
+
 ## [Events 1.4.0] - 2026-12-20
 
 Roadmap Phase 4: city filter on the agenda.

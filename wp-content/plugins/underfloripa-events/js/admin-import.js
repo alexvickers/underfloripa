@@ -1,11 +1,20 @@
-// "Importar evento" box on the Add Event screen.
+// "Importar evento" box on the Add Event screen: import from a ticket link or from pasted text.
 document.addEventListener("DOMContentLoaded", function () {
   const input = document.getElementById("uf-import-url");
+  const textarea = document.getElementById("uf-import-text");
+  const urlPanel = document.getElementById("uf-import-url-panel");
+  const textPanel = document.getElementById("uf-import-text-panel");
+  const modes = document.querySelectorAll('input[name="uf-import-mode"]');
   const button = document.getElementById("uf-import-button");
   const spinner = document.getElementById("uf-import-spinner");
   const message = document.getElementById("uf-import-message");
 
-  if (!input || !button || typeof ufImport === "undefined") return;
+  if (!input || !textarea || !button || typeof ufImport === "undefined") return;
+
+  function mode() {
+    const checked = document.querySelector('input[name="uf-import-mode"]:checked');
+    return checked ? checked.value : "url";
+  }
 
   function show(text, isError) {
     message.textContent = text;
@@ -13,23 +22,43 @@ document.addEventListener("DOMContentLoaded", function () {
     message.style.margin = "8px 0";
   }
 
+  function setBusy(busy) {
+    button.disabled = busy;
+    input.disabled = busy;
+    textarea.disabled = busy;
+    modes.forEach((radio) => (radio.disabled = busy));
+    spinner.classList.toggle("is-active", busy);
+  }
+
+  function switchMode() {
+    const isText = mode() === "text";
+    urlPanel.hidden = isText;
+    textPanel.hidden = !isText;
+    show("", false);
+  }
+
   function run() {
-    const url = input.value.trim();
-    if (!url) {
-      show("Cole o link da página do evento.", true);
-      input.focus();
+    const isText = mode() === "text";
+    const value = isText ? textarea.value.trim() : input.value.trim();
+    if (!value) {
+      show(isText ? "Cole o texto do evento." : "Cole o link da página do evento.", true);
+      (isText ? textarea : input).focus();
       return;
     }
 
     const data = new FormData();
     data.append("action", "uf_import_event");
     data.append("nonce", ufImport.nonce);
-    data.append("url", url);
+    data.append("mode", isText ? "text" : "url");
+    data.append(isText ? "text" : "url", value);
 
-    button.disabled = true;
-    input.disabled = true;
-    spinner.classList.add("is-active");
-    show("Lendo a página do evento. Isso pode levar até um minuto…", false);
+    setBusy(true);
+    show(
+      isText
+        ? "Lendo o texto. Isso pode levar até um minuto…"
+        : "Lendo a página do evento. Isso pode levar até um minuto…",
+      false
+    );
 
     fetch(ufImport.ajaxUrl, {
       method: "POST",
@@ -39,7 +68,13 @@ document.addEventListener("DOMContentLoaded", function () {
       .then((response) => response.json())
       .then((json) => {
         if (json && json.success && json.data && json.data.redirect) {
-          show("Pronto! Abrindo o rascunho…", false);
+          const count = json.data.count || 1;
+          show(
+            count > 1
+              ? count + " rascunhos criados! Abrindo a lista de eventos…"
+              : "Pronto! Abrindo o rascunho…",
+            false
+          );
           window.location.href = json.data.redirect;
           return;
         }
@@ -55,16 +90,22 @@ document.addEventListener("DOMContentLoaded", function () {
             ? "O servidor respondeu de um jeito inesperado. Tente de novo."
             : error.message;
         show(text, true);
-        button.disabled = false;
-        input.disabled = false;
-        spinner.classList.remove("is-active");
+        setBusy(false);
       });
   }
 
+  modes.forEach((radio) => radio.addEventListener("change", switchMode));
   button.addEventListener("click", run);
-  // Enter in the field imports instead of submitting the whole post form.
+  // Enter in the link field imports instead of submitting the whole post form.
   input.addEventListener("keydown", function (event) {
     if (event.key === "Enter") {
+      event.preventDefault();
+      run();
+    }
+  });
+  // Ctrl+Enter (or Cmd+Enter) in the text box imports; plain Enter adds a line.
+  textarea.addEventListener("keydown", function (event) {
+    if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
       event.preventDefault();
       run();
     }
