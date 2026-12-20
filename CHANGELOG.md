@@ -32,6 +32,7 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 
 ### Changed
 
+- **Events**: the event importer accepts Blumie and Uhuu links, and no longer accepts Shotgun links, which are blocked by Shotgun's bot check; they get the "not supported" error. (#49)
 - **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)
 - **Events**: shared helpers in `includes/helpers.php` for the upcoming events query, the city filter and the venue city name, used by the widget, its city filter, the Event Details block and the theme. (#40)
 - **Events**: the sidebar widget caches its event list for 15 minutes; the cache is cleared whenever an event is saved or deleted, and never carries over to the next day. (#40)
