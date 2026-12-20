@@ -93,3 +93,16 @@
 		}
 	}
 }
+
+// "Autores atuais" block (Sobre page): the same boxes, stacked closer together.
+.uf-current-writers {
+	margin: 2rem 0;
+
+	.author-bio {
+		margin: 0 0 1.5rem;
+
+		&:last-child {
+			margin-bottom: 0;
+		}
+	}
+}

@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.7.3 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.8.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.8.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -34,7 +34,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
 - `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
-- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts).
+- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review, current writers), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
@@ -51,6 +51,10 @@ A review is a post with the **Album Review** block (`acf/album-review`). Its fie
 - **Listings**: reviews always use the Resenhas card (`template-parts/content-resenha.php`, styles in the `resenha-card` mixin): on the Resenhas archive, in search results and on other archives (tags, genres), including "load more". Titles in these cards and on the home page "Resenhas" section show the artist in bold on one line and the album in italics on the next (`uf_get_album_review_title_html($post, true)`); the single review page title is **Artist** – *Album* (Year).
 - **Outras Resenhas**: reviews of the same genre first, then the same author's, then any other reviews.
 - **Structured data**: adds a `Review` of a `MusicAlbum` with the score (`ratingValue`, `bestRating` 10) to Rank Math's JSON-LD, linked to Rank Math's page, author and organization nodes. Skipped when the page already has a `Review` node, so there is no duplicate.
+
+### Current writers (Sobre page)
+
+The **Autores atuais** block (`acf/current-writers`, in the Widgets group of the block inserter) shows the end-of-post author box (`template-parts/author-bio.php`) for every author with at least one published post in the last 12 months, sorted by name. Former contributors with nothing in the past year are left out. Authors come from `uf_get_current_writer_ids()` (`inc/current-writers.php`): one query, cached for a day in the `uf_current_writer_ids` transient and cleared when a post is published, unpublished or edited while published. The `uf_current_writer_ids` filter can leave an account out (for example a shared editorial login).
 
 ### Building styles
 
@@ -116,7 +120,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.7.3 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.8.0 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 

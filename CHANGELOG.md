@@ -22,6 +22,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.8.0] - 2026-12-20
+
+### Added
+
+- **Theme**: "Autores atuais" block for the Sobre page, showing the end-of-post author box for every author with a published post in the last 12 months (cached for a day, cleared when posts are published or unpublished). The author box template now takes an `author_id`. Version 1.8.0. (#PRNUM)
+
 ## [Theme 1.7.3] - 2026-12-20
 
 ### Changed
