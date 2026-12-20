@@ -134,7 +134,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.6.1 with Phases 1, 2, 3 (polish, #PR), 4 (city filter on the agenda, #55, and venue filter, #58) and 5 (event import from links, #48, #49, and from pasted text, #56). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin is at 1.6.1 with Phases 1, 2, 3 (polish, #59), 4 (city filter on the agenda, #55, and venue filter, #58) and 5 (event import from links, #48, #49, and from pasted text, #56). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -153,9 +153,9 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Render widget items in one place so the first load and the city filter output the same HTML.
 - [x] Remove redundant code: `remove_post_type_support('event', 'editor')`, `setlocale`, the unused jQuery dependency.
 - [x] Cache the sidebar widget's event list (15 minutes, cleared when an event changes).
-- [x] Keep the `is_festival`, `show_opening` and `show_tour` checkboxes: they show the Line-up, Opening acts and Tour fields in the editor. The importer ticks them when it fills those fields. (#PR)
+- [x] Keep the `is_festival`, `show_opening` and `show_tour` checkboxes: they show the Line-up, Opening acts and Tour fields in the editor. The importer ticks them when it fills those fields. (#59)
 
-#### Phase 3: Polish (done, #PR)
+#### Phase 3: Polish (done, #59)
 
 - [x] Send and verify the nonce in the widget's AJAX filter.
 - [x] Load the widget script only on pages that show the widget.
