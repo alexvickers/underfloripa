@@ -44,7 +44,7 @@ First events plugin release since this changelog started: roadmap Phases 1 and 2
 
 ### Changed
 
-- **Events**: version 1.3.0 in the plugin header and the README. (#PR)
+- **Events**: version 1.3.0 in the plugin header and the README. (#50)
 - **Events**: the event importer accepts Blumie and Uhuu links, and no longer accepts Shotgun links, which are blocked by Shotgun's bot check; they get the "not supported" error. (#49)
 - **Events**: shared helpers in `includes/helpers.php` for the upcoming events query, the city filter and the venue city name, used by the widget, its city filter, the Event Details block and the theme. (#40)
 - **Events**: the sidebar widget caches its event list for 15 minutes; the cache is cleared whenever an event is saved or deleted, and never carries over to the next day. (#40)
