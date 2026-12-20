@@ -11,6 +11,12 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`) or theme header (`style.css`) and in the README table.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`.
 
+## Deploying
+
+- Production is updated by uploading files by hand. Always tell Alexandre to upload the whole plugin or theme folder (or the built zip), never single changed files: a partial upload without `includes/helpers.php` crashed the site on 2026-12-19. See **Deploying** in `README.md`.
+- When a change adds a new file that other files load, say so in the pull request's testing notes.
+- Every new file that uses events helpers loads `includes/helpers.php` itself (`require_once`), as the widget, AJAX handler and block do since #44.
+
 ## Code conventions
 
 - Front-end text is Brazilian Portuguese. Code, comments, commit messages and docs are English.

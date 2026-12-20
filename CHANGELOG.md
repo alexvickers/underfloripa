@@ -14,6 +14,7 @@ Merged to `main`, not yet released as a new version. The plugin header still say
 - **Repo**: `CLAUDE.md` with working conventions for this repository. (#38)
 - **Repo**: roadmap status, PR references in the changelog, and helper, cache and decision notes in `CLAUDE.md`. (#41)
 - **Revisor**: the Revisor Under Floripa proofreading plugin (1.1.0, previously shipped only as a zip) is now in the repository, with a README section and `bin/build-zip.sh` to build the installable zip. Composer's `vendor/` is not committed. (#42)
+- **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#PR)
 - **Theme**: "UF: Chamada com botão" widget (heading, text and a button as real text), to replace the "Não perca nada" image banner in the sidebar. (#45)
 - **Theme**: `page.php` template for plain pages such as "Sobre / Contato", with the same layout as posts; pages used to fall back to the bare `index.php`. (#45)
 

@@ -18,6 +18,14 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 - [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin)
 - [Rank Math SEO](https://rankmath.com/) (breadcrumbs in the theme, titles and descriptions for events)
 
+## Deploying
+
+Changes go to production by uploading files to the server by hand. **Always upload the whole plugin or theme folder, never single files.** Files depend on each other: on 2026-12-19 an upload of the updated widget, block and theme files without the new `includes/helpers.php` took the whole site down with a critical error. Since #44 the events plugin's files load the helpers themselves, but a partial upload can still leave the code out of step.
+
+- **Theme and Underfloripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin).
+- **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the plugin's section), because `vendor/` is not in git.
+- After uploading, open the home page, a post, `/agenda` and the admin to check that nothing broke.
+
 ## Theme: Underfloripa
 
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
@@ -108,7 +116,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-18):** events plugin Phases 1 and 2 are merged (#39, #40), not yet released as a new version. Next up: Phase 3. The website roadmap has not started.
+**Status (2026-12-20):** events plugin Phases 1 and 2 are merged (#39, #40), not yet released as a new version; next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; next up for the website is Phase C (album reviews). The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
 
 ### Events plugin
 
@@ -170,16 +178,20 @@ Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, 
 
 Collected from the site review of November 2026 (home page, a review page, the album review ACF group). Items marked *outside the repo* are WordPress settings or third-party plugins, not code here.
 
-#### Phase A: Quick fixes
+#### Phase A: Quick fixes (done, #45, #46)
 
-- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme: it is Rank Math PRO's image SEO title format (`%title% %count(title)%`, with title case). *Outside the repo (Rank Math > General Settings > Images).*
+- [x] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme: it is Rank Math PRO's image SEO title format (`%title% %count(title)%`, with title case). *Outside the repo (Rank Math > General Settings > Images); fixed there.*
 - [x] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). It comes from Rank Math PRO's video markup; the theme repairs it with a filter (`inc/rank-math-fixes.php`).
-- [ ] Twitter card `summary_large_image` and a branded 1200×630 default share image instead of the stock photo. *Outside the repo (Rank Math).* Card type done; waiting on the image, which Alexandre will design.
+- [x] Twitter card `summary_large_image`. *Outside the repo (Rank Math).* The branded default share image moved to the backlog below.
 - [x] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). The home page is a static page, which Rank Math's settings cannot change, so the theme removes the dates, labels and Article schema there (`inc/rank-math-fixes.php`).
-- [ ] Replace the "Não perca nada" image banner with real text and a button. The theme now has a "UF: Chamada com botão" widget; swap it in for the image widget under Appearance > Widgets.
+- [x] Replace the "Não perca nada" image banner with real text and a button. The theme now has a "UF: Chamada com botão" widget; swap it in for the image widget under Appearance > Widgets.
 - [x] Tidy social links: `facebook.com` instead of `web.facebook.com`, no tracking parameter on WhatsApp, `aria-label` on icon links.
-- [ ] Add a "Sobre / Contato / Envie seu material" page and link it in the footer. The theme now has a `page.php` template for plain pages; the page itself and the footer menu link are made in wp-admin.
-- [ ] Deactivate the WPGatsby and WPGraphQL plugins (the Gatsby front end is shelved). *Outside the repo.*
+- [x] Add a "Sobre / Contato / Envie seu material" page and link it in the footer. The theme now has a `page.php` template for plain pages; the page itself and the footer menu link are made in wp-admin.
+- [x] Deactivate the WPGatsby and WPGraphQL plugins (the Gatsby front end is shelved). *Outside the repo;* both deleted.
+
+#### Backlog
+
+- [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
 
 #### Phase B: Home page and navigation
 
