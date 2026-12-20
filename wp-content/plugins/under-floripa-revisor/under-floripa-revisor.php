@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Revisor Under Floripa
  * Description:       Revisão de gramática e estilo da casa com IA (Claude), direto no editor de blocos. Sugere correções para você aceitar ou ignorar.
- * Version:           1.2.1
+ * Version:           1.2.2
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UF_REVISOR_VERSION', '1.2.1' );
+define( 'UF_REVISOR_VERSION', '1.2.2' );
 define( 'UF_REVISOR_FILE', __FILE__ );
 define( 'UF_REVISOR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UF_REVISOR_URL', plugin_dir_url( __FILE__ ) );
