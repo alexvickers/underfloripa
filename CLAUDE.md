@@ -6,10 +6,10 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 
 - Never commit to `main` directly. One branch and one pull request per change or roadmap phase. Branch names: `fix/…`, `feature/…`, `docs/…`, `chore/…`.
 - Keep pull requests small and focused on one phase or topic so each can be tested and reverted on its own.
-- Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor** or **Repo**.
+- Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor**, **Share** or **Repo**.
 - When a roadmap item is done, tick it in the same pull request: the website roadmap is in the root `README.md`; the events plugin's finished roadmap and open questions are in its own `README.md`.
 - Events plugin features, fields, supported import sites and files are documented in `wp-content/plugins/underfloripa-events/README.md`. Update it in the same pull request when they change; the root README keeps only a short entry that links to it.
-- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README.
+- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`. Once it has more than a few features, give it its own `README.md` and keep the root section short.
 
 ## Deploying
