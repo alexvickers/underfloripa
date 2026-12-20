@@ -18,7 +18,7 @@ const UF_TRENDING_COUNT      = 5;
 const UF_TRENDING_MAX_PINS   = 2;
 const UF_TRENDING_PIN_DAYS   = 3;
 const UF_TRENDING_WINDOW     = 7;   // Days of views that count.
-const UF_TRENDING_MAX_AGE    = 30;  // Only posts published in the last N days trend.
+const UF_TRENDING_MAX_AGE    = 14;  // Only posts published in the last N days trend.
 const UF_TRENDING_KEEP_DAYS  = 14;  // Daily buckets kept in post meta.
 
 /**

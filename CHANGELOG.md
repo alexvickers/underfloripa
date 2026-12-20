@@ -27,7 +27,7 @@ Home page sections without repeated posts.
 
 ### Added
 
-- **Theme**: "Destaques" shows what is trending: the most read posts of the last 7 days, counted by a lightweight view counter of our own (`inc/trending.php`; staff and bots are not counted), filled with the newest posts while there is not enough data. Editors can pin up to two posts for 3 days from a "Destaques" box on the post edit screen. Version 1.6.0. (#64)
+- **Theme**: "Destaques" shows what is trending: the most read posts of the last 7 days among those published in the last 14 days, counted by a lightweight view counter of our own (`inc/trending.php`; staff and bots are not counted), filled with the newest posts while there is not enough data. Editors can pin up to two posts for 3 days from a "Destaques" box on the post edit screen. Version 1.6.0. (#64)
 
 ### Changed
 
