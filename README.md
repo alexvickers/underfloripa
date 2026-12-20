@@ -130,7 +130,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; Website Phase C (album reviews) is built (#PR), apart from streaming links, country, standout tracks and old title cleanup. The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
+**Status (2026-12-20):** the events plugin is at 1.3.0 with Phases 1, 2 and 5 (event import, #48, #49); next up for events is Phase 4 (city filter on the agenda), then Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog; Website Phase C (album reviews) is built (#51), apart from streaming links, country, standout tracks and old title cleanup. The Revisor plugin is in the repo (#42) at 1.2.1 (#43).
 
 ### Events plugin
 

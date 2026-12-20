@@ -17,13 +17,13 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Theme**: "UF: Chamada com botão" widget (heading, text and a button as real text), to replace the "Não perca nada" image banner in the sidebar. (#45)
 - **Theme**: `page.php` template for plain pages such as "Sobre / Contato", with the same layout as posts; pages used to fall back to the bare `index.php`. (#45)
-- **Theme**: album reviews (website Phase C): the "Detalhes do Álbum" field group moves into the theme's `acf-json/` with a required release year, required score (0 to 10, dot decimal) and Portuguese help text; review titles are generated as "Artist – Album (Year)" on save; a **Gêneros** taxonomy; "Outras Resenhas" picks reviews of the same genre first; and `Review` / `MusicAlbum` structured data with the score is added to Rank Math's schema. (#PR)
+- **Theme**: album reviews (website Phase C): the "Detalhes do Álbum" field group moves into the theme's `acf-json/` with a required release year, required score (0 to 10, dot decimal) and Portuguese help text; review titles are generated as "Artist – Album (Year)" on save; a **Gêneros** taxonomy; "Outras Resenhas" picks reviews of the same genre first; and `Review` / `MusicAlbum` structured data with the score is added to Rank Math's schema. (#51)
 
 ### Changed
 
 - **Revisor**: version 1.2.0. PHP names follow the repo's `uf_` / `UF_` prefixes, the settings option is now `uf_revisor_settings` (settings saved under the old `ufr_settings` move over automatically), and code comments are in English. Shows an admin notice instead of a fatal error when `vendor/` is missing. (#42)
 - **Theme**: the agenda page, its "load more" and the event cards use the plugin's helpers. (#40)
-- **Theme**: the album review block shows its heading as "Artist – Album" (the title's order), with the artist in bold and the album in italics, adds "Ano:", hides empty lines and gives the score an `aria-label`. (#PR)
+- **Theme**: the album review block shows its heading as "Artist – Album" (the title's order), with the artist in bold and the album in italics, adds "Ano:", hides empty lines and gives the score an `aria-label`. (#51)
 
 ### Fixed
 
@@ -35,7 +35,7 @@ Merged to `main`, not yet released as a new version.
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
 - **Theme**: the agenda page and its "load more" use the site's local date, so today's events stay listed until midnight. (#39)
-- **Theme**: album covers on review pages are shown whole and square instead of cropped to 16:9 on desktop, with "Capa do álbum X, de Y" as alt text; the album fields were never read there before. (#PR)
+- **Theme**: album covers on review pages are shown whole and square instead of cropped to 16:9 on desktop, with "Capa do álbum X, de Y" as alt text; the album fields were never read there before. (#51)
 
 ## [Events 1.3.0] - 2026-12-20
 
