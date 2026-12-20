@@ -14,6 +14,8 @@ add_action('wp_ajax_nopriv_uf_filter_events_by_city', 'uf_filter_events_by_city'
  * Sidebar widget city filter: prints the widget's event list items for a city.
  */
 function uf_filter_events_by_city() {
+	check_ajax_referer('uf_events_filter_nonce', 'nonce');
+
 	$city = sanitize_text_field(wp_unslash($_POST['city'] ?? ''));
 
 	if ($city === '') {

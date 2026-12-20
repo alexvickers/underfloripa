@@ -24,17 +24,23 @@ document.addEventListener("DOMContentLoaded", function () {
       const data = new FormData();
       data.append("action", "uf_filter_events_by_city");
       data.append("city", city);
+      data.append("nonce", ufEvents.nonce);
 
       fetch(ufEvents.ajaxUrl, {
         method: "POST",
         credentials: "same-origin",
         body: data,
       })
-        .then((response) => response.text())
+        .then((response) => {
+          // A failed request (for example an expired nonce) keeps the current list.
+          if (!response.ok) throw new Error(response.status);
+          return response.text();
+        })
         .then((html) => {
           const eventsList = document.querySelector(".uf-widget-events");
           if (eventsList) eventsList.innerHTML = html;
-        });
+        })
+        .catch(() => {});
     });
   }
 });

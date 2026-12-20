@@ -7,7 +7,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Component | Path | Version |
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.4.0 |
-| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.6.0 |
+| Underfloripa Events plugin | `wp-content/plugins/underfloripa-events` | 1.6.1 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default).
@@ -134,7 +134,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin is at 1.6.0 with Phases 1, 2, 4 (city filter on the agenda, #55, and venue filter, #58) and 5 (event import from links, #48, #49, and from pasted text, #56); next up for events is Phase 3. Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin is at 1.6.1 with Phases 1, 2, 3 (polish, #PR), 4 (city filter on the agenda, #55, and venue filter, #58) and 5 (event import from links, #48, #49, and from pasted text, #56). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
 
 ### Events plugin
 
@@ -145,7 +145,7 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Archiving cron: use the site's local date (`current_time`) instead of UTC, so tonight's shows aren't marked past at 9 PM.
 - [x] Register the `past_event` status once (it is registered twice with opposite settings).
 
-#### Phase 2: Cleanup (done except the unused fields, #40)
+#### Phase 2: Cleanup (done, #40)
 
 - [x] Remove the `event_status` conditions from the widget and AJAX queries (no such field exists).
 - [x] Remove the widget's second "fill up to 5" query, which never adds anything.
@@ -153,18 +153,20 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Render widget items in one place so the first load and the city filter output the same HTML.
 - [x] Remove redundant code: `remove_post_type_support('event', 'editor')`, `setlocale`, the unused jQuery dependency.
 - [x] Cache the sidebar widget's event list (15 minutes, cleared when an event changes).
-- [ ] Use or delete the `is_festival`, `show_opening` and `show_tour` fields.
+- [x] Keep the `is_festival`, `show_opening` and `show_tour` checkboxes: they show the Line-up, Opening acts and Tour fields in the editor. The importer ticks them when it fills those fields. (#PR)
 
-#### Phase 3: Polish
+#### Phase 3: Polish (done, #PR)
 
-- [ ] Send and verify the nonce in the widget's AJAX filter.
-- [ ] Load the widget script only on pages that show the widget.
-- [ ] Offer "Past Event" in the status dropdown when creating an event, too.
-- [ ] Event Details block: hide empty "Endereço" and "Censura" lines and the stray comma.
-- [ ] Rank Math title: handle venues without a city.
-- [ ] Replace placeholder text domains; fix invalid HTML (`<span>` in `<ul>`, `</br>`).
-- [ ] Link "Ver mais eventos" with `get_post_type_archive_link('event')`.
-- [ ] Bump the plugin version.
+- [x] Send and verify the nonce in the widget's AJAX filter.
+- [x] Load the widget script only on pages that show the widget.
+- [x] Offer "Past Event" in the status dropdown when creating an event, too.
+- [x] Event Details block: hide empty "Endereço" and "Censura" lines and the stray comma.
+- [x] Rank Math title: handle venues without a city.
+- [x] Replace placeholder text domains; fix invalid HTML (`<span>` in `<ul>`, `</br>`).
+- [x] Link "Ver mais eventos" with `get_post_type_archive_link('event')`.
+- [x] Bump the plugin version.
+- [x] New events get the city in their URL when first published (`/agenda/thrice-sao-paulo/`); published URLs never change.
+- [x] Show "A confirmar" for a blank doors time, Portuguese text for an empty block, and let the admin event list sort by any column.
 
 #### Phase 4: City filter on the agenda page (done, #55)
 
