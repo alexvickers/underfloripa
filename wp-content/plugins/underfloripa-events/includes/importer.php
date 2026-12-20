@@ -33,7 +33,6 @@ class UF_Event_Importer {
 	/** Ticket sites whose event pages have the data in the HTML. */
 	const SITES = [
 		'Pensa no Evento'   => ['pensanoevento.com.br'],
-		'Shotgun'           => ['shotgun.live'],
 		'Meaple'            => ['meaple.com.br'],
 		'Clube do Ingresso' => ['clubedoingresso.com'],
 		'Fastix'            => ['fastix.com.br'],
@@ -46,6 +45,7 @@ class UF_Event_Importer {
 		'Eventim'      => ['eventim.com.br'],
 		'Blueticket'   => ['blueticket.com.br'],
 		'Q2 Ingressos' => ['q2ingressos.com.br'],
+		'Shotgun'      => ['shotgun.live'],
 	];
 
 	const NONCE = 'uf_import_event';
@@ -359,7 +359,7 @@ class UF_Event_Importer {
 				return new WP_Error('uf_import_404', 'O site de ingressos diz que esta página não existe (erro ' . $code . '). O evento pode ter sido removido.');
 			}
 			if ($code === 403 || $code === 429) {
-				// Bot protection (for example Vercel's "Security Checkpoint" on Shotgun).
+				// Bot protection, for example a Cloudflare or Vercel challenge page.
 				return new WP_Error('uf_import_blocked', 'O site de ingressos bloqueou a leitura automática da página (erro ' . $code . '). Tente de novo daqui a alguns minutos. Se continuar, cadastre o evento à mão.');
 			}
 			if ($code !== 200) {
@@ -424,7 +424,7 @@ class UF_Event_Importer {
 			}
 		}
 
-		// Data embedded by Next.js sites (such as Shotgun), used only when the page has no JSON-LD.
+		// Data embedded by Next.js sites, used only when the page has no JSON-LD.
 		$app_data = '';
 		if (!$json_ld && preg_match('#<script[^>]+id=["\']__NEXT_DATA__["\'][^>]*>(.*?)</script>#is', $html, $m)) {
 			$app_data = mb_substr(trim($m[1]), 0, self::MAX_JSON);
