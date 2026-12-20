@@ -1,14 +1,20 @@
 <?php
+// Exit if accessed directly.
+if (! defined('ABSPATH')) {
+	exit;
+}
+
+// Trending posts (most read in the last days, plus editor pins). See inc/trending.php.
+$destaques_ids = uf_get_destaques_ids();
+uf_home_shown_ids($destaques_ids);
+
 $top_stories = new WP_Query([
-	'post_type'      => 'post',
-	'posts_per_page' => 5,
-	'meta_query'     => [
-		[
-			'key'     => 'top_story',
-			'value'   => 1,
-			'compare' => '='
-		]
-	]
+	'post_type'           => 'post',
+	'post__in'            => $destaques_ids ?: [0],
+	'orderby'             => 'post__in',
+	'posts_per_page'      => count($destaques_ids),
+	'ignore_sticky_posts' => true,
+	'no_found_rows'       => true,
 ]);
 
 if ($top_stories->have_posts()) : ?>

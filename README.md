@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.5.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.6.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.7.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
 
@@ -32,7 +32,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
 - `functions.php`: setup, asset loading, sidebars, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`).
-- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), latest posts widget, related posts.
+- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, plus a "Destaques" box where editors pin a post for 3 days).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`), block templates (`blocks/`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
@@ -130,7 +130,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 #### Phase B: Home page and navigation
 
-- [ ] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories (offset or a different source for each).
+- [x] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories. Destaques now shows the most read posts of the last 7 days (theme view counter) with up to two editor pins, each home section skips posts shown above it, and "Últimas Publicações" only appears on internal pages.
 - [ ] Group the 12 top-level menu items; clarify "Música" versus "Resenhas".
 - [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]".
 - [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (the agenda's city filter, `?cidade=florianopolis-sc`, is in place).

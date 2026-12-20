@@ -15,6 +15,8 @@ if (! defined('ABSPATH')) {
 	$latest_news = new WP_Query([
 		'post_type'      => 'post',
 		'posts_per_page' => 7,
+		'post__not_in'        => uf_home_shown_ids(), // Skip posts shown higher up.
+		'ignore_sticky_posts' => true,
 		'tax_query'      => [
 			[
 				'taxonomy' => 'category',
@@ -24,6 +26,7 @@ if (! defined('ABSPATH')) {
 			],
 		],
 	]);
+	uf_home_shown_ids(wp_list_pluck($latest_news->posts, 'ID'));
 
 	if ($latest_news->have_posts()) :
 		$post_count = 0;

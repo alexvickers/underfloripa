@@ -32,8 +32,11 @@ if (! defined('ABSPATH')) {
 	$colunas = new WP_Query([
 		'post_type'      => 'post',
 		'posts_per_page' => 3,
+		'post__not_in'        => uf_home_shown_ids(), // Skip posts shown higher up.
+		'ignore_sticky_posts' => true,
 		'category_name'  => 'colunas',
 	]);
+	uf_home_shown_ids(wp_list_pluck($colunas->posts, 'ID'));
 
 	if ($colunas->have_posts()) : ?>
 		<div class="colunas-cards">
