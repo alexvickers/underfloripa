@@ -50,7 +50,7 @@ function underfloripa_assets() {
 		'underfloripa-theme',
 		get_stylesheet_directory_uri() . '/assets/js/header.js',
 		[],
-		null,
+		filemtime(get_template_directory() . '/assets/js/header.js'),
 		true
 	);
 
@@ -58,7 +58,7 @@ function underfloripa_assets() {
 		'lazy-ads',
 		get_stylesheet_directory_uri() . '/assets/js/lazy-ads.js',
 		[],
-		null,
+		filemtime(get_template_directory() . '/assets/js/lazy-ads.js'),
 		true
 	);
 }

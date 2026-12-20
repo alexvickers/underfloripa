@@ -279,11 +279,8 @@
     }
   }
 
+  // Open: the bars turn into an X in place, so it never covers the search icon.
   &.is-active {
-    position: absolute;
-    top: 16px;
-    right: 16px;
-
     .hamburger {
       background: transparent;
 
