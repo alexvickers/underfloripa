@@ -8,39 +8,74 @@ if (!defined('ABSPATH')) {
 require_once __DIR__ . '/helpers.php';
 
 /**
- * Agenda page (/agenda): city filter through the "cidade" URL parameter, and
- * per-city title, description, canonical URL and robots.
+ * Agenda page (/agenda): city filter through the "cidade" URL parameter, venue
+ * filter within a city through "local", and per-city and per-venue title,
+ * description, canonical URL and robots.
  */
 
 add_filter('query_vars', 'uf_agenda_query_vars');
 function uf_agenda_query_vars($vars) {
 	$vars[] = 'cidade';
+	$vars[] = 'local';
 	return $vars;
 }
 
 /**
  * Keep one URL per agenda view: an empty or unknown city goes to the plain
- * agenda, and a slug written differently goes to its canonical form.
+ * agenda, an empty or unknown venue (or one with no upcoming events) goes to
+ * its city, and a slug written differently goes to its canonical form.
  */
 add_action('template_redirect', 'uf_agenda_redirect_city');
 function uf_agenda_redirect_city() {
-	if (!is_post_type_archive('event') || !isset($_GET['cidade'])) {
+	if (!is_post_type_archive('event') || (!isset($_GET['cidade']) && !isset($_GET['local']))) {
 		return;
 	}
 
-	$raw  = wp_unslash($_GET['cidade']);
-	$raw  = is_string($raw) ? $raw : '';
-	$city = uf_get_agenda_city();
+	$paged      = (int) get_query_var('paged');
+	$raw_city   = isset($_GET['cidade']) && is_string($_GET['cidade']) ? wp_unslash($_GET['cidade']) : null;
+	$raw_venue  = isset($_GET['local']) && is_string($_GET['local']) ? wp_unslash($_GET['local']) : null;
+	$venue_slug = uf_get_agenda_venue_slug();
+	$city       = uf_get_agenda_city();
+
+	// A venue without a city: find the city it is in.
+	if (!$city && $venue_slug !== '') {
+		foreach (array_keys(uf_get_cities_with_upcoming_events()) as $city_slug) {
+			if (isset(uf_get_venues_with_upcoming_events($city_slug)[$venue_slug])) {
+				wp_safe_redirect(uf_get_agenda_url($city_slug, $paged, $venue_slug), 301);
+				exit;
+			}
+		}
+	}
 
 	if (!$city) {
-		wp_safe_redirect(uf_get_agenda_url('', get_query_var('paged')), 301);
+		wp_safe_redirect(uf_get_agenda_url('', $paged), 301);
 		exit;
 	}
 
-	if ($raw !== $city->slug) {
-		wp_safe_redirect(uf_get_agenda_url($city->slug, get_query_var('paged')), 301);
+	$venue = uf_get_agenda_venue($city);
+	$canonical_venue = $venue ? $venue['slug'] : '';
+
+	if ($raw_city !== $city->slug || ($raw_venue !== null && ($raw_venue === '' || $raw_venue !== $canonical_venue))) {
+		wp_safe_redirect(uf_get_agenda_url($city->slug, $paged, $canonical_venue), 301);
 		exit;
 	}
+}
+
+/**
+ * Place name for the current agenda view: "Venue, Cidade (UF)", "Cidade (UF)" or ''.
+ *
+ * @return string
+ */
+function uf_agenda_place_name() {
+	$city = uf_get_agenda_city();
+	if (!$city) {
+		return '';
+	}
+
+	$place = uf_format_city_name($city->name);
+	$venue = uf_get_agenda_venue($city);
+
+	return $venue ? $venue['name'] . ', ' . $place : $place;
 }
 
 add_filter('get_the_archive_title', 'uf_agenda_archive_title');
@@ -49,9 +84,9 @@ function uf_agenda_archive_title($title) {
 		return $title;
 	}
 
-	$city = uf_get_agenda_city();
-	if ($city) {
-		return esc_html('Agenda de Shows e Eventos em ' . uf_format_city_name($city->name));
+	$place = uf_agenda_place_name();
+	if ($place !== '') {
+		return esc_html('Agenda de Shows e Eventos em ' . $place);
 	}
 
 	return esc_html('Agenda de Shows e Eventos Culturais em Florianópolis e no Brasil');
@@ -63,11 +98,11 @@ function uf_agenda_archive_description($description) {
 		return $description;
 	}
 
-	$city = uf_get_agenda_city();
-	if ($city) {
+	$place = uf_agenda_place_name();
+	if ($place !== '') {
 		$text = sprintf(
 			'Os próximos shows e eventos em %s: datas, locais, horários e ingressos.',
-			uf_format_city_name($city->name)
+			$place
 		);
 	} else {
 		$text = 'Confira os melhores shows, festas e eventos culturais em Florianópolis. Atualizamos nossa agenda semanalmente com as principais atrações da cena local, da música independente e os grandes shows Brasil afora.';
@@ -83,9 +118,9 @@ function uf_agenda_seo_title($title) {
 		return $title;
 	}
 
-	$city = uf_get_agenda_city();
-	if ($city) {
-		return 'Agenda de Shows e Eventos em ' . uf_format_city_name($city->name) . ' | Under Floripa';
+	$place = uf_agenda_place_name();
+	if ($place !== '') {
+		return 'Agenda de Shows e Eventos em ' . $place . ' | Under Floripa';
 	}
 
 	return 'Agenda de Shows e Eventos em Florianópolis | Under Floripa';
@@ -98,18 +133,18 @@ function uf_agenda_seo_description($description) {
 		return $description;
 	}
 
-	$city = uf_get_agenda_city();
-	if ($city) {
+	$place = uf_agenda_place_name();
+	if ($place !== '') {
 		return sprintf(
 			'Agenda de shows e eventos em %s: datas, locais, horários e como garantir seu ingresso. Atualizada pelo Under Floripa.',
-			uf_format_city_name($city->name)
+			$place
 		);
 	}
 
 	return 'Confira a agenda atualizada de shows e eventos culturais em Florianópolis. Saiba datas, locais, horários e como garantir seu ingresso.';
 }
 
-// Rank Math: each city page is its own canonical URL (Rank Math drops query strings).
+// Rank Math: each city and venue page is its own canonical URL (Rank Math drops query strings).
 add_filter('rank_math/frontend/canonical', 'uf_agenda_seo_canonical');
 function uf_agenda_seo_canonical($canonical) {
 	if (!is_post_type_archive('event')) {
@@ -118,7 +153,8 @@ function uf_agenda_seo_canonical($canonical) {
 
 	$city = uf_get_agenda_city();
 	if ($city) {
-		return uf_get_agenda_url($city->slug, (int) get_query_var('paged'));
+		$venue = uf_get_agenda_venue($city);
+		return uf_get_agenda_url($city->slug, (int) get_query_var('paged'), $venue ? $venue['slug'] : '');
 	}
 
 	return $canonical;

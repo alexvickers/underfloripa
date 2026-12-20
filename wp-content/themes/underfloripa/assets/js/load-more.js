@@ -32,9 +32,12 @@ const loadMorePosts = () => {
     is_noticias: my_ajax_obj.is_noticias || 0,
   });
 
-  // Agenda city filter: keep loading events from the same city.
+  // Agenda city and venue filters: keep loading events from the same place.
   if (my_ajax_obj.city) {
     params.append("city", my_ajax_obj.city);
+  }
+  if (my_ajax_obj.venue) {
+    params.append("venue", my_ajax_obj.venue);
   }
 
   if (ajaxAction === "load_more_search" && my_ajax_obj.search_query) {

@@ -16,6 +16,26 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: "Deploying" section in `README.md` and deploy rules in `CLAUDE.md` (always upload whole plugin or theme folders, never single files); website Phase A marked done, with the default share image moved to a backlog; roadmap status updated. (#47)
 - **Repo**: theme 1.2.0 and Revisor 1.2.2 release sections in the changelog; website Phase C marked done in the README roadmap, with its open items in a Phase C backlog; album review helpers, card templates and title style in `CLAUDE.md`. (#54)
 
+## [Events 1.6.0] - 2026-12-20
+
+### Added
+
+- **Events**: venue filter on the agenda, within the picked city: `/agenda/?cidade=<city slug>&local=<venue slug>` lists only that venue's events, with its own title, heading, description and canonical URL in Rank Math ("Agenda de Shows e Eventos em Venue, Cidade (UF)"). Only venues with upcoming events count: an empty or unknown venue, or one with no upcoming events, redirects (301) to its city, and a venue link without a city redirects to the full URL. New helpers `uf_get_venues_with_upcoming_events()` and `uf_get_agenda_venue()`; `uf_get_agenda_query_args()` and `uf_get_agenda_url()` take a venue. (#58)
+
+### Changed
+
+- **Events**: cities and venues with upcoming events are built in one pass and cached together (new transient `uf_venues_with_upcoming_events`); saving a venue now clears the caches too, so a renamed venue or one moved to another city shows up at once. Version 1.6.0 in the plugin header and the README. (#58)
+
+## [Theme 1.4.0] - 2026-12-20
+
+### Added
+
+- **Theme**: venue selector in the agenda header, next to the city selector, shown once a city with more than one venue is picked; "load more" stays in the picked venue. The two selectors sit side by side on desktop and stack on mobile. (#58)
+
+### Changed
+
+- **Theme**: version 1.4.0 in `style.css` and the README. (#58)
+
 ## [Events 1.5.0] - 2026-12-20
 
 ### Added

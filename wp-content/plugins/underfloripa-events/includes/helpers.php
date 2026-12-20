@@ -150,44 +150,124 @@ function uf_render_widget_event_item($event_id) {
 }
 
 /**
+ * Build and cache the cities and venues that have upcoming events (15 minutes).
+ *
+ * Stores the transients uf_cities_with_upcoming_events and
+ * uf_venues_with_upcoming_events; uf_clear_upcoming_event_cache() empties both
+ * when an event changes.
+ *
+ * @return array{cities: array<string, string>, venues: array<string, array<string, array{id: int, name: string}>>}
+ */
+function uf_build_upcoming_event_locations() {
+	$event_query = new WP_Query(uf_get_upcoming_events_query_args([
+		'posts_per_page' => -1,
+		'fields'         => 'ids',
+		'no_found_rows'  => true,
+	]));
+
+	$cities = [];
+	$venues = [];
+	foreach ($event_query->posts as $event_id) {
+		$venue = get_field('venue_post', $event_id);
+		$venue = $venue ? get_post($venue) : null;
+		if (!$venue instanceof WP_Post) {
+			continue;
+		}
+		$terms = get_the_terms($venue, 'venue_city');
+		if (is_wp_error($terms) || empty($terms)) {
+			continue;
+		}
+
+		$venue_name = get_the_title($venue);
+		$venue_slug = $venue->post_name !== '' ? $venue->post_name : sanitize_title($venue_name);
+
+		foreach ($terms as $term) {
+			$cities[$term->slug] = $term->name;
+			if ($venue_slug !== '') {
+				$venues[$term->slug][$venue_slug] = [
+					'id'   => (int) $venue->ID,
+					'name' => $venue_name,
+				];
+			}
+		}
+	}
+
+	$by_name = function ($a, $b) {
+		return strcasecmp(remove_accents($a), remove_accents($b));
+	};
+	uasort($cities, $by_name);
+	foreach ($venues as $city_slug => $city_venues) {
+		uasort($city_venues, function ($a, $b) use ($by_name) {
+			return $by_name($a['name'], $b['name']);
+		});
+		$venues[$city_slug] = $city_venues;
+	}
+
+	set_transient('uf_cities_with_upcoming_events', $cities, 15 * MINUTE_IN_SECONDS);
+	set_transient('uf_venues_with_upcoming_events', $venues, 15 * MINUTE_IN_SECONDS);
+
+	return ['cities' => $cities, 'venues' => $venues];
+}
+
+/**
  * Cities (venue_city terms) that have upcoming events, cached for 15 minutes.
  *
  * Shared by the sidebar widget and the agenda's city selector.
- * uf_clear_upcoming_event_cache() empties it when an event changes.
  *
  * @return array<string, string> Term names keyed by slug, sorted by name.
  */
 function uf_get_cities_with_upcoming_events() {
 	$cities = get_transient('uf_cities_with_upcoming_events');
-
 	if ($cities === false) {
-		$event_query = new WP_Query(uf_get_upcoming_events_query_args([
-			'posts_per_page' => -1,
-			'fields'         => 'ids',
-			'no_found_rows'  => true,
-		]));
+		$cities = uf_build_upcoming_event_locations()['cities'];
+	}
+	return $cities;
+}
 
-		$cities = [];
-		foreach ($event_query->posts as $event_id) {
-			$venue = get_field('venue_post', $event_id);
-			if (!$venue) {
-				continue;
-			}
-			$terms = get_the_terms($venue, 'venue_city');
-			if (!is_wp_error($terms) && !empty($terms)) {
-				foreach ($terms as $term) {
-					$cities[$term->slug] = $term->name;
-				}
-			}
-		}
+/**
+ * Venues with upcoming events in one city, cached for 15 minutes.
+ *
+ * @param string $city_slug A venue_city term slug.
+ * @return array<string, array{id: int, name: string}> Keyed by venue slug, sorted by name.
+ */
+function uf_get_venues_with_upcoming_events($city_slug) {
+	$venues = get_transient('uf_venues_with_upcoming_events');
+	if ($venues === false) {
+		$venues = uf_build_upcoming_event_locations()['venues'];
+	}
+	return $venues[$city_slug] ?? [];
+}
 
-		uasort($cities, function ($a, $b) {
-			return strcasecmp(remove_accents($a), remove_accents($b));
-		});
-		set_transient('uf_cities_with_upcoming_events', $cities, 15 * MINUTE_IN_SECONDS);
+/**
+ * Venue picked on the agenda page (the "local" URL parameter), within a city.
+ *
+ * Only venues with upcoming events count, so a venue page never lists nothing.
+ *
+ * @param WP_Term|null $city The agenda city (uf_get_agenda_city()).
+ * @return array{id: int, name: string, slug: string}|null
+ */
+function uf_get_agenda_venue($city) {
+	if (!$city instanceof WP_Term) {
+		return null;
 	}
 
-	return $cities;
+	$slug = uf_get_agenda_venue_slug();
+	if ($slug === '') {
+		return null;
+	}
+
+	$venues = uf_get_venues_with_upcoming_events($city->slug);
+	return isset($venues[$slug]) ? $venues[$slug] + ['slug' => $slug] : null;
+}
+
+/**
+ * The "local" URL parameter, sanitized.
+ *
+ * @return string
+ */
+function uf_get_agenda_venue_slug() {
+	$value = get_query_var('local');
+	return is_string($value) ? sanitize_title($value) : '';
 }
 
 /**
@@ -207,13 +287,14 @@ function uf_get_agenda_city() {
 }
 
 /**
- * Agenda URL, optionally for one city and page.
+ * Agenda URL, optionally for one city, one venue in it, and a page.
  *
- * @param string $city_slug A venue_city term slug, or '' for all cities.
- * @param int    $paged     Page number.
+ * @param string $city_slug  A venue_city term slug, or '' for all cities.
+ * @param int    $paged      Page number.
+ * @param string $venue_slug A venue slug (needs a city), or '' for all venues.
  * @return string
  */
-function uf_get_agenda_url($city_slug = '', $paged = 1) {
+function uf_get_agenda_url($city_slug = '', $paged = 1, $venue_slug = '') {
 	$url = get_post_type_archive_link('event');
 	if (!$url) {
 		$url = home_url('/agenda/');
@@ -223,7 +304,12 @@ function uf_get_agenda_url($city_slug = '', $paged = 1) {
 		$url = trailingslashit($url) . user_trailingslashit('page/' . (int) $paged, 'paged');
 	}
 
-	return $city_slug !== '' ? add_query_arg('cidade', $city_slug, $url) : $url;
+	if ($city_slug === '') {
+		return $url;
+	}
+
+	$url = add_query_arg('cidade', $city_slug, $url);
+	return $venue_slug !== '' ? add_query_arg('local', $venue_slug, $url) : $url;
 }
 
 /**
@@ -241,19 +327,27 @@ function uf_format_city_name($name) {
 }
 
 /**
- * Query arguments for the agenda page and its "load more", optionally for one city.
+ * Query arguments for the agenda page and its "load more", optionally for one
+ * city or one venue.
  *
  * @param int    $paged     Page number.
  * @param string $city_slug A venue_city term slug, or '' for all cities.
+ * @param int    $venue_id  A venue post ID, or 0 for every venue in the city.
  * @return array
  */
-function uf_get_agenda_query_args($paged = 1, $city_slug = '') {
+function uf_get_agenda_query_args($paged = 1, $city_slug = '', $venue_id = 0) {
 	$args = [
 		'paged'          => max(1, (int) $paged),
 		'posts_per_page' => 11,
 	];
 
-	if ($city_slug !== '') {
+	if ($venue_id > 0) {
+		$args['meta_query'] = [
+			'key'     => 'venue_post',
+			'value'   => (int) $venue_id,
+			'compare' => '=',
+		];
+	} elseif ($city_slug !== '') {
 		$city_meta_query = uf_get_city_meta_query($city_slug);
 		if (!$city_meta_query) {
 			// A city with no venues has no events.

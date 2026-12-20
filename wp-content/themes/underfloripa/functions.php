@@ -166,10 +166,11 @@ function uf_ajax_load_more_posts()
 	}
 
 	// Special handling for events: same upcoming-events query as the agenda page.
-	// Stays in the city picked on the agenda (the "city" parameter).
+	// Stays in the city and venue picked on the agenda ("city" and "venue" parameters).
 	if ($post_type === 'event' && function_exists('uf_get_agenda_query_args')) {
-		$city = isset($_GET['city']) ? sanitize_title(wp_unslash($_GET['city'])) : '';
-		$args = uf_get_agenda_query_args($paged, $city);
+		$city  = isset($_GET['city']) ? sanitize_title(wp_unslash($_GET['city'])) : '';
+		$venue = isset($_GET['venue']) ? absint($_GET['venue']) : 0;
+		$args  = uf_get_agenda_query_args($paged, $city, $venue);
 	}
 
 	$query = new WP_Query($args);
@@ -277,6 +278,10 @@ function uf_enqueue_load_more_script()
 			}, $excluded_slugs);
 		}
 
+		// Agenda city and venue filters, for "load more".
+		$agenda_city  = ($post_type === 'event' && function_exists('uf_get_agenda_city')) ? uf_get_agenda_city() : null;
+		$agenda_venue = ($agenda_city && function_exists('uf_get_agenda_venue')) ? uf_get_agenda_venue($agenda_city) : null;
+
 		wp_localize_script('load-more', 'my_ajax_obj', [
 			'ajax_url'     => admin_url('admin-ajax.php'),
 			'nonce'        => wp_create_nonce('load_more_nonce'),
@@ -286,7 +291,8 @@ function uf_enqueue_load_more_script()
 			'post_type'    => $post_type,
 			'excluded_ids' => $excluded_ids,
 			'is_noticias'  => is_page_template('page-noticias.php') ? 1 : 0,
-			'city'         => ($post_type === 'event' && function_exists('uf_get_agenda_city') && uf_get_agenda_city()) ? uf_get_agenda_city()->slug : '',
+			'city'         => $agenda_city ? $agenda_city->slug : '',
+			'venue'        => $agenda_venue ? $agenda_venue['id'] : 0,
 		]);
 	}
 }
