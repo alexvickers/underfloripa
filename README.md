@@ -172,10 +172,10 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 #### Phase A: Quick fixes
 
-- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme, so it is likely a plugin or SEO setting.
-- [ ] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). Not in the theme either.
-- [ ] Twitter card `summary_large_image` and a branded 1200×630 default share image instead of the stock photo. *Outside the repo (Rank Math).*
-- [ ] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). *Outside the repo (Rank Math).*
+- [ ] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme: it is Rank Math PRO's image SEO title format (`%title% %count(title)%`, with title case). *Outside the repo (Rank Math > General Settings > Images).*
+- [x] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). It comes from Rank Math PRO's video markup; the theme repairs it with a filter (`inc/rank-math-fixes.php`).
+- [ ] Twitter card `summary_large_image` and a branded 1200×630 default share image instead of the stock photo. *Outside the repo (Rank Math).* Card type done; waiting on the image, which Alexandre will design.
+- [x] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). The home page is a static page, which Rank Math's settings cannot change, so the theme removes the dates, labels and Article schema there (`inc/rank-math-fixes.php`).
 - [ ] Replace the "Não perca nada" image banner with real text and a button. The theme now has a "UF: Chamada com botão" widget; swap it in for the image widget under Appearance > Widgets.
 - [x] Tidy social links: `facebook.com` instead of `web.facebook.com`, no tracking parameter on WhatsApp, `aria-label` on icon links.
 - [ ] Add a "Sobre / Contato / Envie seu material" page and link it in the footer. The theme now has a `page.php` template for plain pages; the page itself and the footer menu link are made in wp-admin.
