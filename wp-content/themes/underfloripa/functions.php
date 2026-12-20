@@ -223,6 +223,8 @@ function my_ajax_load_more_search()
 
 			if (get_post_type() === 'event') {
 				get_template_part('template-parts/content', 'event');
+			} elseif (has_category('resenhas')) {
+				get_template_part('template-parts/content', 'resenha');
 			} else {
 				get_template_part('template-parts/content', 'ajax');
 			}

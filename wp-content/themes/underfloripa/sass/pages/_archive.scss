@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../components/resenha-card" as *;
 
 .site-container {
 	&.archive,
@@ -65,25 +66,6 @@
 						.featured-img {
 							position: relative;
 
-							// Album reviews: score on the cover.
-							.archive-score {
-								position: absolute;
-								right: 0.75rem;
-								bottom: 0.75rem;
-								z-index: 2;
-								display: flex;
-								align-items: center;
-								justify-content: center;
-								width: 3.25rem;
-								height: 3.25rem;
-								border: 3px solid $color-dark;
-								border-radius: 50%;
-								background-color: $color-offwhite-bright;
-								font-weight: 700;
-								font-size: 1.2rem;
-								line-height: 1;
-							}
-
 							.archive-categories {
 								position: absolute;
 								top: 16px;
@@ -113,13 +95,11 @@
 							}
 						}
 
-						// Album reviews: show the whole square cover inside the 16:9 frame.
-						&.is-album-review .archive-post-thumbnail {
-							background-color: $color-dark;
+						// Reviews use the Resenhas archive card.
+						&.resenha-card {
+							flex-direction: row;
 
-							img {
-								object-fit: contain;
-							}
+							@include resenha-card;
 						}
 
 						.archive-post-content {

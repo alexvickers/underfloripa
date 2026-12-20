@@ -14,7 +14,7 @@ $cover_alt      = uf_get_album_cover_alt();
 $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
 ?>
 
-<article id="post-<?php the_ID(); ?>" <?php post_class('archive-post'); ?>>
+<article id="post-<?php the_ID(); ?>" <?php post_class('archive-post resenha-card'); ?>>
     <div class="resenha-cover">
         <a href="<?php the_permalink(); ?>">
             <?php if (has_post_thumbnail()) {

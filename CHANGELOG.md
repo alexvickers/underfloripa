@@ -35,7 +35,7 @@ Merged to `main`, not yet released as a new version.
 - **Revisor**: version 1.2.1. The 1.2.0 zip would crash the whole site on PHP 8.1, because one of its dependencies (OpenTelemetry) needed PHP 8.2. Dependencies are now locked to versions that run on PHP 8.1, and a dependency failure shows an admin notice instead of crashing the site. (#43)
 - **Theme**: the agenda page no longer crashes when the events plugin is inactive or out of date. (#43)
 - **Theme**: the agenda page and its "load more" use the site's local date, so today's events stay listed until midnight. (#39)
-- **Theme**: review listings (Resenhas archive, home page "Resenhas", search results and genre pages) show titles in house style (**Artist** – *Album* (Year)), the score with an `aria-label`, and "Capa do álbum X, de Y" alt text; search results and genre pages add the score on the cover and show the whole cover. The search page is in Portuguese and loses a stray closing `</div>`. (#51)
+- **Theme**: review listings follow the same standard: the Resenhas archive and the home page "Resenhas" section show titles in house style (**Artist** – *Album* (Year)), the score with an `aria-label` (and on the cover on the home page), and "Capa do álbum X, de Y" alt text. Search results and other archives (tags, genres) now show reviews with the Resenhas archive card instead of the generic one, as "load more" on archives already did; its styles moved to a shared `resenha-card` mixin. The search page is in Portuguese and loses a stray closing `</div>`. (#51)
 - **Theme**: album covers on review pages are shown whole and square instead of cropped to 16:9 on desktop, with "Capa do álbum X, de Y" as alt text; the album fields were never read there before. (#51)
 
 ## [Events 1.3.0] - 2026-12-20
