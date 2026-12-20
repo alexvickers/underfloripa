@@ -183,9 +183,9 @@ Each phase ships as its own pull request. Tick items off here as they merge and 
 - [x] Import from pasted text for sites that can't be read: one draft per event in the text, "a confirmar" fields blank, a bare ticket domain as the ticket link. (Replaces the 2026-12-18 decision to import from links only.)
 
 Supported (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu.
-Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Blueticket, Q2 Ingressos, Eventim, Shotgun. Events from these sites are imported from pasted text or added by hand.
+Not supported (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Blueticket, Q2 Ingressos, Eventim, Shotgun, Ingresse. Events from these sites are imported from pasted text or added by hand.
 
-Shotgun moved to the unsupported list on 2026-12-20: it answers servers, the live site included, with a bot check (Vercel "Security Checkpoint", error 429) instead of the event page.
+Shotgun moved to the unsupported list on 2026-12-20: it answers servers, the live site included, with a bot check (Vercel "Security Checkpoint", error 429) instead of the event page. Ingresse joined it the same day: Cloudflare blocks servers with a 403 "Sorry, you have been blocked" page.
 
 #### Open questions (events)
 
