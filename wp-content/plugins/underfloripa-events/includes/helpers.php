@@ -41,7 +41,69 @@ function uf_get_upcoming_events_query_args($args = []) {
 }
 
 /**
- * Meta query that limits events to venues in one city.
+ * Cities that the agenda treats as one place: the main city's slug, the slugs
+ * of the cities merged into it, and the name shown for the group.
+ *
+ * São José is next to Florianópolis and readers don't tell them apart, so its
+ * events are listed under Florianópolis.
+ *
+ * @return array<string, array{members: string[], name: string}>
+ */
+function uf_get_city_groups() {
+	return apply_filters('uf_city_groups', [
+		'florianopolis-sc' => [
+			'members' => ['sao-jose-sc'],
+			'name'    => 'Florianópolis e São José - SC',
+		],
+	]);
+}
+
+/**
+ * The slug the agenda uses for a city: the main city's slug for a merged city,
+ * otherwise the slug itself.
+ *
+ * @param string $city_slug A venue_city term slug.
+ * @return string
+ */
+function uf_get_main_city_slug($city_slug) {
+	foreach (uf_get_city_groups() as $main_slug => $group) {
+		if (in_array($city_slug, $group['members'], true)) {
+			return $main_slug;
+		}
+	}
+	return $city_slug;
+}
+
+/**
+ * Every venue_city slug that a city's agenda covers (the city and any cities merged into it).
+ *
+ * @param string $city_slug A venue_city term slug.
+ * @return string[]
+ */
+function uf_get_city_group_slugs($city_slug) {
+	$main_slug = uf_get_main_city_slug($city_slug);
+	$groups    = uf_get_city_groups();
+	return isset($groups[$main_slug])
+		? array_values(array_unique(array_merge([$main_slug], $groups[$main_slug]['members'])))
+		: [$main_slug];
+}
+
+/**
+ * Name the agenda shows for a city ("Cidade - UF"), the group's name for a grouped city.
+ *
+ * @param string $city_slug A venue_city term slug.
+ * @param string $fallback  The term name, used when the city is not grouped.
+ * @return string
+ */
+function uf_get_city_name($city_slug, $fallback = '') {
+	$groups = uf_get_city_groups();
+	$main   = uf_get_main_city_slug($city_slug);
+	return isset($groups[$main]['name']) ? $groups[$main]['name'] : $fallback;
+}
+
+/**
+ * Meta query that limits events to venues in one city, including the cities
+ * merged into it (uf_get_city_groups()).
  *
  * @param string $city_slug A venue_city term slug.
  * @return array|false Meta query clause, or false when the city has no venues.
@@ -55,7 +117,7 @@ function uf_get_city_meta_query($city_slug) {
 		'tax_query'      => [[
 			'taxonomy' => 'venue_city',
 			'field'    => 'slug',
-			'terms'    => $city_slug,
+			'terms'    => uf_get_city_group_slugs($city_slug),
 		]],
 	]);
 
@@ -182,9 +244,11 @@ function uf_build_upcoming_event_locations() {
 		$venue_slug = $venue->post_name !== '' ? $venue->post_name : sanitize_title($venue_name);
 
 		foreach ($terms as $term) {
-			$cities[$term->slug] = $term->name;
+			// A merged city (São José) is listed under its main city.
+			$city_slug          = uf_get_main_city_slug($term->slug);
+			$cities[$city_slug] = uf_get_city_name($city_slug, $term->name);
 			if ($venue_slug !== '') {
-				$venues[$term->slug][$venue_slug] = [
+				$venues[$city_slug][$venue_slug] = [
 					'id'   => (int) $venue->ID,
 					'name' => $venue_name,
 				];
@@ -211,6 +275,7 @@ function uf_build_upcoming_event_locations() {
 
 /**
  * Cities (venue_city terms) that have upcoming events, cached for 15 minutes.
+ * A merged city's events count for its main city, which carries the group's name.
  *
  * Shared by the sidebar widget and the agenda's city selector.
  *
@@ -273,6 +338,9 @@ function uf_get_agenda_venue_slug() {
 /**
  * City picked on the agenda page (the "cidade" URL parameter).
  *
+ * A merged city's slug gives its main city, so /agenda/?cidade=sao-jose-sc
+ * redirects to the Florianópolis agenda.
+ *
  * @return WP_Term|null The venue_city term, or null for all cities or an unknown slug.
  */
 function uf_get_agenda_city() {
@@ -281,6 +349,8 @@ function uf_get_agenda_city() {
 	if ($slug === '') {
 		return null;
 	}
+
+	$slug = uf_get_main_city_slug($slug);
 
 	$term = get_term_by('slug', $slug, 'venue_city');
 	return $term instanceof WP_Term ? $term : null;
@@ -440,11 +510,12 @@ function uf_render_past_event_notice($event = null) {
 	$links    = [];
 	$upcoming = [];
 	if ($city) {
-		$city_venues = uf_get_venues_with_upcoming_events($city->slug);
+		$city_slug   = uf_get_main_city_slug($city->slug);
+		$city_venues = uf_get_venues_with_upcoming_events($city_slug);
 		foreach ($city_venues as $venue_slug => $city_venue) {
 			if ($city_venue['id'] === (int) $venue->ID) {
 				$links[] = [
-					'url'   => uf_get_agenda_url($city->slug, 1, $venue_slug),
+					'url'   => uf_get_agenda_url($city_slug, 1, $venue_slug),
 					'label' => 'Agenda: ' . $city_venue['name'],
 				];
 				break;
@@ -452,13 +523,13 @@ function uf_render_past_event_notice($event = null) {
 		}
 
 		if (!empty($city_venues)) {
-			$city_name = uf_format_city_name($city->name);
+			$city_name = uf_format_city_name(uf_get_city_name($city_slug, $city->name));
 			$links[]   = [
-				'url'   => uf_get_agenda_url($city->slug),
+				'url'   => uf_get_agenda_url($city_slug),
 				'label' => 'Agenda: ' . $city_name,
 			];
 
-			$meta_query = uf_get_city_meta_query($city->slug);
+			$meta_query = uf_get_city_meta_query($city_slug);
 			if ($meta_query) {
 				$query = new WP_Query(uf_get_upcoming_events_query_args([
 					'posts_per_page' => 3,

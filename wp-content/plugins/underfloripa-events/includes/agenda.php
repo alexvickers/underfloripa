@@ -72,7 +72,7 @@ function uf_agenda_place_name() {
 		return '';
 	}
 
-	$place = uf_format_city_name($city->name);
+	$place = uf_format_city_name(uf_get_city_name($city->slug, $city->name));
 	$venue = uf_get_agenda_venue($city);
 
 	return $venue ? $venue['name'] . ', ' . $place : $place;
