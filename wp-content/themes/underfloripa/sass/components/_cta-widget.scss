@@ -1,6 +1,7 @@
 @use "../base/variables" as *;
 
 .uf-cta {
+	position: relative;
 	color: $color-offwhite;
 	background: $gradient-hybrid;
 	border-radius: 6px;
@@ -15,6 +16,12 @@
 		color: $color-offwhite;
 	}
 
+	&:hover &__button,
+	&:focus-within &__button {
+		color: $color-offwhite;
+		background-color: $color-dark;
+	}
+
 	&__text {
 		font-size: 1rem;
 		line-height: 1.5;
@@ -23,6 +30,15 @@
 
 	&__button {
 		padding: 0.6rem 1.5rem;
+
+		// Stretch the link over the whole card, so a click anywhere on it
+		// follows the button, as the old image banner did.
+		&::after {
+			content: "";
+			position: absolute;
+			inset: 0;
+			border-radius: 6px;
+		}
 		color: $color-accent;
 		background-color: $color-offwhite;
 
