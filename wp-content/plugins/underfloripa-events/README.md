@@ -88,6 +88,7 @@ Past event pages stay online and in search results, because they still bring vis
 - The Event Details block ("Serviço") shows "Este show já aconteceu." instead of the ticket button, so old articles stop sending readers to dead ticket links.
 - Titles no longer get "(Expirado)", so SEO titles, breadcrumbs and share cards keep the plain name.
 - If Rank Math's structured data for a past event includes an Event with `offers`, the offers are removed so Google does not show tickets for a show that is over. Rank Math currently outputs no Event schema for events (only the breadcrumb), so this is a safeguard.
+
 ## Fields
 
 Field groups live in `acf-json/` and load automatically. Change them in the WordPress admin with ACF's JSON sync, or edit the JSON and bump its `modified` value.
@@ -107,7 +108,7 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | File | What it does |
 | --- | --- |
 | `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
-| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
+| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |
@@ -120,7 +121,7 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 
 ### For developers
 
-- Event queries go through `includes/helpers.php` (`uf_get_upcoming_events_query_args()`, `uf_get_agenda_query_args()`, `uf_get_city_meta_query()`, `uf_get_venue_city_name()`, `uf_render_widget_event_item()`). Extend these rather than writing a new event query. Theme code that calls them checks `function_exists()` first.
+- Event queries go through `includes/helpers.php` (`uf_get_upcoming_events_query_args()`, `uf_get_agenda_query_args()`, `uf_get_city_meta_query()` (covers every city in a group), `uf_get_venue_city_name()`, `uf_render_widget_event_item()`). Extend these rather than writing a new event query. Theme code that calls them checks `function_exists()` first.
 - Every file that uses the helpers loads `includes/helpers.php` itself with `require_once`.
 - Caches: `uf_widget_event_ids_<Ymd>`, `uf_cities_with_upcoming_events` and `uf_venues_with_upcoming_events` (15 minutes each), all cleared by `uf_clear_upcoming_event_cache()` when an event or venue is saved or deleted.
 - Dates use `current_time()`, so the site's timezone (America/Sao_Paulo) applies.

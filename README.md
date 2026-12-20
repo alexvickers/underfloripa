@@ -33,10 +33,10 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
-- `functions.php`: setup, asset loading, sidebars, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`).
-- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, plus a "Destaques" box where editors pin a post for 3 days).
+- `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
+- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
-- `template-parts/`: post cards (`content-*.php`), home page sections (`home/`), block templates (`blocks/`).
+- `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
 - `assets/js/`: header, lazy-loaded ads, load more.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
@@ -66,7 +66,7 @@ NODE_ENV=production npx gulp build   # minified, no source maps
 
 ### Underfloripa Events
 
-Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), the upcoming events widget, the Event Details block, Rank Math titles, and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
+Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
 
 Features, requirements, fields, supported ticket sites, files and deploy steps are in the plugin's own [README](wp-content/plugins/underfloripa-events/README.md).
 
@@ -116,7 +116,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done (Events 1.6.1; 1.6.2 adds Minha Entrada to the importer). Website Phase A is done and live (#45, #46), apart from the default share image in the backlog. Website Phase C (album reviews) is done in theme 1.2.0 (#51, #52), theme 1.3.0 adds the agenda's city selector (#55) and 1.4.0 its venue selector (#58); streaming links, country, standout tracks and old title cleanup are in its backlog. The Revisor plugin is in the repo (#42) at 1.2.2 (#43, #53).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63) and 1.8.0 São José under Florianópolis on the agenda (#66). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.7.3 is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -141,13 +141,13 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 - [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
+- [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]" (moved from Phase B). The Revisor already suggests an excerpt when a post has none.
+- [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (moved from Phase B; the agenda's city filter, `?cidade=florianopolis-sc`, is in place and includes São José).
 
-#### Phase B: Home page and navigation
+#### Phase B: Home page and navigation (done, #64 to #67)
 
-- [x] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories. Destaques now shows the most read posts of the last 7 days (theme view counter) with up to two editor pins, each home section skips posts shown above it, and "Últimas Publicações" only appears on internal pages.
-- [x] Group the 12 top-level menu items; clarify "Música" versus "Resenhas". The header now has six items with "Notícias" and "Colunas" dropdowns, and the footer lists the sections, columns, agenda cities and site pages in columns for crawlers. The theme opens sub-menus with a button on phones and shows grouped footer menus as columns; the menus themselves are built in wp-admin.
-- [ ] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]".
-- [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (the agenda's city filter, `?cidade=florianopolis-sc`, is in place).
+- [x] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories. Destaques now shows the most read posts of the last 7 days (theme view counter) with up to two editor pins, each home section skips posts shown above it, and "Últimas Publicações" only appears on internal pages (#64).
+- [x] Group the 12 top-level menu items; clarify "Música" versus "Resenhas". The header now has six items with "Notícias" and "Colunas" dropdowns, and the footer lists the sections, columns, agenda cities and site pages in columns for crawlers. The theme opens sub-menus with a button on phones and shows grouped footer menus as columns; the menus themselves are built in wp-admin and are live (#65, #67). São José events are listed under Florianópolis on the agenda (#66).
 
 #### Phase C: Album reviews (done, #51, #52)
 
@@ -174,6 +174,10 @@ Goal: after publishing a review, the three-slide carousel and caption are ready 
 - [ ] Fill those fields by pasting ChatGPT's JSON, or with a "Preencher com IA" button that calls the Claude API.
 - [ ] "Gerar posts do Instagram" button: renders three 1080×1350 JPEGs with Imagick from the Canva backgrounds, checks text lengths first, saves them to the media library, and shows a copy button for the caption.
 - Blocked on: Canva backgrounds exported without dynamic elements (plus brush strokes on black), confirmed font names (Bebas Neue and Special Elite?), and Imagick on the host.
+
+#### Decided (website)
+
+- No staging site for now; shelved until the online store starts (2026-12-20).
 
 #### Open questions (website)
 
