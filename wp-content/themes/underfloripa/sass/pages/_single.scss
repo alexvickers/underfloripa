@@ -17,6 +17,50 @@
 		}
 	}
 
+	// Byline under the title: small round photo, the author's name as a label
+	// and the dates in grey underneath. Photo and name link to the author page.
+	.entry-byline {
+		display: flex;
+		align-items: center;
+		gap: 0.75rem;
+
+		.entry-author-photo {
+			flex: 0 0 auto;
+			line-height: 0;
+
+			img {
+				display: block;
+				width: 44px;
+				height: 44px;
+				border-radius: 50%;
+				object-fit: cover;
+				background-color: $color-accent-light;
+			}
+		}
+
+		.entry-byline-text {
+			min-width: 0;
+			line-height: 1.35;
+		}
+
+		.entry-author {
+			@include uf-label;
+			display: inline-block;
+			font-size: $fs-base;
+			color: $color-dark;
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+
+		.entry-date,
+		.entry-updated {
+			color: rgba($color-text, 0.7);
+		}
+	}
+
 	.content {
 		display: flex;
 		padding-top: 3rem;
