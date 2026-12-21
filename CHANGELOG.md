@@ -11,6 +11,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.20.1] - 2026-12-21
+
+### Fixed
+
+- **Theme**: event pages use the same content and sidebar widths (75% and 25%) as the rest of the site; their columns had no set width and shrank to fit the text. Version 1.20.1. (#PRNUM)
+
 ## [Theme 1.20.0 and Events 1.11.0] - 2026-12-21
 
 ### Added
