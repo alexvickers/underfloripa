@@ -9,7 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: new fonts. Headlines and titles are in Archivo Condensed (weight 800) in sentence case, as typed, instead of all-caps Bebas Neue; body text is Heebo 400 instead of 300, with bold at 700; section titles, widget headings and labels use Archivo Condensed in capitals, and Bebas Neue is gone. Fonts are self-hosted in `assets/fonts/` (about 110 KB for the four files) and preloaded, instead of loaded from Google Fonts. (#PR)
+- **Theme**: new fonts. Headlines and titles are in Archivo Condensed (weight 800) in sentence case, as typed, instead of all-caps Bebas Neue; body text is Heebo 400 instead of 300, with bold at 700; section titles, widget headings and labels use Archivo Condensed in capitals, and Bebas Neue is gone. Fonts are self-hosted in `assets/fonts/` (about 110 KB for the four files) and preloaded, instead of loaded from Google Fonts. (#79)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
 ## [Docs] - 2026-12-20
