@@ -35,7 +35,7 @@ Repository documentation only; nothing to upload to the site.
 ### Changed
 
 - **Theme**: every heading is weight 800: the linha fina now uses the headline font at 800 (24px), and capital-letter labels and section titles go from 700 to 800. Related post titles use the headline font too.
-- **Theme**: one type scale in `sass/base/_variables.scss` (`$fs-xs` 12px to `$fs-h1`, plus `$lh-heading` and `$lh-title`) replaces about 30 different font sizes and line heights across the theme. In-article h2 is 24px and h3 20px (were 28.8 and 25.6), and phones keep 17px body text instead of dropping to 15px. Home section titles no longer wrap next to their button on phones. Version 1.12.0. (#PR)
+- **Theme**: one type scale in `sass/base/_variables.scss` (`$fs-xs` 12px to `$fs-h1`, plus `$lh-heading` and `$lh-title`) replaces about 30 different font sizes and line heights across the theme. In-article h2 is 24px and h3 20px (were 28.8 and 25.6), and phones keep 17px body text instead of dropping to 15px. Home section titles no longer wrap next to their button on phones. Version 1.12.0. (#82)
 
 ## [Theme 1.11.2] - 2026-12-21
 
