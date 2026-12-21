@@ -30,6 +30,21 @@ Repository documentation only; nothing to upload to the site.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.13.0 and Events 1.10.0] - 2026-12-21
+
+### Added
+
+- **Events**: MusicEvent structured data on event pages (`includes/seo.php`, through Rank Math), so shows can appear in Google's event listings: date and doors time, venue with address, poster, performers from the lineup or the title, tour, and the ticket link as an offer while the show is still to come. Until now event pages only had the breadcrumb. (#PR)
+- **Events**: an automatic meta description (and share card description) for events without one written in Rank Math: date, venue, city, doors time and age rating. (#PR)
+- **Theme**: a real "Página não encontrada" page (`404.php`) with search, links to the home page, agenda and Resenhas, and the latest stories. Missing pages still redirect to the home page until Rank Math's 404 fallback is changed to "Default 404". (#PR)
+
+### Changed
+
+- **Events**: the agenda is "Agenda" in breadcrumbs and their structured data, not "Events". Doors times read "19h" or "19h30" everywhere (agenda cards, widget, Serviço), through the new `uf_format_doors_time()`. Version 1.10.0. (#PR)
+- **Theme**: the Complianz cookie banner uses the site's colours and fonts (dark brown, pink "Aceitar", an outlined "Rejeitar" of the same size, gradient stripe) and is a slim bar along the bottom on phones with the buttons side by side, about a third of the screen instead of more than half (about a fifth with a shorter banner text). (#PR)
+- **Theme**: agenda cards say "Ver detalhes" instead of "Leia Mais", show doors times as "19h" instead of "7:00 pm", and no longer carry incomplete Event microdata. (#PR)
+- **Theme**: posts show "Última atualização" only when the update came on a later day than publishing, so same-day edits no longer repeat the date. Version 1.13.0. (#PR)
+
 ## [Theme 1.12.0] - 2026-12-21
 
 ### Changed

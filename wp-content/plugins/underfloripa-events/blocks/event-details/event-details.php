@@ -63,13 +63,7 @@ $is_multiple = count($events) > 1;
         }
 
         $doors_time_raw = get_post_meta($event_id, 'doors_time', true);
-        $doors_time = 'A confirmar';
-        if ($doors_time_raw) {
-            $doors_time_obj = DateTime::createFromFormat('H:i:s', $doors_time_raw) ?: DateTime::createFromFormat('H:i', $doors_time_raw);
-            if ($doors_time_obj) {
-                $doors_time = $doors_time_obj->format('H\hi');
-            }
-        }
+        $doors_time = uf_format_doors_time($doors_time_raw) ?: 'A confirmar';
         $min_age = get_post_meta($event_id, 'min_age', true);
         $tickets_link = get_post_meta($event_id, 'ticket_link', true);
         $lineup = get_post_meta($event_id, 'lineup', true);

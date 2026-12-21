@@ -23,6 +23,7 @@
 @use "components/related";
 @use "components/cta-widget";
 @use "components/spinner";
+@use "components/cookie-banner";
 
 // Page sections
 @use "sections/news";
@@ -41,6 +42,7 @@
 @use "pages/event-single";
 @use "pages/resenha-archive";
 @use "pages/page";
+@use "pages/not-found";
 
 // Utilities
 @use "utilities/helpers";

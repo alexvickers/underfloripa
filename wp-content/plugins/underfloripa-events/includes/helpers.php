@@ -210,7 +210,7 @@ function uf_get_widget_event_ids() {
 function uf_render_widget_event_item($event_id) {
 	$title      = get_the_title($event_id);
 	$event_date = get_field('event_date', $event_id);
-	$doors_time = get_field('doors_time', $event_id);
+	$doors_time = uf_format_doors_time(get_post_meta($event_id, 'doors_time', true));
 	$venue      = get_field('venue_post', $event_id);
 
 	$venue_name = $venue ? get_the_title($venue) : '';
@@ -218,7 +218,7 @@ function uf_render_widget_event_item($event_id) {
 
 	$formatted_date = $event_date ? date_i18n('d/m', strtotime($event_date)) : '';
 	if ($doors_time) {
-		$formatted_date .= ' - ' . date_i18n('H:i', strtotime($doors_time));
+		$formatted_date .= ' - ' . $doors_time;
 	}
 
 	$html  = '<li class="event">';
@@ -493,6 +493,31 @@ function uf_format_event_date_long($ymd) {
 	];
 
 	return $date->format('j') . ' de ' . $months[(int) $date->format('n')] . ' de ' . $date->format('Y');
+}
+
+/**
+ * A doors time in Brazilian style: "19h", or "19h30" when there are minutes.
+ *
+ * Takes the stored value ("19:00:00" or "19:00") or ACF's display value
+ * ("7:00 pm").
+ *
+ * @param string $time Time as stored or displayed.
+ * @return string Empty string for a missing or unreadable time.
+ */
+function uf_format_doors_time($time) {
+	$time = is_string($time) ? trim($time) : '';
+	if ($time === '') {
+		return '';
+	}
+
+	$date = DateTime::createFromFormat('!H:i:s', $time)
+		?: DateTime::createFromFormat('!H:i', $time)
+		?: DateTime::createFromFormat('!g:i a', strtolower($time));
+	if (!$date) {
+		return '';
+	}
+
+	return $date->format('i') === '00' ? $date->format('G') . 'h' : $date->format('G\hi');
 }
 
 /**

@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.9.0 (see [Version history](#version-history))
+- **Version:** 1.10.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
 
@@ -83,6 +83,14 @@ To add a site, check that its event pages carry the data in the HTML when fetche
 
 Rank Math title overrides for single events ("Event - Venue, City | Under Floripa", or without the city when the venue has none), and title, description, canonical and robots for the agenda, per city and venue as described under [Agenda filters](#agenda-filters).
 
+Single events also get (`includes/seo.php`, all through Rank Math's filters):
+
+- **MusicEvent structured data** (`uf_get_event_schema()`), which makes shows eligible for Google's event listings. It has what Google requires (name, `startDate`, and a `Place` with a postal address) plus description, poster, performers, tour (`superEvent`), status and, for shows still to come, an offer with the ticket link (price 0 for free events; Google warns that other offers have no price, which is not an error). `startDate` is the date plus the doors time with the site's timezone, or the date alone when the doors time is blank. Performers come from the Lineup and Opening acts fields, or from the title ("Banda + Banda (RS)") when Lineup is empty; names are split on commas, semicolons, "+" and line breaks, never on "e" or "&". Events without a date or venue get none, because Google would reject them. If an Event schema has been set up in Rank Math for one event, that one is kept instead.
+- **A meta description** (`uf_get_event_description()`, also used for `og:description`) when none is written in Rank Math: "Show: 7 de janeiro de 2027, Venue, Cidade (UF). Portas às 19h. Censura 18 anos. Ingressos e serviço completo." Past events say when the show was and point to the agenda.
+- **"Agenda" in breadcrumbs** and their BreadcrumbList data, instead of the post type's admin name "Events".
+
+Doors times show Brazilian style everywhere ("19h", "19h30") through `uf_format_doors_time()`.
+
 
 ## Past events
 
@@ -93,7 +101,7 @@ Past event pages stay online and in search results, because they still bring vis
 - The theme greys out the poster of a past event.
 - The Event Details block ("Serviço") shows "Este show já aconteceu." instead of the ticket button, so old articles stop sending readers to dead ticket links.
 - Titles no longer get "(Expirado)", so SEO titles, breadcrumbs and share cards keep the plain name.
-- If Rank Math's structured data for a past event includes an Event with `offers`, the offers are removed so Google does not show tickets for a show that is over. Rank Math currently outputs no Event schema for events (only the breadcrumb), so this is a safeguard.
+- The MusicEvent structured data of a past event has no ticket offer, and any other Event schema Rank Math prints for it has its `offers` removed, so Google does not show tickets for a show that is over.
 
 ## Fields
 
@@ -114,9 +122,10 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | File | What it does |
 | --- | --- |
 | `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
-| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, widget list and item rendering. |
+| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, cities and venues with upcoming events, venue city name, doors time format (`uf_format_doors_time()`), widget list and item rendering. |
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
+| `includes/seo.php` | MusicEvent structured data and meta description for single events, "Agenda" in breadcrumbs. Loaded by `underfloripa-events.php`. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |
 | `includes/ajax-handlers.php` | The widget's city filter. |
 | `includes/importer.php` | Event import from ticket links and pasted text (admin only). |
