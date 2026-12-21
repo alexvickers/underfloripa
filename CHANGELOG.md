@@ -9,6 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
+- **Theme**: album reviews no longer show the image credit ("(Reprodução)" or the caption) under the cover; the cover keeps 3rem of space below it. Other posts keep their credit line. (#90)
 - **Repo**: backlog item to serve the site over HTTP/2 or HTTP/3 (PageSpeed flags HTTP/1.1), with where to switch it on at the host and Cloudflare as a fallback. (#89)
 - **Repo**: backlog item to move editors from Administrator to the Editor role, with what to check first. (#85)
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)

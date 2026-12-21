@@ -86,8 +86,7 @@ get_header(); ?>
 							);
 						}
 
-						$thumbnail_id = get_post_thumbnail_id();
-						$caption      = wp_get_attachment_caption($thumbnail_id);
+						$caption = wp_get_attachment_caption(get_post_thumbnail_id());
 						?>
 
 						<?php if ($is_resenha) : ?>
@@ -99,14 +98,6 @@ get_header(); ?>
 									'loading'       => 'eager',
 									'fetchpriority' => 'high',
 								]); ?>
-
-								<figcaption class="image-credit">
-									<?php
-									echo $caption
-										? esc_html($caption)
-										: '(Reprodução)';
-									?>
-								</figcaption>
 							</figure>
 
 						<?php else : ?>
