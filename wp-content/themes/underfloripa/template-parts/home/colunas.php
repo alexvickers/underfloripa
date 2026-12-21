@@ -51,11 +51,19 @@ if (! defined('ABSPATH')) {
 						<?php the_category(' '); ?>
 					</div>
 					<a href="<?php the_permalink(); ?>">
-						<?php if (has_post_thumbnail()) :
-							$thumb_url = get_the_post_thumbnail_url(get_the_ID(), 'medium', ['alt' => get_the_title()]);
-						endif; ?>
-
-						<div class="coluna-bg" style="background-image: url('<?php echo esc_url($thumb_url); ?>');">
+						<div class="coluna-bg">
+							<?php
+							// A real image (not a CSS background) so the browser can
+							// lazy-load it; the title is the text over it, so no alt.
+							if (has_post_thumbnail()) {
+								the_post_thumbnail('medium', [
+									'class'    => 'coluna-img',
+									'alt'      => '',
+									'loading'  => 'lazy',
+									'decoding' => 'async',
+								]);
+							}
+							?>
 							<div class="coluna-content">
 								<h3 class="post-title"><?php the_title(); ?></h3>
 								<div class="post-info">

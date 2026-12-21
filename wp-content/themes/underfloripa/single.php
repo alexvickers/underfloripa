@@ -94,8 +94,10 @@ get_header(); ?>
 
 							<figure class="entry-thumbnail album-cover">
 								<?php the_post_thumbnail('large', [
-									'alt'   => $alt,
-									'class' => $ratio_class,
+									'alt'           => $alt,
+									'class'         => $ratio_class,
+									'loading'       => 'eager',
+									'fetchpriority' => 'high',
 								]); ?>
 
 								<figcaption class="image-credit">
@@ -111,8 +113,10 @@ get_header(); ?>
 
 							<div class="entry-thumbnail">
 								<?php the_post_thumbnail('large', [
-									'alt'   => $alt,
-									'class' => $ratio_class,
+									'alt'           => $alt,
+									'class'         => $ratio_class,
+									'loading'       => 'eager',
+									'fetchpriority' => 'high',
 								]); ?>
 							</div>
 

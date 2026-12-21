@@ -30,15 +30,22 @@ if ($destaques->have_posts()) : ?>
 						<a href="<?php the_permalink(); ?>">
 							<div class="destaque-img">
 								<?php
+								// Only the first Destaque is the page's main image: load it
+								// first and at once. The others wait until they near the screen.
 								the_post_thumbnail(
 									[320, 180],
-									[
-										'class'         => 'lcp',
-										'alt'           => get_the_title(),
-										'fetchpriority' => 'high',
-										'loading'       => 'eager',
-										'decoding'      => 'async',
-									]
+									0 === $destaques->current_post
+										? [
+											'alt'           => get_the_title(),
+											'fetchpriority' => 'high',
+											'loading'       => 'eager',
+											'decoding'      => 'async',
+										]
+										: [
+											'alt'      => get_the_title(),
+											'loading'  => 'lazy',
+											'decoding' => 'async',
+										]
 								);
 								?>
 							</div>

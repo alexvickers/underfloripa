@@ -40,11 +40,15 @@ get_header();
 					<?php if (has_post_thumbnail()) : ?>
 						<?php the_post_thumbnail(
 							'large',
-							['alt' => esc_attr(get_the_title())]
+							[
+								'alt'           => get_the_title(),
+								'loading'       => 'eager',
+								'fetchpriority' => 'high',
+							]
 						); ?>
 					<?php else : ?>
 						<img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/img/placeholder-poster.png'); ?>"
-							alt="Concert Poster Placeholder" />
+							alt="Concert Poster Placeholder" width="533" height="800" />
 					<?php endif; ?>
 				</div>
 

@@ -37,7 +37,7 @@ $formatted_date = $event_date ? date_i18n('d/m', strtotime($event_date)) : '';
                     'alt' => get_the_title(),
                 ]);
             else : ?>
-                <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/img/placeholder-poster.png'); ?>" alt="">
+                <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/img/placeholder-poster.png'); ?>" alt="" width="533" height="800" loading="lazy">
             <?php endif; ?>
         </a>
     </div>

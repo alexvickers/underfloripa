@@ -28,7 +28,9 @@ $review_score = $album_review ? uf_format_album_score($album_review['mark']) : '
 				[220, 220],
 				[
 					'style' => 'width: 100%; height: auto; object-fit: cover;',
-					'alt'   => uf_get_album_cover_alt($review_post) ?: get_the_title($review_post),
+					'alt'      => uf_get_album_cover_alt($review_post) ?: get_the_title($review_post),
+					'loading'  => 'lazy',
+					'decoding' => 'async',
 				]
 			); ?>
 			<?php if ($review_score !== '') : ?>

@@ -26,6 +26,12 @@ svg {
   max-width: 100%;
 }
 
+// Images carry width and height attributes so the browser keeps their space
+// before they load; height: auto keeps them in proportion when CSS narrows them.
+img {
+  height: auto;
+}
+
 body {
   line-height: 1.5;
   font-family: $font-body;

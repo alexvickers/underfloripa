@@ -29,7 +29,7 @@ if (!empty($filtered_posts) && $is_resenhas) : ?>
                         <div class="related-post-thumb">
                             <a href="<?php echo get_permalink($post_item->ID); ?>">
                                 <?php
-                                $thumb = get_the_post_thumbnail($post_item->ID, [300, 300]);
+                                $thumb = get_the_post_thumbnail($post_item->ID, [300, 300], ['loading' => 'lazy', 'decoding' => 'async']);
                                 if ($thumb) {
                                     echo $thumb;
                                 }

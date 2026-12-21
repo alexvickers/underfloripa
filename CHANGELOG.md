@@ -13,6 +13,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
+## [Theme 1.15.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: faster home page images. Only the first Destaque loads at once with high priority (all five did); the other Destaques, Últimas, Resenhas, Coberturas, Colunas, "Outras matérias" and "load more" images use the browser's own lazy loading, now that Smush's lazy load is off. Colunas cards show a real image instead of a CSS background so it can lazy-load. Post and event featured images load first. Placeholder posters get their size, and every image keeps its proportions (`height: auto`). Version 1.15.0. (#PR)
+
 ## [Theme 1.14.0] - 2026-12-21
 
 ### Added
