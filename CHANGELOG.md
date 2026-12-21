@@ -34,7 +34,7 @@ Repository documentation only; nothing to upload to the site.
 
 ### Changed
 
-- **Theme**: on single posts the 680px story column is centred under the featured image, with the breadcrumbs, title and date in the same column so they line up; text stays left-aligned. Version 1.11.2. (#PR)
+- **Theme**: on single posts the 680px story column is centred under the featured image, with the breadcrumbs, title and date in the same column so they line up; text stays left-aligned. Version 1.11.2. (#81)
 
 ## [Theme 1.11.1] - 2026-12-21
 
