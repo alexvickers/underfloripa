@@ -17,6 +17,14 @@ get_header(); ?>
                     </nav>
                 <?php endif; ?>
                 <h1 class="archive-title">Notícias</h1>
+                <?php
+                // Intro under the title, like a category description: the
+                // text typed in the Notícias page's own editor.
+                $noticias_intro = trim((string) get_post_field('post_content', get_queried_object_id()));
+                if ($noticias_intro !== '') :
+                ?>
+                    <div class="archive-description"><?php echo wp_kses_post(wpautop($noticias_intro)); ?></div>
+                <?php endif; ?>
             </header>
 
             <?php
