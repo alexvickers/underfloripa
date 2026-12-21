@@ -150,6 +150,7 @@ Decided:
 
 - Past event pages stay public and indexed, with a "já aconteceu" notice and no ticket offers (2026-12-20, #63). See [Past events](#past-events).
 - No staging site for now; shelved until the online store starts (2026-12-20).
+- The widget follows the visitor's city in the browser only: the picked city is kept in `localStorage`, and "Perto de mim" asks for the location only on a button press and never stores or sends it (2026-12-20, #74).
 
 ## Version history
 
