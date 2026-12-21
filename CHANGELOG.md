@@ -14,6 +14,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
+## [Theme 1.18.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: home page Destaques on phones (640px and narrower): the first story stays large on top, and the other four sit in one row the reader swipes sideways, the next card peeking in from the edge. Pure CSS scroll-snap, no JavaScript, arrows, dots or autoplay; the section is less than half as tall as the five stacked cards were (about 720px instead of 1,750px on a 390px phone). Tablets and desktop are unchanged, and only the first image still loads eagerly. Version 1.18.0. (#92)
+
 ## [Theme 1.17.0] - 2026-12-21
 
 ### Changed

@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.17.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.18.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.10.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -127,7 +127,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.17.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, native image lazy loading #87, reader share buttons #88 and related "Outras matérias" cards #91). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.18.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, native image lazy loading #87, reader share buttons #88 and related "Outras matérias" cards #91, swipeable Destaques on phones #92). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -204,6 +204,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Phase E: images as WebP (the Converter for Media plugin, set up by Alexandre), one eager Destaques image, native lazy loading instead of Smush's (#87).
 - [x] Phase G: reader share buttons under each story (WhatsApp, Facebook, X, Threads, Bluesky, copy link, the phone's share sheet) (#88).
 - [x] News pages: "Outras matérias" picks related stories (shared tags first, then the same category and section, then the latest) and shows them as cards in the new fonts (#91).
+- [x] Phase F: home page Destaques swipeable on phones, the first story large on top and the other four in a CSS scroll-snap row, no JavaScript (#92).
 
 #### Decided (website)
 

@@ -24,8 +24,51 @@
 			grid-template-columns: repeat(2, 1fr);
 		}
 
+		// Phones: the first Destaque stays large on top, the other four sit in
+		// a row the reader swipes, the next card peeking in from the edge.
+		// Pure CSS scroll-snap: no script, no arrows, no dots, no autoplay.
 		@media (max-width: 640px) {
 			grid-template-columns: 1fr;
+		}
+
+		// Wider screens: the row wrapper takes no box, so its cards stay
+		// items of the grid above.
+		.destaques-row {
+			display: contents;
+
+			@media (max-width: 640px) {
+				display: flex;
+				gap: 1rem;
+				// Bleed to the screen edges (the container has 15px padding)
+				// so the next card peeks in from the edge of the phone.
+				margin: 0 -15px;
+				padding: 0 15px 0.25rem;
+				scroll-padding-inline: 15px;
+				overflow-x: auto;
+				overscroll-behavior-x: contain;
+				scroll-snap-type: x mandatory;
+				-webkit-overflow-scrolling: touch;
+				scrollbar-width: none;
+
+				&::-webkit-scrollbar {
+					display: none;
+				}
+
+				.destaque {
+					flex: 0 0 72%;
+					scroll-snap-align: start;
+
+					.destaque-title {
+						font-size: $fs-h6;
+					}
+				}
+			}
+		}
+
+		.destaque--lead .destaque-title {
+			@media (max-width: 640px) {
+				font-size: $fs-h4;
+			}
 		}
 
 		.destaque {
