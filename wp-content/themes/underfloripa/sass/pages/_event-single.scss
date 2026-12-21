@@ -27,7 +27,7 @@
 		}
 
 		h1 {
-			line-height: 1.1;
+			line-height: $lh-title;
 			margin-bottom: 1rem;
 		}
 
@@ -36,7 +36,7 @@
 
 			h2 {
 				margin-bottom: 1rem;
-				line-height: 1.2;
+				line-height: $lh-heading;
 			}
 
 			a {
@@ -81,8 +81,8 @@
 
 	&__title {
 		@include uf-label;
-		font-size: 1.5rem;
-		line-height: 1.1;
+		font-size: $fs-h4;
+		line-height: $lh-heading;
 		color: $color-accent;
 	}
 
@@ -124,8 +124,8 @@
 		}
 
 		h4 {
-			font-size: 1.15rem;
-			line-height: 1.15;
+			font-size: $fs-h6;
+			line-height: $lh-heading;
 			margin: 0;
 		}
 	}

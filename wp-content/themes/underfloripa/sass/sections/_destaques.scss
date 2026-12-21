@@ -10,7 +10,7 @@
 
 	h2 {
 		@include uf-label;
-		font-size: 2rem;
+		font-size: $fs-h2;
 		line-height: 1;
 		margin-bottom: 1.5rem;
 	}
@@ -68,7 +68,7 @@
 					padding: 6px 12px;
 					background-color: $color-accent;
 					border-radius: 4px;
-					font-size: 0.875rem;
+					font-size: $fs-sm;
 					font-weight: 600;
 					line-height: 1;
 					transition: background-color 0.3s ease, color 0.3s ease;
@@ -83,13 +83,13 @@
 
 			.destaque-title {
 				font-family: $font-headings;
-				font-size: 1.2rem;
-				line-height: 1.4rem;
+				font-size: $fs-h5;
+				line-height: $lh-heading;
 				margin: 0.8rem;
 			}
 
 			.destaque-date {
-				font-size: 0.8rem;
+				font-size: $fs-xs;
 				opacity: 0.7;
 				margin: 0.8rem 0.8rem 0;
 				display: block;

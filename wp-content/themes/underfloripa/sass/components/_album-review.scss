@@ -20,14 +20,14 @@
 
 		span {
 			line-height: 3rem;
-			font-size: 2rem;
+			font-size: $fs-h2;
 			text-align: center;
 			font-weight: 700;
 		}
 	}
 
 	h3 {
-		font-size: 1.5rem;
+		font-size: $fs-h4;
 
 		em {
 			font-style: italic;

@@ -12,7 +12,7 @@
 
 			&.entry-date,
 			&.entry-updated {
-				font-size: 14px;
+				font-size: $fs-sm;
 			}
 		}
 	}
@@ -30,8 +30,8 @@
 				padding-bottom: 2rem;
 
 				h1 {
-					font-size: clamp(2rem, 4.5vw, 2.75rem);
-					line-height: 1.1;
+					font-size: $fs-h1;
+					line-height: $lh-title;
 					margin-bottom: 0.75rem;
 				}
 
@@ -52,17 +52,17 @@
 
 					h2 {
 						margin-bottom: 1.8rem;
-						font-size: 1.8rem;
+						font-size: $fs-h4;
 
 						&:first-child {
 							margin-top: 2.2rem;
-							line-height: 1.3;
+							line-height: $lh-heading;
 						}
 					}
 
 					h3 {
-						font-size: 1.6rem;
-						line-height: 1.2;
+						font-size: $fs-h5;
+						line-height: $lh-heading;
 						margin-bottom: 1rem;
 					}
 
@@ -84,13 +84,13 @@
 				}
 
 				// Linha fina: news posts open with an h2 that complements the
-				// title. Body font, medium weight and in sentence case, not the
-				// headline font. Album reviews keep their own opening.
+				// title. Headline font and weight like every heading, smaller
+				// than the title, in sentence case. Album reviews keep their own opening.
 				&:not(.is-album-review) .entry-content > h2:first-child {
-					font-family: $font-body;
-					font-size: 1.35rem;
-					font-weight: 500;
-					line-height: 1.45;
+					font-family: $font-headings;
+					font-size: $fs-h4;
+					font-weight: $font-weight-headings;
+					line-height: $lh-heading;
 					text-transform: none;
 					color: $color-dark;
 					margin-top: 0;
@@ -154,7 +154,7 @@
 	.image-credit,
 	.wp-element-caption {
 		text-align: center;
-		font-size: 0.9rem;
+		font-size: $fs-sm;
 		margin-bottom: 3rem;
 	}
 

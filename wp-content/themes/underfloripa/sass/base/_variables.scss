@@ -40,6 +40,23 @@ $font-body: 'Heebo', Arial, sans-serif;
 $font-headings: 'Archivo Condensed', 'Arial Narrow', Arial, sans-serif;
 $font-label: $font-headings;
 $font-weight-headings: 800;
-$font-weight-label: 700;
+$font-weight-label: 800;
 
 $max-width: 1388px;
+
+// Type scale. Use these instead of raw sizes (root is 16px).
+// Text
+$fs-xs: 0.75rem;     // 12px: category tags, pills, small labels
+$fs-sm: 0.875rem;    // 14px: dates, meta, captions, menus, footer
+$fs-base: 1rem;      // 16px: excerpts, widget and card text, form fields
+$fs-body: 1.0625rem; // 17px: article text
+// Headings, all $font-weight-headings (800)
+$fs-h6: 1.125rem;    // 18px: titles in small lists (widgets, related posts)
+$fs-h5: 1.25rem;     // 20px: card titles, in-article h3, author names
+$fs-h4: 1.5rem;      // 24px: large card titles, linha fina, in-article h2, widget titles
+$fs-h3: 1.75rem;     // 28px: featured card titles, page h2
+$fs-h2: 2rem;        // 32px: home section titles, CTA title, score marks
+$fs-h1: clamp(2rem, 4.5vw, 2.75rem); // page, post and archive titles
+$lh-heading: 1.15;     // headings and titles
+$lh-title: 1.1;        // page, post and archive titles ($fs-h1)
+

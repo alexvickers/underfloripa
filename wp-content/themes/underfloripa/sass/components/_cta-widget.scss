@@ -10,8 +10,8 @@
 	text-align: center;
 
 	&__title {
-		font-size: 2rem;
-		line-height: 1.1;
+		font-size: $fs-h2;
+		line-height: $lh-heading;
 		margin-bottom: 0.75rem;
 		color: $color-offwhite;
 	}
@@ -23,7 +23,7 @@
 	}
 
 	&__text {
-		font-size: 1rem;
+		font-size: $fs-base;
 		line-height: 1.5;
 		margin-bottom: 1.25rem;
 	}

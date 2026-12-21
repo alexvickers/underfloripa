@@ -6,7 +6,7 @@ body {
 	font-weight: 400;
 	color: $color-text;
 	background: $color-offwhite;
-	font-size: 17px;
+	font-size: $fs-body;
 	line-height: 1.7;
 
 	// Headlines and titles: sentence case, as the authors type them.
@@ -18,7 +18,7 @@ body {
 	h6 {
 		font-family: $font-headings;
 		font-weight: $font-weight-headings;
-		line-height: 1.15;
+		line-height: $lh-heading;
 		word-spacing: 0.04em;
 		margin: 0;
 	}
@@ -57,7 +57,7 @@ body {
 	.home-section > .title > h2,
 	.destaques h2 {
 		@include respond-to(sm) {
-			font-size: 1.5rem;
+			font-size: $fs-h4;
 		}
 	}
 
