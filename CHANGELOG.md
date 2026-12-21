@@ -31,6 +31,13 @@ Repository documentation only; nothing to upload to the site.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.10.0 and Revisor 1.3.0] - 2026-12-21
+
+### Added
+
+- **Revisor**: house style rules for titles and the linha fina. The title and the linha fina are flagged when written in all caps (acronyms and official names stay). News posts (not album reviews) must open with the linha fina, an h2 that complements the title, with no bold or italics; the sidebar shows a card that turns an opening paragraph into that h2. Built into the prompt, so existing settings need no change. Version 1.3.0. (#78)
+- **Theme**: the linha fina (the h2 that opens a news post) is styled as a deck: body font, larger, light and in normal case instead of all-caps headings. Album reviews are left as they are, marked with a new `is-album-review` post class. Version 1.10.0. (#78)
+
 ## [Theme 1.9.0] - 2026-12-21
 
 ### Changed

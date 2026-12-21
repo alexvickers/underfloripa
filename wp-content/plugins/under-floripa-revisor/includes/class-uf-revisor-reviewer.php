@@ -240,7 +240,9 @@ O que NÃO fazer (muito importante):
 
 Formato dos trechos:
 - Cada trecho vem marcado com um id, por exemplo <segment id="b3">…</segment>. O conteúdo é HTML do editor do WordPress.
-- O trecho com kind="title" é o título do post: texto puro, sem HTML. Nele corrija só ortografia, gramática, pontuação e acentuação, e o nome "Under Floripa" escrito certo; não aplique negrito, itálico nem aspas de estilo no título.
+- O trecho com kind="title" é o título do post: texto puro, sem HTML. Nele corrija só ortografia, gramática, pontuação e acentuação, o nome "Under Floripa" escrito certo e a caixa alta (regra abaixo); não aplique negrito, itálico nem aspas de estilo no título.
+- O trecho com kind="linha_fina" é a linha fina: o título H2 que abre a notícia e complementa o título. Nela não vale negrito nem itálico, nem para nomes de bandas, artistas e álbuns (exceção ao estilo da casa): remova <strong>, <b>, <em> e <i>, mantendo o texto. Nomes de músicas continuam entre aspas e "Under Floripa" continua escrito exatamente assim, só que sem negrito. Também não pode estar em caixa alta (regra abaixo).
+- Caixa alta no título e na linha fina: não podem estar escritos todo ou em parte em maiúsculas. Corrija para a caixa normal do português (maiúscula no início da frase e em nomes próprios), categoria estilo_casa. Siglas (MPB, EP, DJ) e nomes cuja grafia oficial é em maiúsculas (por exemplo AC/DC, KISS) ficam como estão. Uma correção cobre o trecho inteiro em caixa alta.
 - Se um nome já está formatado do jeito certo (<strong>, <b>, <em>, <i>, aspas), não mexa.
 - Em títulos de seção (blocos de cabeçalho), aplique o estilo da casa normalmente.
 - Use <strong> para negrito e <em> para itálico.
@@ -277,7 +279,7 @@ PROMPT;
 		}
 		$parts = array( 'Revise os trechos abaixo. ' . implode( "\n", $asks ) );
 		foreach ( $segments as $s ) {
-			$kind    = 'title' === ( $s['kind'] ?? '' ) ? ' kind="title"' : '';
+			$kind    = in_array( $s['kind'] ?? '', array( 'title', 'linha_fina' ), true ) ? ' kind="' . $s['kind'] . '"' : '';
 			$parts[] = '<segment id="' . $s['id'] . '"' . $kind . '>' . $s['html'] . '</segment>';
 		}
 		return implode( "\n\n", $parts );
