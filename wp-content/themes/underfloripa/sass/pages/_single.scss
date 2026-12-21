@@ -68,6 +68,28 @@
 						}
 					}
 				}
+
+				// Linha fina: news posts open with an h2 that complements the
+				// title. Body font, lighter and in sentence case, not all-caps
+				// headings. Album reviews keep their own opening.
+				&:not(.is-album-review) .entry-content > h2:first-child {
+					font-family: $font-body;
+					font-size: 1.35rem;
+					font-weight: 300;
+					line-height: 1.5;
+					text-transform: none;
+					color: $color-text;
+					margin-top: 0;
+					margin-bottom: 2rem;
+
+					strong,
+					b,
+					em,
+					i {
+						font-weight: inherit;
+						font-style: normal;
+					}
+				}
 			}
 
 			strong,

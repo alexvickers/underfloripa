@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Revisor Under Floripa
  * Description:       Revisão de gramática e estilo da casa com IA (Claude), direto no editor de blocos. Sugere correções para você aceitar ou ignorar.
- * Version:           1.2.2
+ * Version:           1.3.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UF_REVISOR_VERSION', '1.2.2' );
+define( 'UF_REVISOR_VERSION', '1.3.0' );
 define( 'UF_REVISOR_FILE', __FILE__ );
 define( 'UF_REVISOR_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UF_REVISOR_URL', plugin_dir_url( __FILE__ ) );
@@ -81,7 +81,7 @@ add_action(
 		wp_enqueue_script(
 			'uf-revisor-editor',
 			UF_REVISOR_URL . 'assets/editor.js',
-			array( 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-editor', 'wp-edit-post', 'wp-block-editor' ),
+			array( 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-api-fetch', 'wp-editor', 'wp-edit-post', 'wp-block-editor', 'wp-blocks' ),
 			UF_REVISOR_VERSION,
 			true
 		);
@@ -93,6 +93,8 @@ add_action(
 				'hasKey'      => UF_Revisor_Settings::get_api_key() !== '',
 				'excerpt'     => (bool) UF_Revisor_Settings::get( 'excerpt' ),
 				'tags'        => (bool) UF_Revisor_Settings::get( 'tags' ),
+				// Album reviews don't open with a linha fina.
+				'reviewCategory' => ( $uf_review_cat = get_category_by_slug( 'resenhas' ) ) ? (int) $uf_review_cat->term_id : 0,
 				'settingsUrl' => current_user_can( 'manage_options' ) ? admin_url( 'options-general.php?page=uf-revisor-settings' ) : '',
 			)
 		);

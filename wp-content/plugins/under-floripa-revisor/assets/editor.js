@@ -46,11 +46,49 @@
 		return String( v );
 	}
 
+	// Album reviews (Resenhas category or the album review block) don't open with a linha fina.
+	function isAlbumReview( blocks ) {
+		var ed = data.select( 'core/editor' );
+		if ( ed.getCurrentPostType() !== 'post' ) return true;
+		var cats = ed.getEditedPostAttribute( 'categories' ) || [];
+		if ( CFG.reviewCategory && cats.indexOf( CFG.reviewCategory ) !== -1 ) return true;
+		return blocks.some( function hasReviewBlock( b ) {
+			return b.name === 'acf/album-review' || ( b.innerBlocks || [] ).some( hasReviewBlock );
+		} );
+	}
+
+	// The first block with content, skipping empty paragraphs.
+	function firstBlock( blocks ) {
+		for ( var i = 0; i < blocks.length; i++ ) {
+			var b = blocks[ i ];
+			if ( b.name === 'core/paragraph' && ! toHtml( b.attributes.content ).replace( /<[^>]*>/g, '' ).trim() ) continue;
+			return b;
+		}
+		return null;
+	}
+
+	function isLinhaFina( block ) {
+		return !! block && block.name === 'core/heading' && ( block.attributes.level || 2 ) === 2;
+	}
+
+	// News posts open with the linha fina: an h2 that complements the title.
+	// Returns null when the post is fine, or what's wrong with its opening.
+	function checkLinhaFina( blocks ) {
+		if ( isAlbumReview( blocks ) ) return null;
+		var first = firstBlock( blocks );
+		if ( ! first || isLinhaFina( first ) ) return null;
+		var convertible = first.name === 'core/paragraph' || first.name === 'core/heading';
+		return { status: 'pending', clientId: first.clientId, convertible: convertible, heading: first.name === 'core/heading' };
+	}
+
 	function collectSegments() {
 		var be = data.select( 'core/block-editor' );
 		var segments = [];
 		var map = {};
 		var n = 0;
+		var top = be.getBlocks();
+		var linhaFina = isAlbumReview( top ) ? null : firstBlock( top );
+		if ( ! isLinhaFina( linhaFina ) ) linhaFina = null;
 
 		var title = data.select( 'core/editor' ).getEditedPostAttribute( 'title' ) || '';
 		if ( title.trim() ) {
@@ -67,7 +105,9 @@
 						if ( html.replace( /<[^>]*>/g, '' ).trim() ) {
 							n++;
 							var id = 'b' + n;
-							segments.push( { id: id, html: html } );
+							var seg = { id: id, html: html };
+							if ( linhaFina && block.clientId === linhaFina.clientId ) seg.kind = 'linha_fina';
+							segments.push( seg );
 							map[ id ] = { type: 'block', clientId: block.clientId, attr: attr };
 						}
 					} );
@@ -75,8 +115,8 @@
 				if ( block.innerBlocks && block.innerBlocks.length ) walk( block.innerBlocks );
 			} );
 		}
-		walk( be.getBlocks() );
-		return { segments: segments, map: map };
+		walk( top );
+		return { segments: segments, map: map, linhaFina: checkLinhaFina( top ) };
 	}
 
 	function currentValue( target ) {
@@ -167,6 +207,31 @@
 		);
 	}
 
+	function LinhaFinaCard( props ) {
+		var lf = props.lf;
+		return el(
+			'div',
+			{ className: 'ufr-card ufr-' + lf.status },
+			el( 'div', { className: 'ufr-card-head' },
+				el( 'span', { className: 'ufr-badge ufr-cat-estilo_casa' }, 'Estilo da casa' ),
+				el( 'span', { className: 'ufr-where' }, 'Linha fina' ),
+				el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( { type: 'block', clientId: lf.clientId } ); } }, 'ver no texto' )
+			),
+			el( 'p', { className: 'ufr-expl' },
+				lf.convertible
+					? ( lf.heading ? 'O primeiro título do post deve ser H2: é a linha fina, que complementa o título.' : 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Se o primeiro parágrafo já é a linha fina, transforme-o em H2.' )
+					: 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Adicione um bloco de título H2 no início do post.'
+			),
+			lf.status === 'pending'
+				? el( 'div', { className: 'ufr-actions' },
+						lf.convertible ? el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, 'Transformar em H2' ) : null,
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+				  )
+				: el( 'p', { className: 'ufr-status' },
+						lf.status === 'accepted' ? '✓ Agora é a linha fina (H2)' : lf.status === 'ignored' ? 'Ignorada' : 'Não deu para aplicar: o bloco mudou desde a revisão.' )
+		);
+	}
+
 	var EXCERPT_MAX = 160;
 
 	function ExcerptCard( props ) {
@@ -248,6 +313,7 @@
 						phase: 'done',
 						corrections: list,
 						map: col.map,
+						linhaFina: col.linhaFina,
 						usage: res.usage,
 						excerpt: res.excerpt ? { text: res.excerpt, status: 'pending' } : null,
 						tags: res.tags && res.tags.length
@@ -290,6 +356,20 @@
 
 		function patch( obj ) {
 			setState( function ( prev ) { return Object.assign( {}, prev, obj ); } );
+		}
+
+		// Turns the opening paragraph (or a non-h2 heading) into the h2 linha fina,
+		// without bold or italics.
+		function acceptLinhaFina() {
+			var lf = state.linhaFina;
+			var block = data.select( 'core/block-editor' ).getBlock( lf.clientId );
+			if ( ! block ) {
+				patch( { linhaFina: Object.assign( {}, lf, { status: 'failed' } ) } );
+				return;
+			}
+			var content = toHtml( block.attributes.content ).replace( /<\/?(strong|b|em|i)(\s[^>]*)?>/gi, '' );
+			data.dispatch( 'core/block-editor' ).replaceBlock( lf.clientId, wp.blocks.createBlock( 'core/heading', { level: 2, content: content } ) );
+			patch( { linhaFina: Object.assign( {}, lf, { status: 'accepted' } ) } );
 		}
 
 		function acceptExcerpt() {
@@ -348,6 +428,14 @@
 		}
 		if ( state.phase === 'error' ) {
 			body.push( el( C.Notice, { key: 'err', status: 'error', isDismissible: false }, state.message ) );
+		}
+		if ( state.phase === 'done' && state.linhaFina ) {
+			body.push( el( LinhaFinaCard, {
+				key: 'linhafina',
+				lf: state.linhaFina,
+				onAccept: acceptLinhaFina,
+				onIgnore: function () { patch( { linhaFina: Object.assign( {}, state.linhaFina, { status: 'ignored' } ) } ); }
+			} ) );
 		}
 		if ( state.phase === 'done' && state.excerpt ) {
 			body.push( el( ExcerptCard, {

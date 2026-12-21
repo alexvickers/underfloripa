@@ -37,6 +37,17 @@ function my_add_category_slug_to_body_class( $classes ) {
 }
 add_filter( 'body_class', 'my_add_category_slug_to_body_class' );
 
+// Mark album reviews on the article, so news posts can style their linha fina
+// (the opening h2) without touching reviews.
+function uf_album_review_post_class( $classes ) {
+	if ( is_single() && in_the_loop() && ( in_category( 'resenhas' ) || ( function_exists( 'uf_is_album_review' ) && uf_is_album_review() ) ) ) {
+		$classes[] = 'is-album-review';
+	}
+
+	return $classes;
+}
+add_filter( 'post_class', 'uf_album_review_post_class' );
+
 // Enqueue styles and scripts
 function underfloripa_assets() {
 	wp_enqueue_style(

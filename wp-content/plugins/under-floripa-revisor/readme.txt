@@ -1,7 +1,7 @@
 === Revisor Under Floripa ===
 Requires at least: 6.3
 Requires PHP: 8.1
-Stable tag: 1.2.2
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 
 Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de blocos. As correções aparecem como sugestões para aceitar ou ignorar.
@@ -16,3 +16,4 @@ Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de b
 * Cada revisão é um pedido à API, cobrado na conta Anthropic.
 * Revisa título, parágrafos, títulos de seção, listas, citações, legendas e botões.
 * Se o post não tiver resumo (excerpt) ou tags, sugere um resumo de até 160 caracteres e de 3 a 8 tags, reaproveitando as tags que já existem no site. Dá para editar o resumo e desmarcar tags antes de aceitar.
+* Título e linha fina não podem estar em caixa alta. Notícias (não resenhas) começam com a linha fina: um título H2 que complementa o título, sem negrito e sem itálico. Se o post não começa assim, o painel mostra um aviso com o botão "Transformar em H2".
