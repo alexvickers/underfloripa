@@ -71,7 +71,7 @@ NODE_ENV=production npx gulp build   # minified, no source maps
 
 ### Underfloripa Events
 
-Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
+Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, a widget that remembers the visitor's city and offers "Perto de mim", and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
 
 Features, requirements, fields, supported ticket sites, files and deploy steps are in the plugin's own [README](wp-content/plugins/underfloripa-events/README.md).
 
@@ -121,7 +121,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.9.0 (#77, the Notícias listing from the December site review) is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.8.4 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts and event cards in search). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -146,8 +146,8 @@ Collected from the site review of November 2026 (home page, a review page, the a
 
 - [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
-- [x] Hand-written excerpts and meta descriptions instead of auto-trimmed text ending in "[…]" (moved from Phase B). The Revisor already suggests an excerpt when a post has none, and when a post still has none, the automatic excerpt and meta description now end at a full sentence, without "[…]" (theme `inc/excerpts.php`, #73).
-- [ ] Surface the local angle, for example a Floripa section or defaulting the agenda to Florianópolis (moved from Phase B; the agenda's city filter, `?cidade=florianopolis-sc`, is in place and includes São José).
+- [x] ~~Hand-written excerpts and meta descriptions~~ (moved from Phase B): dropped. The automatic excerpt and Rank Math meta description now end at a full sentence without "[…]" (#73), and the Revisor suggests an excerpt when a post has none.
+- [x] Surface the local angle (moved from Phase B): the sidebar agenda widget remembers the visitor's city and has a "Perto de mim" button (#74), and the agenda's Florianópolis filter includes São José (#66).
 
 #### Phase B: Home page and navigation (done, #64 to #67)
 
@@ -166,7 +166,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 - [x] `MusicAlbum` / `Review` structured data from the fields.
 - [x] One review card everywhere: the Resenhas archive card in search and tag or genre archives, the home page card in "Outras Resenhas", titles in house style (artist in bold, album in italics, stacked in cards).
 
-##### Phase C backlog
+##### Phase C backlog (next)
 
 - [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in now renames it; slugs stay, so no redirects are needed).
 - [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
