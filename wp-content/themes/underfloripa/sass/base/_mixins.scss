@@ -1,4 +1,5 @@
 @use "sass:map";
+@use "variables" as *;
 
 // =========================================
 // Breakpoints
@@ -61,4 +62,15 @@ $breakpoints: (
   } @else {
     @warn "Check breakpoint keys: #{$min}, #{$max}. Available: #{map.keys($breakpoints)}.";
   }
+}
+
+// =========================================
+// Mixin: uf-label
+// Section titles, labels, menus and buttons: the headline font in capitals.
+// =========================================
+@mixin uf-label {
+  font-family: $font-label;
+  font-weight: $font-weight-label;
+  letter-spacing: 0.03em;
+  text-transform: uppercase;
 }

@@ -30,8 +30,9 @@
 				padding-bottom: 2rem;
 
 				h1 {
-					line-height: 1.2;
-					margin-bottom: 0.5rem;
+					font-size: clamp(2rem, 4.5vw, 2.75rem);
+					line-height: 1.1;
+					margin-bottom: 0.75rem;
 				}
 
 				.entry-content {
@@ -72,7 +73,7 @@
 
 			strong,
 			b {
-				font-weight: 600;
+				font-weight: 700;
 			}
 		}
 	}

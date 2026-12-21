@@ -1,13 +1,15 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 body {
 	font-family: $font-body;
-	font-weight: 300;
+	font-weight: 400;
 	color: $color-text;
 	background: $color-offwhite;
 	font-size: 17px;
-	line-height: 1.8;
+	line-height: 1.7;
 
+	// Headlines and titles: sentence case, as the authors type them.
 	h1,
 	h2,
 	h3,
@@ -15,9 +17,15 @@ body {
 	h5,
 	h6 {
 		font-family: $font-headings;
-		text-transform: uppercase;
-		font-weight: normal;
+		font-weight: $font-weight-headings;
+		line-height: 1.15;
+		word-spacing: 0.04em;
 		margin: 0;
+	}
+
+	strong,
+	b {
+		font-weight: 700;
 	}
 
 	.site-title {
@@ -32,11 +40,25 @@ body {
 		}
 	}
 
+	// Labels: widget and block headings, menus and buttons, in capitals.
+	.site-title,
 	.section-heading,
 	.button--bold,
-	.nav-item {
-		font-family: $font-headings;
-		text-transform: uppercase;
+	.nav-item,
+	.widget-title,
+	.widget-heading,
+	.uf-cta__title,
+	.related-posts > h3 {
+		@include uf-label;
+	}
+
+	// Home page section titles are wider in Archivo than they were in Bebas
+	// Neue, so step them down on phones to keep them on one line.
+	.home-section > .title > h2,
+	.destaques h2 {
+		@include respond-to(sm) {
+			font-size: 1.5rem;
+		}
 	}
 
 	a {

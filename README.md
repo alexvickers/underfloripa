@@ -40,6 +40,7 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
 - `assets/js/`: header, lazy-loaded ads, load more.
+- `assets/fonts/`: the self-hosted fonts, Archivo Condensed (headlines and labels) and Heebo (body text), with their licence (`OFL.txt`). Declared in `sass/base/_fonts.scss` and preloaded in `header.php`; nothing loads from Google Fonts.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
 
 ### Album reviews
@@ -187,6 +188,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Notícias listing: one lead story and a compact list instead of eleven equal cards with long excerpts (#77).
 - [x] Notícias listing: leave out the sub-categories of Colunas (and of Resenhas and Coberturas), not only the parents, on the page and in "load more" (#77).
 - [ ] Notícias listing: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
+- [x] Fonts: headlines in Archivo Condensed in sentence case instead of all-caps Bebas Neue, body text in Heebo 400 instead of 300, labels and section titles in Archivo Condensed capitals, and the fonts self-hosted in the theme instead of loaded from Google Fonts (#PR).
 
 #### Decided (website)
 
