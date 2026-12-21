@@ -7,8 +7,23 @@
 	margin-top: 180px;
 	gap: 2rem;
 
+	// Same column widths as the rest of the site.
+	main {
+		flex: 0 1 75%;
+		min-width: 0;
+	}
+
+	.sidebar {
+		flex: 0 1 25%;
+	}
+
 	@media (max-width: 768px) {
 		flex-direction: column;
+
+		main,
+		.sidebar {
+			flex: 1 1 100%;
+		}
 	}
 
 	article {
