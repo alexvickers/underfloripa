@@ -48,7 +48,7 @@ body {
 	.widget-title,
 	.widget-heading,
 	.uf-cta__title,
-	.related-posts > h3 {
+	.related-posts__title {
 		@include uf-label;
 	}
 
