@@ -58,10 +58,9 @@ get_header(); ?>
 								Publicado em <?php echo get_the_time('j \d\e F \d\e Y \à\s H\hi'); ?>
 							</span>
 							<?php
-							$published_time = get_the_time('U');
-							$modified_time  = get_the_modified_time('U');
-
-							if ($modified_time > $published_time) : ?>
+							// Show the update only when it came on a later day: same-day
+							// edits (typos, a new photo) would repeat the publish date.
+							if (get_the_modified_time('Ymd') > get_the_time('Ymd')) : ?>
 								<span class="entry-updated">
 									Última atualização em <?php echo get_the_modified_time('j \d\e F \d\e Y \à\s H\hi'); ?>
 								</span>

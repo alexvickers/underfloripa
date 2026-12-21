@@ -1,0 +1,211 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Complianz cookie banner in the site's colors and fonts, and a slim bar on
+// phones instead of a box over half the screen.
+//
+// Complianz prints its own stylesheet after the theme's, with its colors as
+// CSS variables on :root. Setting the variables on the banner itself wins over
+// :root whatever the order, and the #cmplz-cookiebanner-container prefix beats
+// Complianz's layout rules. Banner text and which buttons show are Complianz
+// settings (see the theme section of README.md).
+
+$cmplz-text: $color-offwhite;
+$cmplz-muted: rgba($color-offwhite, 0.75);
+$cmplz-line: rgba($color-offwhite, 0.35);
+
+#cmplz-cookiebanner-container .cmplz-cookiebanner,
+#cmplz-manage-consent {
+	--cmplz_banner_width: 440px;
+	--cmplz_banner_background_color: #{$color-dark};
+	--cmplz_banner_border_color: #{$color-dark};
+	--cmplz_banner_border_width: 0;
+	--cmplz_banner_border_radius: 6px;
+	--cmplz_banner_margin: 8px;
+	--cmplz_title_font_size: #{$fs-base};
+	--cmplz_text_color: #{$cmplz-text};
+	--cmplz_hyperlink_color: #{$cmplz-text};
+	--cmplz_text_font_size: #{$fs-sm};
+	--cmplz_text_line_height: 1.45;
+	--cmplz_link_font_size: #{$fs-xs};
+	--cmplz_category_body_font_size: #{$fs-xs};
+	--cmplz_category_header_title_font_size: #{$fs-sm};
+	--cmplz_category_header_active_font_size: #{$fs-xs};
+	--cmplz_category_header_always_active_color: #{$cmplz-muted};
+	--cmplz_button_font_size: #{$fs-sm};
+	--cmplz_button_border_radius: 4px;
+	--cmplz_button_accept_background_color: #{$color-accent};
+	--cmplz_button_accept_border_color: #{$color-accent};
+	--cmplz_button_accept_text_color: #fff;
+	// Rejecting is as easy to find as accepting: same size, outlined.
+	--cmplz_button_deny_background_color: transparent;
+	--cmplz_button_deny_border_color: #{$cmplz-text};
+	--cmplz_button_deny_text_color: #{$cmplz-text};
+	--cmplz_button_settings_background_color: transparent;
+	--cmplz_button_settings_border_color: #{$cmplz-line};
+	--cmplz_button_settings_text_color: #{$cmplz-text};
+	--cmplz_slider_active_color: #{$color-accent};
+	--cmplz_slider_inactive_color: #{rgba($color-offwhite, 0.4)};
+	--cmplz_slider_bullet_color: #fff;
+	--cmplz-manage-consent-height: 40px;
+	--cmplz-manage-consent-offset: -26px;
+}
+
+#cmplz-cookiebanner-container .cmplz-cookiebanner {
+	padding: 1rem 1.25rem;
+	grid-gap: 0.625rem;
+	font-family: $font-body;
+	box-shadow: 0 6px 24px rgba(0, 0, 0, 0.35);
+
+	// Brand stripe along the top edge.
+	&::before {
+		content: "";
+		position: absolute;
+		top: 0;
+		right: 0;
+		left: 0;
+		height: 4px;
+		background: $color-gradient;
+	}
+
+	.cmplz-title {
+		@include uf-label;
+		justify-self: start;
+		grid-column: 1;
+		font-size: var(--cmplz_title_font_size);
+	}
+
+	.cmplz-header {
+		grid-template-columns: 1fr auto;
+	}
+
+	.cmplz-logo {
+		display: none;
+	}
+
+	.cmplz-close {
+		grid-column-start: 2;
+		color: $cmplz-muted;
+
+		&:hover,
+		&:focus-visible {
+			color: $cmplz-text;
+		}
+	}
+
+	.cmplz-divider {
+		display: none;
+	}
+
+	.cmplz-message {
+		margin-bottom: 0;
+
+		a {
+			text-decoration: underline;
+		}
+	}
+
+	.cmplz-buttons .cmplz-btn {
+		@include uf-label;
+		min-height: 40px;
+		padding: 0.5rem 0.75rem;
+		line-height: 1.2;
+		transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+		&.cmplz-accept:hover,
+		&.cmplz-accept:focus-visible {
+			background-color: $color-purple;
+			border-color: $color-purple;
+		}
+
+		&.cmplz-deny:hover,
+		&.cmplz-deny:focus-visible,
+		&.cmplz-view-preferences:hover,
+		&.cmplz-view-preferences:focus-visible,
+		&.cmplz-save-preferences:hover,
+		&.cmplz-save-preferences:focus-visible {
+			background-color: $cmplz-text;
+			border-color: $cmplz-text;
+			color: $color-dark;
+		}
+	}
+
+	.cmplz-links .cmplz-link {
+		color: $cmplz-muted;
+
+		&:hover,
+		&:focus-visible {
+			color: $cmplz-text;
+		}
+	}
+
+	.cmplz-categories .cmplz-category {
+		background-color: rgba($color-offwhite, 0.08);
+		border-radius: 4px;
+	}
+
+	:focus-visible {
+		outline: 2px solid $color-offwhite;
+		outline-offset: 2px;
+	}
+
+	// Phones and small tablets: a bar along the bottom edge, buttons side by side.
+	@media (max-width: 768px) {
+		right: 0;
+		bottom: 0;
+		left: 0;
+		width: 100%;
+		max-height: 70vh;
+		padding: 0.875rem 1rem calc(0.875rem + env(safe-area-inset-bottom));
+		grid-gap: 0.5rem;
+		border-radius: 0;
+
+		// The title repeats what the buttons say; Rejeitar does what the X did.
+		.cmplz-header {
+			display: none;
+		}
+
+		.cmplz-body {
+			min-width: 0;
+			max-height: 45vh;
+		}
+
+		.cmplz-message {
+			font-size: 0.8125rem; // 13px: the banner text is long, keep it to a few lines
+			line-height: 1.4;
+			margin-right: 0;
+		}
+
+		.cmplz-buttons {
+			flex-direction: row;
+			flex-wrap: wrap;
+			gap: 0.5rem;
+
+			.cmplz-btn {
+				flex: 1 1 0;
+				width: auto;
+				min-width: 0;
+				min-height: 40px;
+				padding: 0.5rem 0.375rem;
+				font-size: $fs-sm;
+				white-space: normal;
+			}
+		}
+
+		.cmplz-links.cmplz-documents ul {
+			flex-wrap: wrap;
+			gap: 0.25rem 0.75rem;
+		}
+	}
+}
+
+// The small "Gerenciar consentimento" tab that reopens the banner.
+#cmplz-manage-consent .cmplz-manage-consent {
+	@include uf-label;
+	right: 1rem;
+	min-width: 0;
+	padding: 0.5rem 0.875rem;
+	font-size: $fs-xs;
+	border-radius: 4px 4px 0 0;
+	box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
+}

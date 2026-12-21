@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.9.0
+ * Version: 1.10.0
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
  */
@@ -312,6 +312,9 @@ require_once plugin_dir_path(__FILE__) . 'includes/agenda.php';
 
 // Event URLs with the city for newly published events
 require_once plugin_dir_path(__FILE__) . 'includes/event-slug.php';
+
+// Event structured data, meta descriptions and the "Agenda" breadcrumb
+require_once plugin_dir_path(__FILE__) . 'includes/seo.php';
 
 // Event import from ticket links (admin only)
 if (is_admin()) {
