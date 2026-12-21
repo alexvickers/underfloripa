@@ -4,7 +4,7 @@
 	margin: 2rem 0 3rem;
 
 	h3 {
-		font-size: 1.5rem;
+		font-size: $fs-h4;
 		margin-bottom: 2rem;
 		text-align: center;
 
@@ -54,7 +54,7 @@
 
 			.related-post-date {
 				display: block;
-				font-size: 0.75rem;
+				font-size: $fs-xs;
 				color: $color-dark;
 				margin: 1rem auto 0;
 				text-align: center;
@@ -84,9 +84,10 @@
 
 			.related-post-title {
 				display: block;
-				font-size: 1rem;
-				font-weight: 600;
-				line-height: 1.3;
+				font-family: $font-headings;
+				font-size: $fs-h6;
+				font-weight: $font-weight-headings;
+				line-height: $lh-heading;
 				margin: 0 1rem 1rem;
 				color: $color-text;
 				transition: color 0.2s ease;

@@ -7,7 +7,7 @@
 
 	h2 {
 		@include uf-label;
-		font-size: 2rem;
+		font-size: $fs-h2;
 		margin-bottom: 1.5rem;
 	}
 
@@ -78,7 +78,7 @@
 				padding: 6px 12px;
 				background-color: $color-dark;
 				border-radius: 4px;
-				font-size: 0.75rem;
+				font-size: $fs-xs;
 				transition: background-color 0.3s ease;
 				font-weight: 500;
 
@@ -108,21 +108,21 @@
 	z-index: 2;
 
 	.post-title {
-		font-size: 1.4rem;
+		font-size: $fs-h4;
 		margin: 0.5rem 0 0.25rem;
 		font-family: $font-headings;
-		line-height: 1.2;
+		line-height: $lh-heading;
 		text-shadow: 0px 0px 10px $color-text;
 	}
 
 	.post-info {
-		font-size: 0.85rem;
+		font-size: $fs-sm;
 		margin-bottom: 0;
 		font-weight: 500;
 	}
 
 	.post-excerpt {
-		font-size: 0.9rem;
+		font-size: $fs-sm;
 		line-height: 1.4;
 		opacity: 0.95;
 	}

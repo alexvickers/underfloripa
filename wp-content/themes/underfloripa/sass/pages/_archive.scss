@@ -22,14 +22,14 @@
 			flex-direction: column;
 
 			h1 {
-				line-height: 1.1;
+				line-height: $lh-title;
 				margin-bottom: 1.5rem;
-				font-size: clamp(1.75rem, 5vw, 2.25rem);
+				font-size: $fs-h1;
 			}
 
 			.archive-description {
 				margin-bottom: 2rem;
-				font-size: clamp(0.9rem, 2.5vw, 1rem);
+				font-size: $fs-base;
 			}
 
 			#posts-column {
@@ -102,7 +102,7 @@
 								flex-direction: column;
 								gap: 0.25rem;
 								margin: 0 0 1rem;
-								font-size: 0.95rem;
+								font-size: $fs-base;
 								color: $color-dark;
 							}
 
@@ -113,7 +113,7 @@
 
 							.event-card__past {
 								margin: auto 0 0;
-								font-size: 0.875rem;
+								font-size: $fs-sm;
 								font-weight: 700;
 								text-transform: uppercase;
 								letter-spacing: 0.02em;
@@ -151,9 +151,9 @@
 
 						.archive-post-content {
 							h2.archive-post-title {
-								font-size: clamp(1.25rem, 4vw, 1.5rem);
+								font-size: $fs-h5;
 								margin-bottom: 0.75rem;
-								line-height: 1.2;
+								line-height: $lh-heading;
 
 								a {
 									text-decoration: none;
@@ -167,7 +167,7 @@
 							}
 
 							.archive-meta {
-								font-size: 0.875rem;
+								font-size: $fs-sm;
 								color: $color-dark;
 								margin-bottom: 1rem;
 

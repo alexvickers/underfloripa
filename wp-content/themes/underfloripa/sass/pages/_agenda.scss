@@ -23,14 +23,14 @@
 
 		> h3 {
 			@include uf-label;
-			font-size: 1.75rem !important;
+			font-size: $fs-h4 !important;
 			line-height: 1 !important;
 			text-decoration: underline;
 		}
 
 		h3 {
-			font-size: 1.5rem;
-			line-height: 1.15;
+			font-size: $fs-h5;
+			line-height: $lh-heading;
 		}
 
 		h4 {
@@ -47,7 +47,7 @@
 				margin: 0 !important;
 
 				li {
-					font-size: 1rem;
+					font-size: $fs-base;
 
 					.button {
 						margin-top: 1rem;

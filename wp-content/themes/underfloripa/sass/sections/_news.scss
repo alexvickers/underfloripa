@@ -7,8 +7,8 @@
 
 	h2 {
 		@include uf-label;
-		font-size: 2rem;
-		line-height: 2rem;
+		font-size: $fs-h2;
+		line-height: $lh-heading;
 	}
 
 	.latest-news-featured {
@@ -79,8 +79,8 @@
 
 			.post-title {
 				font-family: $font-headings;
-				font-size: 1.6rem;
-				line-height: 1.2;
+				font-size: $fs-h3;
+				line-height: $lh-heading;
 				margin: 0.25rem 0;
 				color: $color-offwhite;
 				text-decoration: none;
@@ -88,14 +88,14 @@
 			}
 
 			.post-info {
-				font-size: 0.85rem;
+				font-size: $fs-sm;
 				margin-bottom: 0.5rem;
 				font-weight: 400;
 				text-shadow: 0px 0px 10px $color-text;
 			}
 
 			.post-excerpt {
-				font-size: 0.9rem;
+				font-size: $fs-sm;
 				line-height: 1.2rem;
 				text-shadow: 0px 0px 10px $color-text;
 
@@ -157,7 +157,7 @@
 				padding: 6px 12px;
 				background-color: $color-accent;
 				border-radius: 4px;
-				font-size: 0.85rem;
+				font-size: $fs-sm;
 				line-height: 1;
 				font-weight: 500;
 
@@ -172,8 +172,8 @@
 			margin-top: 1rem;
 
 			.post-title {
-				font-size: 1.35rem;
-				line-height: 1.2;
+				font-size: $fs-h5;
+				line-height: $lh-heading;
 
 				a {
 					color: $color-text;
@@ -188,7 +188,7 @@
 			.post-info {
 				display: flex;
 				justify-content: space-between;
-				font-size: 0.8rem;
+				font-size: $fs-xs;
 				margin-top: 1rem;
 			}
 		}

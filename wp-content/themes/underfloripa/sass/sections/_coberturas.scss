@@ -6,7 +6,7 @@
   margin-bottom: 2rem;
 
   h2 {
-    font-size: 2rem;
+    font-size: $fs-h2;
     @include uf-label;
     margin-bottom: 1.5rem;
   }
@@ -52,18 +52,18 @@
         }
 
         .post-title {
-          font-size: 1.3rem;
-          line-height: 1.2;
+          font-size: $fs-h5;
+          line-height: $lh-heading;
           margin: 0.2rem 0 0.5rem;
         }
 
         .post-info {
-          font-size: 0.8rem;
+          font-size: $fs-xs;
           color: #666;
         }
 
         .post-categories a {
-          font-size: 0.75rem;
+          font-size: $fs-xs;
           text-transform: uppercase;
           color: #999;
           margin-right: 0.5rem;
@@ -71,7 +71,7 @@
 
         .post-excerpt {
           margin: 0.5rem 0;
-          font-size: 0.9rem;
+          font-size: $fs-sm;
         }
       }
     }

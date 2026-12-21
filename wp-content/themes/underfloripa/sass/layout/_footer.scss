@@ -6,7 +6,7 @@ footer {
 	background-color: $color-dark;
 
 	p {
-		font-size: 14px;
+		font-size: $fs-sm;
 		padding-bottom: 1rem;
 		text-align: center;
 	}
@@ -26,7 +26,7 @@ footer {
 
 		a {
 			color: $color-offwhite;
-			font-size: 0.85rem;
+			font-size: $fs-sm;
 			text-transform: uppercase;
 
 			&[href]:hover,
@@ -61,7 +61,7 @@ footer {
 
 			a {
 				text-transform: none;
-				font-size: 0.85rem;
+				font-size: $fs-sm;
 			}
 		}
 	}

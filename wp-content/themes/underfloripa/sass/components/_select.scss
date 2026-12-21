@@ -1,3 +1,4 @@
+@use "../base/variables" as *;
 // Global Select Styling
 select {
 	appearance: none;
@@ -8,7 +9,7 @@ select {
 	width: 100%;
 	max-width: 100%;
 	padding: 0.75rem 2.5rem 0.75rem 1rem;
-	font-size: 1rem;
+	font-size: $fs-base;
 	line-height: 1.4;
 	color: #222;
 	background-color: #fff;

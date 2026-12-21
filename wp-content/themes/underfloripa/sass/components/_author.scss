@@ -27,14 +27,14 @@
 		flex: 1;
 
 		h3 {
-			font-size: 1.4rem;
+			font-size: $fs-h4;
 			margin: 0 0 0.5rem;
 			color: $color-dark;
 		}
 
 		p {
 			margin: 0 0 1rem;
-			font-size: 1rem;
+			font-size: $fs-base;
 			line-height: 1.4;
 			color: $color-text;
 		}
@@ -48,7 +48,7 @@
 				display: inline-flex;
 				align-items: center;
 				gap: 0.4rem;
-				font-size: 0.85rem;
+				font-size: $fs-sm;
 				font-weight: 600;
 				padding: 0.4rem 0.75rem;
 				border-radius: 4px;
@@ -80,11 +80,11 @@
 
 		.author-info {
 			h3 {
-				font-size: 1.3rem;
+				font-size: $fs-h5;
 			}
 
 			p {
-				font-size: 0.9rem;
+				font-size: $fs-sm;
 			}
 
 			.buttons {
@@ -109,14 +109,14 @@
 		// boxes look the same as at the end of a post.
 		.author-info {
 			h3 {
-				font-size: 1.4rem;
-				line-height: 1.2;
+				font-size: $fs-h4;
+				line-height: $lh-heading;
 				margin: 0 0 0.5rem;
 			}
 
 			p {
 				margin: 0 0 1rem;
-				font-size: 1rem;
+				font-size: $fs-base;
 				line-height: 1.4;
 			}
 		}
@@ -124,11 +124,11 @@
 		@media (max-width: 600px) {
 			.author-info {
 				h3 {
-					font-size: 1.3rem;
+					font-size: $fs-h5;
 				}
 
 				p {
-					font-size: 0.9rem;
+					font-size: $fs-sm;
 				}
 			}
 		}

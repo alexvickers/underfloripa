@@ -7,29 +7,27 @@
 		align-items: center;
 		margin-bottom: 2rem;
 
-		h2 {
+		gap: 1rem;
+
+		h2,
+		.button {
 			margin: 0;
+			white-space: nowrap;
+		}
+
+		h2 {
 			line-height: 1;
 		}
 	}
 }
 
 @media (max-width: 600px) {
-	body {
-		font-size: 15px;
-		line-height: 1.5;
-	}
-
-	h2 {
-		font-size: 1.6rem;
-	}
-
 	.post-title h3 {
-		font-size: 1.2rem !important;
+		font-size: $fs-h5 !important;
 	}
 
 	.post-excerpt {
-		font-size: 0.95rem;
+		font-size: $fs-base;
 	}
 
 	.latest-news-item,

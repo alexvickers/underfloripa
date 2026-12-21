@@ -6,7 +6,7 @@
 .news-category {
 	display: inline-block;
 	margin-bottom: 0.35rem;
-	font-size: 0.8rem;
+	font-size: $fs-xs;
 	font-weight: 700;
 	letter-spacing: 0.04em;
 	text-transform: uppercase;
@@ -23,7 +23,7 @@
 	display: flex;
 	flex-wrap: wrap;
 	gap: 0 0.5rem;
-	font-size: 0.85rem;
+	font-size: $fs-sm;
 	color: $color-dark;
 
 	.news-meta__author::before {
@@ -78,8 +78,8 @@
 
 	.news-lead__title {
 		margin: 0 0 0.75rem;
-		font-size: clamp(1.75rem, 4.5vw, 2.5rem);
-		line-height: 1.1;
+		font-size: $fs-h1;
+		line-height: $lh-title;
 
 		a {
 			color: $color-text;
@@ -99,7 +99,7 @@
 		line-clamp: 3;
 		overflow: hidden;
 		margin: 0 0 0.75rem;
-		font-size: 1.05rem;
+		font-size: $fs-base;
 		line-height: 1.5;
 	}
 }
@@ -157,8 +157,8 @@
 
 	.news-item__title {
 		margin: 0 0 0.4rem;
-		font-size: clamp(1.15rem, 3vw, 1.4rem);
-		line-height: 1.15;
+		font-size: $fs-h5;
+		line-height: $lh-heading;
 
 		a {
 			color: $color-text;
@@ -178,7 +178,7 @@
 		line-clamp: 2;
 		overflow: hidden;
 		margin: 0 0 0.4rem;
-		font-size: 0.95rem;
+		font-size: $fs-base;
 		line-height: 1.45;
 
 		@media (max-width: 640px) {
