@@ -9,10 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Repo**: backlog item to serve the site over HTTP/2 or HTTP/3 (PageSpeed flags HTTP/1.1), with where to switch it on at the host and Cloudflare as a fallback. (#89)
-- **Repo**: backlog item to move editors from Administrator to the Editor role, with what to check first. (#85)
-- **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
-- **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Theme 1.19.0] - 2026-12-21
 
@@ -51,7 +48,7 @@ Merged to `main`, not yet released as a new version.
 
 - **Theme**: a Google News sitemap of our own at `/news-sitemap.xml` (`inc/news-sitemap.php`), so the site no longer needs Rank Math PRO. Posts from the last two days with Google's `news:` tags (publication "Under Floripa", language `pt`), noindex posts left out, cached for 15 minutes and refreshed on publish. Listed in Rank Math's sitemap index and in robots.txt, and steps aside if Rank Math PRO's News Sitemap module is ever turned back on. Version 1.14.0. (#86)
 
-## [Docs] - 2026-12-20
+## [Docs] - 2026-12-21
 
 Repository documentation only; nothing to upload to the site.
 
@@ -67,6 +64,10 @@ Repository documentation only; nothing to upload to the site.
 
 ### Changed
 
+- **Repo**: backlog item to serve the site over HTTP/2 or HTTP/3 (PageSpeed flags HTTP/1.1), with where to switch it on at the host and Cloudflare as a fallback. (#89)
+- **Repo**: backlog item to move editors from Administrator to the Editor role, with what to check first. (#85)
+- **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
+- **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
