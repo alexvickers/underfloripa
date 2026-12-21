@@ -9,7 +9,6 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: new fonts. Headlines and titles are in Archivo Condensed (weight 800) in sentence case, as typed, instead of all-caps Bebas Neue; body text is Heebo 400 instead of 300, with bold at 700; section titles, widget headings and labels use Archivo Condensed in capitals, and Bebas Neue is gone. Fonts are self-hosted in `assets/fonts/` (about 110 KB for the four files) and preloaded, instead of loaded from Google Fonts. (#79)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
 ## [Docs] - 2026-12-20
@@ -30,6 +29,12 @@ Repository documentation only; nothing to upload to the site.
 
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
+
+## [Theme 1.11.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: new fonts. Headlines and titles are in Archivo Condensed (weight 800) in sentence case, as typed, instead of all-caps Bebas Neue; body text is Heebo 400 instead of 300, with bold at 700; section titles, widget headings and labels use Archivo Condensed in capitals, and Bebas Neue is gone. Fonts are self-hosted in `assets/fonts/` (about 110 KB for the four files) and preloaded, instead of loaded from Google Fonts. Version 1.11.0. (#79)
 
 ## [Theme 1.10.0 and Revisor 1.3.0] - 2026-12-21
 
