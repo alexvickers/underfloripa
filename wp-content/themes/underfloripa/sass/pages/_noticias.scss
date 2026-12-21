@@ -1,0 +1,195 @@
+@use "../base/variables" as *;
+
+// Notícias listing (page-noticias.php): one lead story, then a compact list.
+// Items come from template-parts/content-news-lead.php and content-news-item.php.
+
+.news-category {
+	display: inline-block;
+	margin-bottom: 0.35rem;
+	font-size: 0.8rem;
+	font-weight: 700;
+	letter-spacing: 0.04em;
+	text-transform: uppercase;
+	text-decoration: none;
+	color: $color-accent;
+
+	&:hover,
+	&:focus-visible {
+		color: $color-purple;
+	}
+}
+
+.news-meta {
+	display: flex;
+	flex-wrap: wrap;
+	gap: 0 0.5rem;
+	font-size: 0.85rem;
+	color: $color-dark;
+
+	.news-meta__author::before {
+		content: "·";
+		margin-right: 0.5rem;
+	}
+
+	a {
+		color: inherit;
+		text-decoration: none;
+
+		&:hover,
+		&:focus-visible {
+			color: $color-accent;
+		}
+	}
+}
+
+.news-lead {
+	margin-bottom: 1.5rem;
+	padding-bottom: 1.5rem;
+	border-bottom: 1px solid $color-accent-light;
+
+	.news-lead__image {
+		display: block;
+		margin-bottom: 1rem;
+		border-radius: 6px;
+		overflow: hidden;
+		aspect-ratio: 16 / 9;
+		background-color: $color-accent-light;
+
+		// Wide columns: a fixed height keeps the lead from filling the screen.
+		@media (min-width: 900px) {
+			aspect-ratio: auto;
+			height: 420px;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform 0.3s ease;
+		}
+
+		@media (hover: hover) {
+			&:hover img {
+				transform: scale(1.03);
+			}
+		}
+	}
+
+	.news-lead__title {
+		margin: 0 0 0.75rem;
+		font-size: clamp(1.75rem, 4.5vw, 2.5rem);
+		line-height: 1.1;
+
+		a {
+			color: $color-text;
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+	}
+
+	.news-lead__excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+		margin: 0 0 0.75rem;
+		font-size: 1.05rem;
+		line-height: 1.5;
+	}
+}
+
+// Beats the two-column card grid that archives use for #posts-container.
+.site-container.archive .content-with-sidebar #posts-column #posts-container.news-list {
+	display: flex;
+	flex-direction: column;
+	gap: 0;
+}
+
+.news-item {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	gap: 1.25rem;
+	align-items: start;
+	padding: 1.25rem 0;
+	border-bottom: 1px solid $color-accent-light;
+
+	&:first-child {
+		padding-top: 0;
+	}
+
+	@media (max-width: 640px) {
+		grid-template-columns: 110px 1fr;
+		gap: 0.875rem;
+		padding: 1rem 0;
+	}
+
+	.news-item__image {
+		display: block;
+		border-radius: 4px;
+		overflow: hidden;
+		aspect-ratio: 4 / 3;
+		background-color: $color-accent-light;
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+			transition: transform 0.3s ease;
+		}
+
+		@media (hover: hover) {
+			&:hover img {
+				transform: scale(1.05);
+			}
+		}
+	}
+
+	.news-item__content {
+		min-width: 0;
+	}
+
+	.news-item__title {
+		margin: 0 0 0.4rem;
+		font-size: clamp(1.15rem, 3vw, 1.4rem);
+		line-height: 1.15;
+
+		a {
+			color: $color-text;
+			text-decoration: none;
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+	}
+
+	.news-item__excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+		margin: 0 0 0.4rem;
+		font-size: 0.95rem;
+		line-height: 1.45;
+
+		@media (max-width: 640px) {
+			display: none;
+		}
+	}
+
+	// Phones: date only, so the meta stays on one line.
+	@media (max-width: 640px) {
+		.news-meta__author {
+			display: none;
+		}
+	}
+}

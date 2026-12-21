@@ -22,6 +22,16 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.9.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: the Notícias page leads with one big story and then lists the rest compactly (thumbnail, one category, headline, two-line excerpt, date and author) instead of eleven equal cards with long excerpts, so the page is about a quarter as tall. "Load more" appends the same compact items. Version 1.9.0. (#77)
+
+### Fixed
+
+- **Theme**: column posts ("Indispensáveis", "Singles Singulares" and other sub-categories of Colunas, Resenhas and Coberturas) no longer show up on the Notícias page or its "load more". Both now use `uf_get_noticias_query_args()`, which excludes sub-categories, and "load more" no longer takes the excluded categories from the browser; its script is versioned by file time. (#77)
+
 ## [Theme 1.8.4] - 2026-12-20
 
 ### Fixed
