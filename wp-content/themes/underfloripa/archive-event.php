@@ -96,19 +96,42 @@ get_header(); ?>
             // Without the events plugin there are no events to list.
             $args = function_exists('uf_get_agenda_query_args')
                 ? uf_get_agenda_query_args(
-                    get_query_var('paged') ?: 1,
+                    1,
                     $agenda_city ? $agenda_city->slug : '',
                     $agenda_venue ? $agenda_venue['id'] : 0
                 )
                 : ['post__in' => [0]];
 
             $events = new WP_Query($args);
+            $days   = function_exists('uf_get_events_by_date') ? uf_get_events_by_date($events) : [];
 
-            if ($events->have_posts()) :
-                while ($events->have_posts()) :
-                    $events->the_post();
-                    get_template_part('template-parts/content', 'event');
-                endwhile;
+            if ($days) : ?>
+                <div class="agenda-list">
+                    <?php
+                    $current_month = '';
+                    foreach ($days as $date => $day_events) :
+                        $date  = (string) $date;
+                        $month = uf_format_event_month($date);
+                        if ($month !== $current_month) :
+                            $current_month = $month; ?>
+                            <h2 class="agenda-month"><?php echo esc_html($month); ?></h2>
+                        <?php endif; ?>
+                        <section class="agenda-day">
+                            <h3 class="agenda-day__date">
+                                <time datetime="<?php echo esc_attr(substr($date, 0, 4) . '-' . substr($date, 4, 2) . '-' . substr($date, 6, 2)); ?>"><?php echo esc_html(uf_format_event_date_short($date)); ?></time>
+                            </h3>
+                            <div class="agenda-day__events">
+                                <?php
+                                foreach ($day_events as $post) :
+                                    setup_postdata($post);
+                                    get_template_part('template-parts/content', 'event');
+                                endforeach;
+                                ?>
+                            </div>
+                        </section>
+                    <?php endforeach; ?>
+                </div>
+                <?php
                 wp_reset_postdata();
             elseif ($agenda_city) : ?>
                 <p class="agenda-empty">
@@ -122,24 +145,10 @@ get_header(); ?>
                     <a href="<?php echo esc_url(uf_get_agenda_url()); ?>"><?php esc_html_e('Ver todas as cidades', 'underfloripa'); ?></a>
                 </p>
             <?php else : ?>
-                <p><?php esc_html_e('No upcoming events found.', 'underfloripa'); ?></p>
+                <p><?php esc_html_e('Nenhum evento marcado por enquanto.', 'underfloripa'); ?></p>
             <?php endif; ?>
         </div><!-- #posts-container -->
 
-        <?php if ($events->max_num_pages > 1) : ?>
-            <div id="load-more-spinner">
-                <div class="lds-spinner">
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                    <div></div>
-                </div>
-            </div>
-        <?php endif; ?>
     </main>
 
     <aside class="sidebar">

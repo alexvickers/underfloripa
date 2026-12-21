@@ -25,6 +25,9 @@ usort($events, function ($a, $b) {
 });
 
 $is_multiple = count($events) > 1;
+
+// On the event's own page the title above already gives its name and city.
+$is_own_page = !$is_multiple && is_singular('event') && (int) reset($events) === get_queried_object_id();
 ?>
 
 <div class="event-details">
@@ -81,15 +84,19 @@ $is_multiple = count($events) > 1;
     ?>
         <div class="event-details__item">
             <ul>
-                <li>
-                    <h3>
-                        <?php echo esc_html($event_name); ?>
-                        <?php if (!empty($tour)) {
-                            echo ' - ' . esc_html($tour);
-                        } ?>
-                    </h3>
-                    <h4><?php echo esc_html($venue_city); ?></h4>
-                </li>
+                <?php if (!$is_own_page) { ?>
+                    <li>
+                        <h3>
+                            <?php echo esc_html($event_name); ?>
+                            <?php if (!empty($tour)) {
+                                echo ' - ' . esc_html($tour);
+                            } ?>
+                        </h3>
+                        <h4><?php echo esc_html($venue_city); ?></h4>
+                    </li>
+                <?php } elseif (!empty($tour)) { ?>
+                    <li><strong>Turnê:</strong> <?php echo esc_html($tour); ?></li>
+                <?php } ?>
 
                 <?php if (!empty($lineup)) { ?>
                     <li class="posted-on"><strong>Com:</strong> <?php echo esc_html($lineup); ?></li>
@@ -122,7 +129,7 @@ $is_multiple = count($events) > 1;
                 <?php } elseif ($ticket_office) { ?>
                     <li><strong>Ingressos apenas na bilheteria na hora do evento.</strong></li>
                 <?php } elseif (!empty($tickets_link)) { ?>
-                    <li>
+                    <li class="event-details__tickets">
                         <a href="<?php echo esc_url($tickets_link); ?>" target="_blank" rel="noopener" class="button">
                             Garanta seu Ingresso
                         </a>

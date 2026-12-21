@@ -6,8 +6,8 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.19.0 |
-| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.10.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.20.0 |
+| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.11.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
 
@@ -33,12 +33,12 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
-- `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). Search results and their "load more" pick each card with `uf_search_result_template()`: events get the event card (`template-parts/content-event-card.php`: poster, "Agenda" label, date with weekday and year, venue and city, a ticket button, or a grey poster and "Este show já aconteceu" for a past event), reviews the Resenhas card and other posts the standard card. The agenda itself keeps `template-parts/content-event.php`. The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
+- `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives and search (`load_more_posts`, `load_more_search`). Search results and their "load more" pick each card with `uf_search_result_template()`: events get the event card (`template-parts/content-event-card.php`: poster, "Agenda" label, date with weekday and year, venue and city, a ticket button, or a grey poster and "Este show já aconteceu" for a past event), reviews the Resenhas card and other posts the standard card. The agenda has its own compact row, `template-parts/content-event.php`. The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
 - `inc/`: ACF options page, admin notices, Gutenberg blocks (album review, current writers), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts at the end of a story (`related-posts.php`: posts sharing the rarest tags first, then the latest in the same category, section and site; reviews by genre and author), trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts), automatic excerpts and Rank Math meta descriptions that end at a full sentence when a post has none written by hand (`excerpts.php`), the Notícias listing query (`noticias.php`), and the Google News sitemap at `/news-sitemap.xml` (`news-sitemap.php`: posts from the last two days with Google's `news:` tags, publication "Under Floripa", language `pt`; listed in Rank Math's sitemap index and in robots.txt; leaves out posts set to noindex; steps aside if Rank Math PRO's News Sitemap module is on).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`).
-- `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields. Agenda cards carry no microdata; the event's structured data is on its own page (events plugin).
+- `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields. The agenda is a dated list: a heading per month and per date, then one row per show (doors time, title, line-up, venue and city, small poster), with every upcoming show on one page and no "load more" script. On phones the event page keeps an "Ingressos" bar fixed to the bottom of the screen (CSS only). Agenda rows carry no microdata; the event's structured data is on its own page (events plugin).
 - `404.php`: the missing page ("Página não encontrada": search, links to the home page, agenda and Resenhas, and the six latest stories). It only shows when Rank Math's Redirections "Fallback Behavior" is "Default 404".
 - Cookie banner: Complianz's banner is restyled in `sass/components/_cookie-banner.scss` (dark brown, pink "Aceitar", outlined "Rejeitar" the same size, Archivo Condensed buttons and Heebo text, a bar along the bottom on phones). Colours, fonts and layout come from the theme; the banner text, its buttons and its position stay Complianz settings. Keep the position "bottom right" and the type "Opt-in", which the CSS is built for.
 - Images: the browser's own lazy loading (`loading="lazy"`), not Smush's, which is off. Only the page's main image loads at once with `fetchpriority="high"`: the first Destaque on the home page, the featured image on posts and events, and the lead story on Notícias (class `lcp`). WebP copies come from the Converter for Media plugin, so templates keep the normal image URLs.
@@ -128,7 +128,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-21):** theme 1.19.0, Events 1.10.0, Revisor 1.3.0 and Compartilhar Under Floripa 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-21):** theme 1.20.0, Events 1.11.0, Revisor 1.3.0 and Compartilhar Under Floripa 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 
@@ -139,7 +139,6 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [ ] Home page: close the large gaps between sections on phones.
 - [ ] Fewer pink pills.
 - [ ] Album review header: cover and score at the top of the review (the score is now at the bottom), with streaming links.
-- [ ] Agenda as a dated list (shows grouped under each date) instead of tall cards, with a sticky "Ingressos" button on the event page on phones.
 - [ ] Notícias: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
 - [ ] Optional: dark mode.
 

@@ -420,18 +420,20 @@ function uf_format_city_name($name) {
 }
 
 /**
- * Query arguments for the agenda page and its "load more", optionally for one
- * city or one venue.
+ * Query arguments for the agenda page, optionally for one city or one venue.
  *
- * @param int    $paged     Page number.
+ * The agenda lists every upcoming event on one page, so a date is never split
+ * between two pages.
+ *
+ * @param int    $paged     Unused; kept so themes that still pass a page number work.
  * @param string $city_slug A venue_city term slug, or '' for all cities.
  * @param int    $venue_id  A venue post ID, or 0 for every venue in the city.
  * @return array
  */
 function uf_get_agenda_query_args($paged = 1, $city_slug = '', $venue_id = 0) {
 	$args = [
-		'paged'          => max(1, (int) $paged),
-		'posts_per_page' => 11,
+		'posts_per_page' => -1,
+		'no_found_rows'  => true,
 	];
 
 	if ($venue_id > 0) {
@@ -450,6 +452,66 @@ function uf_get_agenda_query_args($paged = 1, $city_slug = '', $venue_id = 0) {
 	}
 
 	return uf_get_upcoming_events_query_args($args);
+}
+
+/**
+ * Events grouped by date for the agenda list, earliest doors first within a
+ * date and events without a doors time last.
+ *
+ * Also loads the events' venues and posters into the cache in one go, so the
+ * list doesn't query them row by row.
+ *
+ * @param WP_Query $query An events query in date order (uf_get_agenda_query_args()).
+ * @return array<string, WP_Post[]> Events keyed by date (Ymd).
+ */
+function uf_get_events_by_date($query) {
+	$venue_ids = [];
+	$days      = [];
+	foreach ($query->posts as $event) {
+		$venue_ids[] = (int) get_post_meta($event->ID, 'venue_post', true);
+		$days[(string) get_post_meta($event->ID, 'event_date', true)][] = $event;
+	}
+
+	$venue_ids = array_unique(array_filter($venue_ids));
+	if ($venue_ids) {
+		get_posts([
+			'post_type'      => 'venue',
+			'post__in'       => $venue_ids,
+			'posts_per_page' => -1,
+			'no_found_rows'  => true,
+		]);
+	}
+	update_post_thumbnail_cache($query);
+
+	foreach ($days as $date => $events) {
+		usort($events, function ($a, $b) {
+			$time_a = (string) get_post_meta($a->ID, 'doors_time', true);
+			$time_b = (string) get_post_meta($b->ID, 'doors_time', true);
+			return [$time_a === '', $time_a] <=> [$time_b === '', $time_b];
+		});
+		$days[$date] = $events;
+	}
+
+	return $days;
+}
+
+/**
+ * Where to buy tickets for an event, or an empty string when there is nothing
+ * to buy online: past events, free events and shows sold only at the door.
+ *
+ * @param int $event_id Event post ID.
+ * @return string
+ */
+function uf_get_event_ticket_url($event_id) {
+	if (
+		uf_is_past_event($event_id)
+		|| get_post_meta($event_id, 'free_event', true)
+		|| get_post_meta($event_id, 'ticket_office', true)
+	) {
+		return '';
+	}
+
+	return (string) get_post_meta($event_id, 'ticket_link', true);
 }
 
 /**
@@ -493,6 +555,36 @@ function uf_format_event_date_long($ymd) {
 	];
 
 	return $date->format('j') . ' de ' . $months[(int) $date->format('n')] . ' de ' . $date->format('Y');
+}
+
+/**
+ * An event date for lists: "Sáb, 9 jan". The year is left out.
+ *
+ * @param string $ymd Date as stored by ACF.
+ * @return string Empty string for a missing or invalid date.
+ */
+function uf_format_event_date_short($ymd) {
+	$date = is_string($ymd) ? DateTime::createFromFormat('!Ymd', $ymd) : false;
+	if (!$date) {
+		return '';
+	}
+
+	$days   = ['Dom', 'Seg', 'Ter', 'Qua', 'Qui', 'Sex', 'Sáb'];
+	$months = [1 => 'jan', 'fev', 'mar', 'abr', 'mai', 'jun', 'jul', 'ago', 'set', 'out', 'nov', 'dez'];
+
+	return $days[(int) $date->format('w')] . ', ' . $date->format('j') . ' ' . $months[(int) $date->format('n')];
+}
+
+/**
+ * The month of an event date, for the agenda's headings: "Janeiro de 2027".
+ *
+ * @param string $ymd Date as stored by ACF.
+ * @return string Empty string for a missing or invalid date.
+ */
+function uf_format_event_month($ymd) {
+	// "9 de janeiro de 2027" without the day.
+	$parts = explode(' de ', uf_format_event_date_long($ymd), 2);
+	return isset($parts[1]) ? ucfirst($parts[1]) : '';
 }
 
 /**
