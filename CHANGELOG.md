@@ -13,6 +13,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
+## [Theme 1.16.0] - 2026-12-21
+
+### Added
+
+- **Theme**: share buttons under the story on single posts: WhatsApp, Facebook, X, Threads and Bluesky, "Copiar link", and on phones a "Compartilhar" button that opens the phone's own share sheet. Plain links and a small script of our own (`assets/js/share.js`, loaded on single posts only), no third-party scripts or tracking. Version 1.16.0. (#88)
+
 ## [Theme 1.15.0] - 2026-12-21
 
 ### Changed

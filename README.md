@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.15.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.16.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.10.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -42,7 +42,8 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - `404.php`: the missing page ("Página não encontrada": search, links to the home page, agenda and Resenhas, and the six latest stories). It only shows when Rank Math's Redirections "Fallback Behavior" is "Default 404".
 - Cookie banner: Complianz's banner is restyled in `sass/components/_cookie-banner.scss` (dark brown, pink "Aceitar", outlined "Rejeitar" the same size, Archivo Condensed buttons and Heebo text, a bar along the bottom on phones). Colours, fonts and layout come from the theme; the banner text, its buttons and its position stay Complianz settings. Keep the position "bottom right" and the type "Opt-in", which the CSS is built for.
 - Images: the browser's own lazy loading (`loading="lazy"`), not Smush's, which is off. Only the page's main image loads at once with `fetchpriority="high"`: the first Destaque on the home page, the featured image on posts and events, and the lead story on Notícias (class `lcp`). WebP copies come from the Converter for Media plugin, so templates keep the normal image URLs.
-- `assets/js/`: header, lazy-loaded ads, load more.
+- Share buttons: under the story on single posts (`template-parts/share-buttons.php`, `inc/share-buttons.php`): WhatsApp, Facebook, X, Threads and Bluesky as plain links to each network's own share page, "Copiar link", and on phones a pink "Compartilhar" button that opens the phone's own share sheet. No third-party scripts or tracking; the icons are inline SVG (Simple Icons, CC0; Lucide, ISC). Filters: `uf_share_links` (add, remove or reorder networks) and `uf_show_share_buttons`.
+- `assets/js/`: header, lazy-loaded ads, load more, share buttons (`share.js`, single posts only).
 - `assets/fonts/`: the self-hosted fonts, Archivo Condensed (headlines and labels) and Heebo (body text), with their licence (`OFL.txt`). Declared in `sass/base/_fonts.scss` and preloaded in `header.php`; nothing loads from Google Fonts.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
 
@@ -126,7 +127,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.15.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, and native image lazy loading #87). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.16.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, native image lazy loading #87 and reader share buttons #88). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -200,6 +201,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Phase E: the cookie banner in the site's colours and fonts, a slim bar on phones (#83).
 - [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap (now built into the theme, #86), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
 - [x] Phase E: images as WebP (the Converter for Media plugin, set up by Alexandre), one eager Destaques image, native lazy loading instead of Smush's (#87).
+- [x] Phase G: reader share buttons under each story (WhatsApp, Facebook, X, Threads, Bluesky, copy link, the phone's share sheet) (#88).
 
 #### Decided (website)
 
