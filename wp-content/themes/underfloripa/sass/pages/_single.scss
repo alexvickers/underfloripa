@@ -35,10 +35,20 @@
 					margin-bottom: 0.75rem;
 				}
 
-				// Story text: about 70 characters a line, as in print. The
-				// featured image above it keeps the full column width.
+				// Story column: about 70 characters a line, centred under the
+				// featured image, which keeps the full width. The title, meta and
+				// breadcrumbs share the column so everything lines up; the text
+				// itself stays left-aligned.
+				.breadcrumbs,
+				.entry-title,
+				.entry-meta,
 				.entry-content {
 					max-width: 680px;
+					margin-left: auto;
+					margin-right: auto;
+				}
+
+				.entry-content {
 
 					h2 {
 						margin-bottom: 1.8rem;
