@@ -16,7 +16,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Theme**: a Google News sitemap of our own at `/news-sitemap.xml` (`inc/news-sitemap.php`), so the site no longer needs Rank Math PRO. Posts from the last two days with Google's `news:` tags (publication "Under Floripa", language `pt`), noindex posts left out, cached for 15 minutes and refreshed on publish. Listed in Rank Math's sitemap index and in robots.txt, and steps aside if Rank Math PRO's News Sitemap module is ever turned back on. Version 1.14.0. (#85)
+- **Theme**: a Google News sitemap of our own at `/news-sitemap.xml` (`inc/news-sitemap.php`), so the site no longer needs Rank Math PRO. Posts from the last two days with Google's `news:` tags (publication "Under Floripa", language `pt`), noindex posts left out, cached for 15 minutes and refreshed on publish. Listed in Rank Math's sitemap index and in robots.txt, and steps aside if Rank Math PRO's News Sitemap module is ever turned back on. Version 1.14.0. (#86)
 
 ## [Docs] - 2026-12-20
 
