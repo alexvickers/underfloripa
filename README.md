@@ -122,7 +122,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.10.0 (linha fina style, #PR) is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #PR) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done; theme 1.10.0 (linha fina style, #78) is current. The backlog holds the default share image, the leftover Phase B items and the album review extras; Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
