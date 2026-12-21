@@ -151,6 +151,7 @@ Collected from the site review of November 2026 (home page, a review page, the a
 - [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
 - [x] ~~Hand-written excerpts and meta descriptions~~ (moved from Phase B): dropped. The automatic excerpt and Rank Math meta description now end at a full sentence without "[…]" (#73), and the Revisor suggests an excerpt when a post has none.
+- [ ] Rank Math PRO News Sitemap settings: the "News Sitemap" tab is missing under Rank Math → Sitemap Settings, and opening it from the Rank Math dashboard breaks the page layout. The sitemap itself works (`/news-sitemap.xml` lists the last two days of posts from every category and is in the sitemap index), so only its settings can't be changed. Not caused by the theme or our plugins, which load nothing on Rank Math's screens. Likely fixes, in order: update Rank Math and Rank Math PRO together to matching versions (and check the account is connected under Rank Math → Dashboard → Help), clear the caching plugin and host cache and hard-reload, switch Rank Math to Advanced mode. *Outside the repo.*
 - [x] Surface the local angle (moved from Phase B): the sidebar agenda widget remembers the visitor's city and has a "Perto de mim" button (#74), and the agenda's Florianópolis filter includes São José (#66).
 
 #### Phase B: Home page and navigation (done, #64 to #67)
@@ -195,7 +196,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] News pages: story text capped at about 70 characters a line (680px) and centred under the featured image, and a bolder linha fina (#80, #81).
 - [x] Phase E, search: MusicEvent structured data and a meta description for events, a real 404 page, "Agenda" in the breadcrumb, doors times as "19h", "Ver detalhes" on agenda cards, the update date only when a post changed on a later day (#83).
 - [x] Phase E: the cookie banner in the site's colours and fonts, a slim bar on phones (#83).
-- [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap on, Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
+- [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap on (done; its settings tab is in the Backlog), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
 - [ ] Phase E: images as WebP, one eager Destaques image, native lazy loading.
 
 #### Decided (website)
