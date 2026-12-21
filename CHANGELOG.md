@@ -14,6 +14,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
+## [Theme 1.19.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: single posts show the author's photo (small and round) and name under the title, both linking to the author page, with the publish and update dates underneath in grey. The name is an Archivo Condensed label. The photo comes from the new `uf_get_author_avatar_html()` (`inc/authors.php`), which the author box at the end of the post now shares, so the page downloads the same file once; no script and no new requests. Version 1.19.0. (#93)
+
 ## [Theme 1.18.0] - 2026-12-21
 
 ### Changed

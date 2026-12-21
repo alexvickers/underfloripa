@@ -9,19 +9,9 @@ if (! defined('ABSPATH')) {
 $author_id   = ! empty($args['author_id']) ? absint($args['author_id']) : (int) get_the_author_meta('ID');
 $author_name = get_the_author_meta('display_name', $author_id);
 $author_bio  = get_the_author_meta('description', $author_id);
-$custom_avatar = function_exists('get_field') ? get_field('custom_author_avatar', 'user_' . $author_id) : null;
-$default_avatar = get_avatar($author_id, 120);
-
-$avatar_url = '';
-if (is_array($custom_avatar)) {
-    $avatar_url = $custom_avatar['sizes']['thumbnail'] ?? $custom_avatar['url'];
-} elseif (is_string($custom_avatar)) {
-    $avatar_url = $custom_avatar;
-}
-
-$author_avatar = $avatar_url
-    ? '<img src="' . esc_url($avatar_url) . '" alt="' . esc_attr($author_name) . '" class="custom-avatar" width="120" height="120">'
-    : $default_avatar;
+$author_avatar = function_exists('uf_get_author_avatar_html')
+    ? uf_get_author_avatar_html($author_id, $author_name)
+    : get_avatar($author_id, 120);
 
 $author_posts_url = get_author_posts_url($author_id);
 

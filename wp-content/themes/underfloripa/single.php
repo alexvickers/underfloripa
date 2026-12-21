@@ -50,21 +50,32 @@ get_header(); ?>
 								: esc_html(get_the_title());
 							?>
 						</h1>
-						<div class="entry-meta">
-							<span class="entry-author">
-								<?php the_author_posts_link(); ?>
-							</span>
-							<span class="entry-date">
-								Publicado em <?php echo get_the_time('j \d\e F \d\e Y \à\s H\hi'); ?>
-							</span>
-							<?php
-							// Show the update only when it came on a later day: same-day
-							// edits (typos, a new photo) would repeat the publish date.
-							if (get_the_modified_time('Ymd') > get_the_time('Ymd')) : ?>
-								<span class="entry-updated">
-									Última atualização em <?php echo get_the_modified_time('j \d\e F \d\e Y \à\s H\hi'); ?>
-								</span>
+						<?php
+						$uf_author_id  = (int) get_the_author_meta('ID');
+						$uf_author_url = get_author_posts_url($uf_author_id);
+						?>
+						<div class="entry-meta entry-byline">
+							<?php if (function_exists('uf_get_author_avatar_html')) : ?>
+								<a class="entry-author-photo" href="<?php echo esc_url($uf_author_url); ?>" tabindex="-1" aria-hidden="true">
+									<?php echo uf_get_author_avatar_html($uf_author_id); ?>
+								</a>
 							<?php endif; ?>
+							<div class="entry-byline-text">
+								<a class="entry-author" href="<?php echo esc_url($uf_author_url); ?>" rel="author">
+									<?php echo esc_html(get_the_author()); ?>
+								</a>
+								<span class="entry-date">
+									Publicado em <?php echo esc_html(get_the_time('j \d\e F \d\e Y \à\s H\hi')); ?>
+								</span>
+								<?php
+								// Show the update only when it came on a later day: same-day
+								// edits (typos, a new photo) would repeat the publish date.
+								if (get_the_modified_time('Ymd') > get_the_time('Ymd')) : ?>
+									<span class="entry-updated">
+										Última atualização em <?php echo esc_html(get_the_modified_time('j \d\e F \d\e Y \à\s H\hi')); ?>
+									</span>
+								<?php endif; ?>
+							</div>
 						</div>
 					</header>
 
