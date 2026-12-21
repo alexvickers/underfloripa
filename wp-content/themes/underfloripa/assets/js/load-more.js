@@ -44,16 +44,6 @@ const loadMorePosts = () => {
     params.append("s", my_ajax_obj.search_query);
   }
 
-  if (my_ajax_obj.excluded_ids) {
-    if (Array.isArray(my_ajax_obj.excluded_ids)) {
-      my_ajax_obj.excluded_ids.forEach((id) =>
-        params.append("excluded_ids[]", id)
-      );
-    } else {
-      params.append("excluded_ids[]", my_ajax_obj.excluded_ids);
-    }
-  }
-
   fetch(`${my_ajax_obj.ajax_url}?${params.toString()}`)
     .then((response) => response.text())
     .then((data) => {
@@ -66,7 +56,8 @@ const loadMorePosts = () => {
       const tempDiv = document.createElement("div");
       tempDiv.innerHTML = data;
 
-      const newPosts = tempDiv.querySelectorAll(".archive-post");
+      // Archive cards, or compact items on Notícias.
+      const newPosts = tempDiv.querySelectorAll(".archive-post, .news-item");
       newPosts.forEach((post, index) => {
         post.classList.add("post-fade-in");
         post.style.animationDelay = `${index * 0.1}s`;
