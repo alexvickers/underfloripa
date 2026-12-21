@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 .event-single {
 	display: flex;
@@ -79,11 +80,9 @@
 	}
 
 	&__title {
-		font-family: $font-headings;
-		font-size: 1.75rem;
+		@include uf-label;
+		font-size: 1.5rem;
 		line-height: 1.1;
-		letter-spacing: 0.02em;
-		text-transform: uppercase;
 		color: $color-accent;
 	}
 
@@ -125,10 +124,9 @@
 		}
 
 		h4 {
-			font-size: 1.2rem;
-			line-height: 1.1;
+			font-size: 1.15rem;
+			line-height: 1.15;
 			margin: 0;
-			text-transform: uppercase;
 		}
 	}
 

@@ -32,7 +32,14 @@ $gradient-hybrid: linear-gradient(45deg,
 	#8e00e6 50%,
 	#0073e6 100%);
 
-$font-body: 'Heebo', sans-serif;
-$font-headings: 'Bebas Neue', Impact, sans-serif;
+// Fonts are self-hosted (base/_fonts.scss): Archivo Condensed and Heebo only.
+// Headlines and titles use $font-headings in sentence case. Labels (section
+// titles, categories, menus, buttons) use $font-label in capitals with
+// $font-weight-label and a little letter spacing.
+$font-body: 'Heebo', Arial, sans-serif;
+$font-headings: 'Archivo Condensed', 'Arial Narrow', Arial, sans-serif;
+$font-label: $font-headings;
+$font-weight-headings: 800;
+$font-weight-label: 700;
 
 $max-width: 1388px;

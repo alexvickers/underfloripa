@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 .destaques {
 	padding: 1.5rem 0;
@@ -8,7 +9,7 @@
 	margin-top: 180px;
 
 	h2 {
-		font-family: $font-headings;
+		@include uf-label;
 		font-size: 2rem;
 		line-height: 1;
 		margin-bottom: 1.5rem;

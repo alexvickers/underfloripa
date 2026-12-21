@@ -1,11 +1,12 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 .latest-news {
 	padding: 2.5rem 0;
 	margin-bottom: 2rem;
 
 	h2 {
-		font-family: $font-headings;
+		@include uf-label;
 		font-size: 2rem;
 		line-height: 2rem;
 	}

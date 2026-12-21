@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 .event {
 	margin-bottom: 3rem;
@@ -20,11 +21,16 @@
 		overflow: hidden;
 		margin-bottom: 2rem;
 
-		h3 {
+		> h3 {
+			@include uf-label;
 			font-size: 1.75rem !important;
-			font-weight: 400;
 			line-height: 1 !important;
 			text-decoration: underline;
+		}
+
+		h3 {
+			font-size: 1.5rem;
+			line-height: 1.15;
 		}
 
 		h4 {

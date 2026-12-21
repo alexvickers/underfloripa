@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.10.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.11.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.9.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -40,6 +40,7 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`).
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields.
 - `assets/js/`: header, lazy-loaded ads, load more.
+- `assets/fonts/`: the self-hosted fonts, Archivo Condensed (headlines and labels) and Heebo (body text), with their licence (`OFL.txt`). Declared in `sass/base/_fonts.scss` and preloaded in `header.php`; nothing loads from Google Fonts.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
 
 ### Album reviews
@@ -122,7 +123,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.10.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77 and the linha fina style #78). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.11.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77 and the linha fina style #78). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -188,6 +189,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Notícias listing: one lead story and a compact list instead of eleven equal cards with long excerpts (#77).
 - [x] Notícias listing: leave out the sub-categories of Colunas (and of Resenhas and Coberturas), not only the parents, on the page and in "load more" (#77).
 - [ ] Notícias listing: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
+- [x] Fonts: headlines in Archivo Condensed in sentence case instead of all-caps Bebas Neue, body text in Heebo 400 instead of 300, labels and section titles in Archivo Condensed capitals, and the fonts self-hosted in the theme instead of loaded from Google Fonts (#79).
 
 #### Decided (website)
 

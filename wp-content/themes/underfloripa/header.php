@@ -11,21 +11,9 @@ if (! defined('ABSPATH')) {
 <head>
 	<meta charset="<?php bloginfo('charset'); ?>">
 	<meta name="viewport" content="width=device-width, initial-scale=1">
-	<link rel="preconnect" href="https://fonts.googleapis.com">
-	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-	<link
-		rel="preload"
-		href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Heebo:wght@100..900&display=swap"
-		as="style"
-		onload="this.onload=null;this.rel='stylesheet'"
-	/>
-	<noscript>
-		<link
-			href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Heebo:wght@100..900&display=swap"
-			rel="stylesheet"
-			type="text/css"
-		/>
-	</noscript>
+	<?php // Fonts are self-hosted (sass/base/_fonts.scss). Preload the latin files of the headline and body fonts so text does not reflow. ?>
+	<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/heebo-latin.woff2'); ?>" as="font" type="font/woff2" crossorigin>
+	<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/archivo-condensed-latin.woff2'); ?>" as="font" type="font/woff2" crossorigin>
 
 	<?php // main.css itself is enqueued in functions.php with its file time as version, so browsers never keep an old copy. ?>
 	<noscript>
