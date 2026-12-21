@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.13.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.14.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.10.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
@@ -17,7 +17,7 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 
 - WordPress
 - [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin)
-- [Rank Math SEO](https://rankmath.com/) (breadcrumbs in the theme, titles and descriptions for events)
+- [Rank Math SEO](https://rankmath.com/), the free plugin (breadcrumbs, titles, meta descriptions, sitemaps and the JSON-LD that the theme and events plugin add to). Rank Math PRO is not needed: the theme has its own Google News sitemap.
 - The events plugin's import uses the Revisor Under Floripa plugin's Claude setup (see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#requirements))
 
 ## Deploying
@@ -34,7 +34,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
 - `functions.php`: setup, asset loading, sidebars, the header menu walker (a button opens sub-menus on phones and tablets) and footer menu columns, and the AJAX "load more" used by archives, search and the event agenda (`load_more_posts`, `load_more_search`). Search results and their "load more" pick each card with `uf_search_result_template()`: events get the event card (`template-parts/content-event-card.php`: poster, "Agenda" label, date with weekday and year, venue and city, a ticket button, or a grey poster and "Este show já aconteceu" for a past event), reviews the Resenhas card and other posts the standard card. The agenda itself keeps `template-parts/content-event.php`. The host caches theme files for a year, so every stylesheet and script is versioned by its file time (`filemtime()`).
-- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review, current writers), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts), automatic excerpts and Rank Math meta descriptions that end at a full sentence when a post has none written by hand (`excerpts.php`), the Notícias listing query (`noticias.php`).
+- `inc/`: ACF options page, admin notices, Gutenberg blocks (album review, current writers), album reviews (`album-reviews.php`), the "UF: Chamada com botão" widget (`cta-widget.php`), Rank Math fixes for the video date and the home page meta (`rank-math-fixes.php`), latest posts widget (internal pages only), related posts, trending posts for the home page "Destaques" (`trending.php`: a view counter of our own, a "Destaques" box where editors pin a post for 3 days, and `uf_home_section_query()`, which keeps home sections from repeating posts), automatic excerpts and Rank Math meta descriptions that end at a full sentence when a post has none written by hand (`excerpts.php`), the Notícias listing query (`noticias.php`), and the Google News sitemap at `/news-sitemap.xml` (`news-sitemap.php`: posts from the last two days with Google's `news:` tags, publication "Under Floripa", language `pt`; listed in Rank Math's sitemap index and in robots.txt; leaves out posts set to noindex; steps aside if Rank Math PRO's News Sitemap module is on).
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`).
@@ -125,7 +125,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.13.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77 and the linha fina style #78). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.14.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -197,7 +197,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] News pages: story text capped at about 70 characters a line (680px) and centred under the featured image, and a bolder linha fina (#80, #81).
 - [x] Phase E, search: MusicEvent structured data and a meta description for events, a real 404 page, "Agenda" in the breadcrumb, doors times as "19h", "Ver detalhes" on agenda cards, the update date only when a post changed on a later day (#83).
 - [x] Phase E: the cookie banner in the site's colours and fonts, a slim bar on phones (#83).
-- [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap on (done; its settings tab is in the Backlog), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
+- [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap (now built into the theme, #86), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
 - [ ] Phase E: images as WebP, one eager Destaques image, native lazy loading.
 
 #### Decided (website)
