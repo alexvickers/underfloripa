@@ -23,7 +23,15 @@ if ($destaques->have_posts()) : ?>
 			<h2>Destaques</h2>
 			<div class="destaques-grid">
 				<?php while ($destaques->have_posts()) : $destaques->the_post(); ?>
-					<article class="destaque">
+					<?php
+					// On phones the other Destaques sit in a row the reader swipes
+					// (CSS scroll-snap, no script). On wider screens the wrapper
+					// takes no space (display: contents) and the grid is unchanged.
+					if (1 === $destaques->current_post) :
+						?>
+						<div class="destaques-row">
+					<?php endif; ?>
+					<article class="destaque<?php echo 0 === $destaques->current_post ? ' destaque--lead' : ''; ?>">
 						<div class="post-categories">
 							<?php the_category(''); ?>
 						</div>
@@ -54,6 +62,9 @@ if ($destaques->have_posts()) : ?>
 						</a>
 					</article>
 				<?php endwhile; ?>
+				<?php if ($destaques->post_count > 1) : ?>
+					</div>
+				<?php endif; ?>
 			</div>
 		</div>
 	</section>

@@ -20,6 +20,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Theme**: single posts show the author's photo (small and round) and name under the title, both linking to the author page, with the publish and update dates underneath in grey. The name is an Archivo Condensed label. The photo comes from the new `uf_get_author_avatar_html()` (`inc/authors.php`), which the author box at the end of the post now shares, so the page downloads the same file once; no script and no new requests. Version 1.19.0. (#93)
 
+## [Theme 1.18.0] - 2026-12-21
+
+### Changed
+
+- **Theme**: home page Destaques on phones (640px and narrower): the first story stays large on top, and the other four sit in one row the reader swipes sideways, the next card peeking in from the edge. Pure CSS scroll-snap, no JavaScript, arrows, dots or autoplay; the section is less than half as tall as the five stacked cards were (about 720px instead of 1,750px on a 390px phone). Tablets and desktop are unchanged, and only the first image still loads eagerly. Version 1.18.0. (#92)
+
 ## [Theme 1.17.0] - 2026-12-21
 
 ### Changed
