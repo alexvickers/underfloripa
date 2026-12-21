@@ -37,6 +37,12 @@ function my_add_category_slug_to_body_class( $classes ) {
 }
 add_filter( 'body_class', 'my_add_category_slug_to_body_class' );
 
+// Archive titles show the name alone ("Cinema", not "Categoria: Cinema").
+function uf_archive_title_prefix( $prefix ) {
+	return '';
+}
+add_filter( 'get_the_archive_title_prefix', 'uf_archive_title_prefix' );
+
 // Mark album reviews on the article, so news posts can style their linha fina
 // (the opening h2) without touching reviews.
 function uf_album_review_post_class( $classes ) {
