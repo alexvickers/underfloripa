@@ -52,7 +52,7 @@ if (! defined('ABSPATH')) {
 
 			<?php if (has_post_thumbnail()) : ?>
 				<div class="post-image">
-					<?php the_post_thumbnail('large', ['alt' => get_the_title()]); ?>
+					<?php the_post_thumbnail('large', ['alt' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async']); ?>
 				</div>
 			<?php endif; ?>
 		</article>
@@ -65,7 +65,7 @@ if (! defined('ABSPATH')) {
 							<div class="post-image">
 								<?php the_post_thumbnail(
 									[310, 200],
-									['alt' => get_the_title()]
+									['alt' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async']
 								); ?>
 							</div>
 						</a>

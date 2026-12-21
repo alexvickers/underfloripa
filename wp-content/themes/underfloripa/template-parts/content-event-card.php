@@ -43,7 +43,7 @@ $place = implode(' · ', array_filter([$venue_name, $venue_city]));
             <?php if (has_post_thumbnail()) :
                 the_post_thumbnail('medium_large', ['alt' => get_the_title()]);
             else : ?>
-                <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/img/placeholder-poster.png'); ?>" alt="" loading="lazy">
+                <img src="<?php echo esc_url(get_stylesheet_directory_uri() . '/assets/img/placeholder-poster.png'); ?>" alt="" width="533" height="800" loading="lazy">
             <?php endif; ?>
         </a>
     </div>

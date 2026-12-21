@@ -45,7 +45,7 @@ if (! defined('ABSPATH')) {
 								<?php
 								the_post_thumbnail(
 									[480, 250],
-									['alt' => get_the_title()]
+									['alt' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async']
 								);?>
 							</div>
 						</a>
