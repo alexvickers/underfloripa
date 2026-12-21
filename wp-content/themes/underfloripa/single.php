@@ -134,6 +134,7 @@ get_header(); ?>
 					<div class="entry-content">
 						<?php the_content(); ?>
 					</div>
+					<?php get_template_part('template-parts/share-buttons'); ?>
 					<?php get_template_part('template-parts/author-bio', 'box'); ?>
 				</article>
 

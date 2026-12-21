@@ -1,0 +1,112 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Reader share buttons under the story (template-parts/share-buttons.php).
+// Round icon buttons; "Compartilhar" (system share sheet, phones) and
+// "Copiar link" are pills with text. Same column as the story text.
+.share-buttons {
+	max-width: 680px;
+	margin: 0 auto 2.5rem;
+	padding-top: 1.5rem;
+	border-top: 1px solid $color-accent-light;
+	display: flex;
+	flex-wrap: wrap;
+	align-items: center;
+	gap: 0.75rem 1rem;
+
+	&__label {
+		@include uf-label;
+		font-size: $fs-sm;
+		color: $color-dark;
+		margin: 0;
+	}
+
+	&__list {
+		display: flex;
+		flex-wrap: wrap;
+		align-items: center;
+		gap: 0.5rem;
+		margin: 0;
+		padding: 0;
+		list-style: none;
+	}
+
+	&__item {
+		margin: 0;
+
+		&[hidden] {
+			display: none;
+		}
+	}
+
+	&__button {
+		display: inline-flex;
+		align-items: center;
+		justify-content: center;
+		gap: 0.4rem;
+		min-width: 2.5rem;
+		height: 2.5rem;
+		padding: 0;
+		border: 1px solid $color-dark;
+		border-radius: 999px;
+		background: transparent;
+		color: $color-dark;
+		text-decoration: none;
+		cursor: pointer;
+		transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+
+		&:hover,
+		&:focus-visible {
+			background-color: $color-accent;
+			border-color: $color-accent;
+			color: $color-offwhite-bright;
+		}
+
+		&:focus-visible {
+			outline: 2px solid $color-purple;
+			outline-offset: 2px;
+		}
+
+		.share-icon {
+			width: 1.125rem;
+			height: 1.125rem;
+			flex-shrink: 0;
+		}
+
+		[hidden] {
+			display: none;
+		}
+	}
+
+	&__native,
+	&__copy {
+		@include uf-label;
+		font-size: $fs-sm;
+		letter-spacing: 0;
+		padding: 0 1rem 0 0.85rem;
+	}
+
+	&__native {
+		background-color: $color-accent;
+		border-color: $color-accent;
+		color: $color-offwhite-bright;
+
+		&:hover,
+		&:focus-visible {
+			background-color: $color-purple;
+			border-color: $color-purple;
+		}
+	}
+
+	&__copy.is-copied {
+		background-color: $color-dark;
+		border-color: $color-dark;
+		color: $color-offwhite-bright;
+	}
+
+	@include respond-to(sm) {
+		&__label {
+			flex-basis: 100%;
+		}
+	}
+}
