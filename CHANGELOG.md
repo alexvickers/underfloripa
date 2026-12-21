@@ -19,10 +19,10 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: the agenda is a compact dated list instead of tall poster cards: a heading per month and date ("Sáb, 9 jan"), then one row per show with the doors time, title, line-up, venue and city and a small poster. All upcoming shows are on one page, so the agenda no longer loads the "load more" script. Tickets are a text link on wider screens instead of pink buttons. The city and venue filters work as before. (#PRNUM)
-- **Theme**: event pages on phones keep an "Ingressos" button fixed to the bottom of the screen, with the date and time, while tickets are on sale online (CSS only); it replaces the button in "Serviço" there. Version 1.20.0. (#PRNUM)
-- **Events**: the agenda query returns every upcoming event, grouped by date with the earliest doors first (`uf_get_events_by_date()`); `/agenda/page/2/` and the like redirect to the agenda. (#PRNUM)
-- **Events**: "Serviço" on an event's own page no longer repeats the event name and city; a tour name gets its own "Turnê" line. Version 1.11.0. (#PRNUM)
+- **Theme**: the agenda is a compact dated list instead of tall poster cards: a heading per month and date ("Sáb, 9 jan"), then one row per show with the doors time, title, line-up, venue and city and a small poster. All upcoming shows are on one page, so the agenda no longer loads the "load more" script. Tickets are a text link on wider screens instead of pink buttons. The city and venue filters work as before. (#97)
+- **Theme**: event pages on phones keep an "Ingressos" button fixed to the bottom of the screen, with the date and time, while tickets are on sale online (CSS only); it replaces the button in "Serviço" there. Version 1.20.0. (#97)
+- **Events**: the agenda query returns every upcoming event, grouped by date with the earliest doors first (`uf_get_events_by_date()`); `/agenda/page/2/` and the like redirect to the agenda. (#97)
+- **Events**: "Serviço" on an event's own page no longer repeats the event name and city; a tour name gets its own "Turnê" line. Version 1.11.0. (#97)
 - **Theme**: archive titles show the section name alone, without the "Categoria:" (or "Tag:", "Autor:") prefix, for example "Cinema" instead of "Categoria: Cinema". (#96)
 
 ## [Theme 1.19.0] - 2026-12-21
