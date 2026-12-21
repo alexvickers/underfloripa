@@ -12,6 +12,12 @@ Merged to `main`, not yet released as a new version.
 - **Repo**: backlog item for the missing Rank Math PRO News Sitemap settings tab, with likely fixes; the News sitemap itself is on. (#84)
 - **Repo**: docs brought up to date with #71 to #75 and tidied: roadmap status, the excerpt backlog item marked dropped and the local angle done, Phase C backlog marked as next, privacy and excerpt rules in `CLAUDE.md` and the events plugin README, and the docs-only changelog entries grouped under their own heading. (#76)
 
+## [Theme 1.14.0] - 2026-12-21
+
+### Added
+
+- **Theme**: a Google News sitemap of our own at `/news-sitemap.xml` (`inc/news-sitemap.php`), so the site no longer needs Rank Math PRO. Posts from the last two days with Google's `news:` tags (publication "Under Floripa", language `pt`), noindex posts left out, cached for 15 minutes and refreshed on publish. Listed in Rank Math's sitemap index and in robots.txt, and steps aside if Rank Math PRO's News Sitemap module is ever turned back on. Version 1.14.0. (#85)
+
 ## [Docs] - 2026-12-20
 
 Repository documentation only; nothing to upload to the site.
