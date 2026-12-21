@@ -17,7 +17,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: "Outras matérias" (and "Outras colunas", "Outras coberturas", "Você também precisa conhecer") at the end of a story is now related to it: posts that share its tags come first, rarer tags such as an artist's counting more than broad ones, then the latest posts in its category, its section and the whole site. It never shows the story itself or repeats one, and is no longer random from the last week. Shown as three cards (image, category, headline in Archivo Condensed, date), a compact list on phones; fixes a link nested inside another link. The section title is now an `h2`. "Outras Resenhas" keeps its rules and review cards. The cache now resets whenever a published post changes, instead of clearing posts category by category. Version 1.17.0. (#PRNUM)
+- **Theme**: "Outras matérias" (and "Outras colunas", "Outras coberturas", "Você também precisa conhecer") at the end of a story is now related to it: posts that share its tags come first, rarer tags such as an artist's counting more than broad ones, then the latest posts in its category, its section and the whole site. It never shows the story itself or repeats one, and is no longer random from the last week. Shown as three cards (image, category, headline in Archivo Condensed, date), a compact list on phones; fixes a link nested inside another link. The section title is now an `h2`. "Outras Resenhas" keeps its rules and review cards. The cache now resets whenever a published post changes, instead of clearing posts category by category. Version 1.17.0. (#91)
 
 ## [Theme 1.16.0] - 2026-12-21
 
