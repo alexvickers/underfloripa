@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Fixed
 
-- **Theme**: event pages use the same content and sidebar widths (75% and 25%) as the rest of the site; their columns had no set width and shrank to fit the text. Version 1.20.1. (#PRNUM)
+- **Theme**: event pages use the same content and sidebar widths (75% and 25%) as the rest of the site; their columns had no set width and shrank to fit the text. Version 1.20.1. (#98)
 
 ## [Theme 1.20.0 and Events 1.11.0] - 2026-12-21
 
