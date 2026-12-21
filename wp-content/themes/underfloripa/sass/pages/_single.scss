@@ -144,10 +144,12 @@
 		}
 
 		// Album reviews: show the whole square cover, not a 16:9 crop.
+		// No credit line under covers, so the space comes from the figure.
 		&.album-cover {
 			max-width: 640px;
 			margin-left: auto;
 			margin-right: auto;
+			margin-bottom: 3rem;
 		}
 	}
 
