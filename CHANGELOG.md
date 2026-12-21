@@ -30,6 +30,12 @@ Repository documentation only; nothing to upload to the site.
 - **Repo**: docs brought up to date with #62 to #69: roadmap status, website Phase B marked done with its two open items moved to the backlog, staging decision, theme files and menus in the README, city group helpers in the events plugin README, and asset versioning, home section and Destaques rules in `CLAUDE.md`. (#70)
 - **Repo**: root `README.md` keeps a short events plugin entry that links to the plugin README, and the finished events roadmap is summarized there instead of listed in full; `CLAUDE.md` says where events docs live. (#61)
 
+## [Theme 1.11.1] - 2026-12-21
+
+### Changed
+
+- **Theme**: story text on single posts is capped at 680px wide (about 70 characters a line) instead of running the whole column, and the linha fina is medium weight (500) and darker instead of light (300). Version 1.11.1. (#PR)
+
 ## [Theme 1.11.0] - 2026-12-21
 
 ### Changed

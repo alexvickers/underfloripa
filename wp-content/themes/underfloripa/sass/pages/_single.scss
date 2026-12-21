@@ -35,7 +35,10 @@
 					margin-bottom: 0.75rem;
 				}
 
+				// Story text: about 70 characters a line, as in print. The
+				// featured image above it keeps the full column width.
 				.entry-content {
+					max-width: 680px;
 
 					h2 {
 						margin-bottom: 1.8rem;
@@ -71,15 +74,15 @@
 				}
 
 				// Linha fina: news posts open with an h2 that complements the
-				// title. Body font, lighter and in sentence case, not all-caps
-				// headings. Album reviews keep their own opening.
+				// title. Body font, medium weight and in sentence case, not the
+				// headline font. Album reviews keep their own opening.
 				&:not(.is-album-review) .entry-content > h2:first-child {
 					font-family: $font-body;
 					font-size: 1.35rem;
-					font-weight: 300;
-					line-height: 1.5;
+					font-weight: 500;
+					line-height: 1.45;
 					text-transform: none;
-					color: $color-text;
+					color: $color-dark;
 					margin-top: 0;
 					margin-bottom: 2rem;
 
