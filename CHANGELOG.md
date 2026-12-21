@@ -7,14 +7,23 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Theme 1.20.0 and Events 1.11.0] - 2026-12-21
+
 ### Added
 
 - **Theme**: the Notícias page shows an intro under its title, like the description on category pages: the text typed in the Notícias page's own editor (Páginas › Notícias). Nothing shows while it is empty. (#95)
 
 ### Changed
 
+- **Theme**: the agenda is a compact dated list instead of tall poster cards: a heading per month and date ("Sáb, 9 jan"), then one row per show with the doors time, title, line-up, venue and city and a small poster. All upcoming shows are on one page, so the agenda no longer loads the "load more" script. Tickets are a text link on wider screens instead of pink buttons. The city and venue filters work as before. (#97)
+- **Theme**: event pages on phones keep an "Ingressos" button fixed to the bottom of the screen, with the date and time, while tickets are on sale online (CSS only); it replaces the button in "Serviço" there. Version 1.20.0. (#97)
+- **Events**: the agenda query returns every upcoming event, grouped by date with the earliest doors first (`uf_get_events_by_date()`); `/agenda/page/2/` and the like redirect to the agenda. (#97)
+- **Events**: "Serviço" on an event's own page no longer repeats the event name and city; a tour name gets its own "Turnê" line. Version 1.11.0. (#97)
 - **Theme**: archive titles show the section name alone, without the "Categoria:" (or "Tag:", "Autor:") prefix, for example "Cinema" instead of "Categoria: Cinema". (#96)
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Theme 1.19.0] - 2026-12-21
 

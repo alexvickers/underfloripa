@@ -56,10 +56,161 @@
 			}
 		}
 	}
+}
 
-	&-buttons {
-		margin-top: 10px;
-		display: flex;
-		gap: 16px;
+// The agenda as a dated list (archive-event.php): month, date, then one compact
+// row per show (template-parts/content-event.php).
+.agenda-list {
+	margin-top: 2rem;
+}
+
+.agenda-month {
+	margin: 2.5rem 0 0;
+	padding-bottom: 0.5rem;
+	font-size: $fs-h4;
+	border-bottom: 2px solid $color-dark;
+
+	&:first-child {
+		margin-top: 0;
+	}
+}
+
+.agenda-day {
+	display: grid;
+	grid-template-columns: 7rem minmax(0, 1fr);
+	border-bottom: 1px solid $color-accent-light;
+
+	.agenda-day__date {
+		padding-top: 1rem;
+		font-size: $fs-h6;
+	}
+
+	@include respond-to(sm) {
+		display: block;
+
+		.agenda-day__date {
+			padding-top: 0.75rem;
+			font-size: $fs-base;
+			color: $color-accent;
+		}
+	}
+}
+
+.agenda-event {
+	position: relative;
+	display: grid;
+	grid-template-columns: 3.25rem minmax(0, 1fr) auto 64px;
+	column-gap: 1rem;
+	align-items: start;
+	padding: 0.75rem 0;
+
+	& + & {
+		border-top: 1px solid $color-accent-light;
+	}
+
+	p {
+		line-height: 1.4;
+	}
+
+	.agenda-event__time {
+		padding-top: 0.1rem;
+		font-family: $font-headings;
+		font-weight: 600;
+		font-size: $fs-h6;
+		line-height: $lh-heading;
+	}
+
+	.agenda-event__title {
+		font-size: $fs-h5;
+
+		a {
+			color: $color-text;
+
+			// The whole row opens the event.
+			&::after {
+				content: "";
+				position: absolute;
+				inset: 0;
+			}
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+	}
+
+	.agenda-event__acts,
+	.agenda-event__place {
+		margin-top: 0.15rem;
+		font-size: $fs-sm;
+		color: $color-dark;
+	}
+
+	.agenda-event__acts {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 2;
+		line-clamp: 2;
+		overflow: hidden;
+	}
+
+	.agenda-event__tickets {
+		grid-column: 3;
+		align-self: center;
+		font-size: $fs-sm;
+		font-weight: 600;
+	}
+
+	a.agenda-event__tickets {
+		position: relative; // above the row's link
+		padding: 0.75rem 0.5rem;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.agenda-event__poster {
+		grid-column: 4;
+		grid-row: 1;
+
+		img {
+			width: 64px;
+			height: 64px;
+			object-fit: cover;
+			border-radius: 4px;
+		}
+	}
+
+	// Phones: tickets are one tap away, on the event page's fixed button.
+	@include respond-to(sm) {
+		grid-template-columns: 2.75rem minmax(0, 1fr) 56px;
+		column-gap: 0.5rem;
+		padding: 0.5rem 0 0.75rem;
+
+		.agenda-event__time {
+			padding-top: 0.1rem;
+			font-size: $fs-base;
+		}
+
+		.agenda-event__title {
+			font-size: $fs-h6;
+		}
+
+		a.agenda-event__tickets {
+			display: none;
+		}
+
+		span.agenda-event__tickets {
+			grid-column: 2;
+		}
+
+		.agenda-event__poster {
+			grid-column: 3;
+
+			img {
+				width: 56px;
+				height: 56px;
+			}
+		}
 	}
 }

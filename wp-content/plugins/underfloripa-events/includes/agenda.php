@@ -23,15 +23,24 @@ function uf_agenda_query_vars($vars) {
 /**
  * Keep one URL per agenda view: an empty or unknown city goes to the plain
  * agenda, an empty or unknown venue (or one with no upcoming events) goes to
- * its city, and a slug written differently goes to its canonical form.
+ * its city, and a slug written differently goes to its canonical form. The
+ * agenda is a single page, so /agenda/page/2/ and the like go to the first.
  */
 add_action('template_redirect', 'uf_agenda_redirect_city');
 function uf_agenda_redirect_city() {
-	if (!is_post_type_archive('event') || (!isset($_GET['cidade']) && !isset($_GET['local']))) {
+	if (!is_post_type_archive('event') || is_feed()) {
 		return;
 	}
 
-	$paged      = (int) get_query_var('paged');
+	$paged = (int) get_query_var('paged');
+	if (!isset($_GET['cidade']) && !isset($_GET['local'])) {
+		if ($paged > 1) {
+			wp_safe_redirect(uf_get_agenda_url(), 301);
+			exit;
+		}
+		return;
+	}
+
 	$raw_city   = isset($_GET['cidade']) && is_string($_GET['cidade']) ? wp_unslash($_GET['cidade']) : null;
 	$raw_venue  = isset($_GET['local']) && is_string($_GET['local']) ? wp_unslash($_GET['local']) : null;
 	$venue_slug = uf_get_agenda_venue_slug();
@@ -41,22 +50,22 @@ function uf_agenda_redirect_city() {
 	if (!$city && $venue_slug !== '') {
 		foreach (array_keys(uf_get_cities_with_upcoming_events()) as $city_slug) {
 			if (isset(uf_get_venues_with_upcoming_events($city_slug)[$venue_slug])) {
-				wp_safe_redirect(uf_get_agenda_url($city_slug, $paged, $venue_slug), 301);
+				wp_safe_redirect(uf_get_agenda_url($city_slug, 1, $venue_slug), 301);
 				exit;
 			}
 		}
 	}
 
 	if (!$city) {
-		wp_safe_redirect(uf_get_agenda_url('', $paged), 301);
+		wp_safe_redirect(uf_get_agenda_url(), 301);
 		exit;
 	}
 
 	$venue = uf_get_agenda_venue($city);
 	$canonical_venue = $venue ? $venue['slug'] : '';
 
-	if ($raw_city !== $city->slug || ($raw_venue !== null && ($raw_venue === '' || $raw_venue !== $canonical_venue))) {
-		wp_safe_redirect(uf_get_agenda_url($city->slug, $paged, $canonical_venue), 301);
+	if ($paged > 1 || $raw_city !== $city->slug || ($raw_venue !== null && ($raw_venue === '' || $raw_venue !== $canonical_venue))) {
+		wp_safe_redirect(uf_get_agenda_url($city->slug, 1, $canonical_venue), 301);
 		exit;
 	}
 }

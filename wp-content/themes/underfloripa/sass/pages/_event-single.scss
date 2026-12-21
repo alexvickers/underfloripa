@@ -137,3 +137,56 @@
 		margin-bottom: 0;
 	}
 }
+
+// Phones: "Ingressos" stays at the bottom of the screen, in place of the ticket
+// button in "Serviço". Fixed rather than sticky, because overflow-x on html and
+// body stops position: sticky from working.
+.event-ticket-bar {
+	display: none;
+}
+
+@media (max-width: 768px) {
+	.event-ticket-bar {
+		position: fixed;
+		right: 0;
+		bottom: 0;
+		left: 0;
+		z-index: 900; // under the site header and its menu
+		display: flex;
+		align-items: center;
+		justify-content: space-between;
+		gap: 1rem;
+		padding: 0.625rem 15px calc(0.625rem + env(safe-area-inset-bottom));
+		background-color: $color-offwhite-bright;
+		border-top: 1px solid $color-accent-light;
+
+		.event-ticket-bar__when {
+			font-family: $font-headings;
+			font-weight: $font-weight-headings;
+			font-size: $fs-h6;
+			line-height: $lh-heading;
+		}
+
+		.button {
+			@include uf-label;
+			padding: 0.625rem 1.75rem;
+			font-size: $fs-h6;
+			line-height: 1.4;
+		}
+	}
+
+	// Room for the bar under the footer. Complianz's tab sits on top of the bar
+	// (a margin, because its own animation sets "bottom") and slides behind it.
+	body:has(.event-ticket-bar) {
+		padding-bottom: calc(66px + env(safe-area-inset-bottom));
+
+		.event-details__tickets {
+			display: none;
+		}
+
+		#cmplz-manage-consent .cmplz-manage-consent {
+			z-index: 899;
+			margin-bottom: calc(66px + env(safe-area-inset-bottom));
+		}
+	}
+}

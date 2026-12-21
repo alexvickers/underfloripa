@@ -117,6 +117,21 @@ get_header();
 
 				</div>
 			</article>
+
+			<?php
+			// Phones: the ticket link stays at the bottom of the screen (CSS only).
+			$ticket_url = function_exists('uf_get_event_ticket_url') ? uf_get_event_ticket_url(get_the_ID()) : '';
+			if ($ticket_url) :
+				$when = implode(' · ', array_filter([
+					uf_format_event_date_short(get_post_meta(get_the_ID(), 'event_date', true)),
+					uf_format_doors_time(get_post_meta(get_the_ID(), 'doors_time', true)),
+				]));
+			?>
+				<div class="event-ticket-bar">
+					<span class="event-ticket-bar__when"><?php echo esc_html($when); ?></span>
+					<a class="button" href="<?php echo esc_url($ticket_url); ?>" target="_blank" rel="noopener">Ingressos</a>
+				</div>
+			<?php endif; ?>
 		<?php endwhile; ?>
 
 		<div class="lazy-google-ad responsive-ad"
