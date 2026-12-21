@@ -34,7 +34,7 @@ Repository documentation only; nothing to upload to the site.
 
 ### Changed
 
-- **Theme**: story text on single posts is capped at 680px wide (about 70 characters a line) instead of running the whole column, and the linha fina is medium weight (500) and darker instead of light (300). Version 1.11.1. (#PR)
+- **Theme**: story text on single posts is capped at 680px wide (about 70 characters a line) instead of running the whole column, and the linha fina is medium weight (500) and darker instead of light (300). Version 1.11.1. (#80)
 
 ## [Theme 1.11.0] - 2026-12-21
 

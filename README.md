@@ -190,7 +190,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Notícias listing: leave out the sub-categories of Colunas (and of Resenhas and Coberturas), not only the parents, on the page and in "load more" (#77).
 - [ ] Notícias listing: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
 - [x] Fonts: headlines in Archivo Condensed in sentence case instead of all-caps Bebas Neue, body text in Heebo 400 instead of 300, labels and section titles in Archivo Condensed capitals, and the fonts self-hosted in the theme instead of loaded from Google Fonts (#79).
-- [x] News pages: story text capped at about 70 characters a line (680px), and a bolder linha fina (#PR).
+- [x] News pages: story text capped at about 70 characters a line (680px), and a bolder linha fina (#80).
 
 #### Decided (website)
 
