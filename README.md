@@ -126,7 +126,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.15.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, and native image lazy loading #PR). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.15.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, and native image lazy loading #87). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
@@ -199,7 +199,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [x] Phase E, search: MusicEvent structured data and a meta description for events, a real 404 page, "Agenda" in the breadcrumb, doors times as "19h", "Ver detalhes" on agenda cards, the update date only when a post changed on a later day (#83).
 - [x] Phase E: the cookie banner in the site's colours and fonts, a slim bar on phones (#83).
 - [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap (now built into the theme, #86), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
-- [x] Phase E: images as WebP (the Converter for Media plugin, set up by Alexandre), one eager Destaques image, native lazy loading instead of Smush's (#PR).
+- [x] Phase E: images as WebP (the Converter for Media plugin, set up by Alexandre), one eager Destaques image, native lazy loading instead of Smush's (#87).
 
 #### Decided (website)
 

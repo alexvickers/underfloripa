@@ -17,7 +17,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: faster home page images. Only the first Destaque loads at once with high priority (all five did); the other Destaques, Últimas, Resenhas, Coberturas, Colunas, "Outras matérias" and "load more" images use the browser's own lazy loading, now that Smush's lazy load is off. Colunas cards show a real image instead of a CSS background so it can lazy-load. Post and event featured images load first. Placeholder posters get their size, and every image keeps its proportions (`height: auto`). Version 1.15.0. (#PR)
+- **Theme**: faster home page images. Only the first Destaque loads at once with high priority (all five did); the other Destaques, Últimas, Resenhas, Coberturas, Colunas, "Outras matérias" and "load more" images use the browser's own lazy loading, now that Smush's lazy load is off. Colunas cards show a real image instead of a CSS background so it can lazy-load. Post and event featured images load first. Placeholder posters get their size, and every image keeps its proportions (`height: auto`). Version 1.15.0. (#87)
 
 ## [Theme 1.14.0] - 2026-12-21
 
