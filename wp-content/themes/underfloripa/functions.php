@@ -142,7 +142,6 @@ function uf_ajax_load_more_posts()
 	$paged        = isset($_GET['page']) ? intval($_GET['page']) : 1;
 	$post_type    = isset($_GET['post_type']) ? sanitize_key($_GET['post_type']) : 'post';
 	$is_noticias  = isset($_GET['is_noticias']) ? intval($_GET['is_noticias']) : 0;
-	$excluded_ids = !empty($_GET['excluded_ids']) ? array_map('intval', (array) $_GET['excluded_ids']) : [];
 
 	$args = [
 		'post_type'      => $post_type,
@@ -151,9 +150,10 @@ function uf_ajax_load_more_posts()
 		'posts_per_page' => 11,
 	];
 
-	// Exclude categories only on Notícias
-	if ($is_noticias && !empty($excluded_ids)) {
-		$args['category__not_in'] = $excluded_ids;
+	// Notícias: same query as the page itself (inc/noticias.php), which leaves
+	// out reviews, coverage and columns, sub-categories included.
+	if ($is_noticias && function_exists('uf_get_noticias_query_args')) {
+		$args = uf_get_noticias_query_args($paged);
 	}
 
 	// Filters only if NOT Notícias
@@ -181,6 +181,8 @@ function uf_ajax_load_more_posts()
 
 			if ($post_type === 'event') {
 				get_template_part('template-parts/content', 'event');
+			} elseif ($is_noticias) {
+				get_template_part('template-parts/content', 'news-item');
 			} elseif (has_category('resenhas')) {
 				get_template_part('template-parts/content', 'resenha');
 			} else {
@@ -264,7 +266,7 @@ function uf_enqueue_load_more_script()
 			'load-more',
 			get_stylesheet_directory_uri() . '/assets/js/load-more.js',
 			['jquery'],
-			wp_get_theme()->get('Version'),
+			filemtime(get_stylesheet_directory() . '/assets/js/load-more.js'),
 			true
 		);
 
@@ -274,18 +276,6 @@ function uf_enqueue_load_more_script()
 			$post_type = 'event';
 		} elseif (is_archive() && get_post_type()) {
 			$post_type = get_post_type();
-		}
-
-		// Default: no exclusions
-		$excluded_ids = [];
-
-		// Only exclude on Notícias
-		if (is_page_template('page-noticias.php')) {
-			$excluded_slugs = ['resenhas', 'colunas', 'coberturas'];
-			$excluded_ids = array_map(function ($slug) {
-				$cat = get_category_by_slug($slug);
-				return $cat ? $cat->term_id : 0;
-			}, $excluded_slugs);
 		}
 
 		// Agenda city and venue filters, for "load more".
@@ -299,7 +289,6 @@ function uf_enqueue_load_more_script()
 			'search_query' => is_search() ? get_search_query() : '',
 			'author_id'    => is_author() ? get_queried_object_id() : 0,
 			'post_type'    => $post_type,
-			'excluded_ids' => $excluded_ids,
 			'is_noticias'  => is_page_template('page-noticias.php') ? 1 : 0,
 			'city'         => $agenda_city ? $agenda_city->slug : '',
 			'venue'        => $agenda_venue ? $agenda_venue['id'] : 0,

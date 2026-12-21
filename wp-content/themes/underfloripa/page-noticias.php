@@ -19,37 +19,29 @@ get_header(); ?>
                 <h1 class="archive-title">Notícias</h1>
             </header>
 
-            <div class="archive-posts" id="posts-container">
-                <?php
-                // Categories to exclude
-                $excluded_slugs = ['resenhas', 'colunas', 'coberturas'];
-                $excluded_ids = array_map(function ($slug) {
-                    $cat = get_category_by_slug($slug);
-                    return $cat ? $cat->term_id : 0;
-                }, $excluded_slugs);
+            <?php
+            // One query for the lead and the list; "load more" asks for page 2
+            // onwards with the same arguments (inc/noticias.php).
+            $noticias_query = new WP_Query(uf_get_noticias_query_args(1));
 
-                // Initial query for Notícias
-                $paged = get_query_var('paged') ?: 1;
-                $args = [
-                    'post_type'      => 'post',
-                    'posts_per_page' => 11,
-                    'paged'          => $paged,
-                    'category__not_in' => $excluded_ids,
-                ];
-
-                $noticias_query = new WP_Query($args);
-
-                if ($noticias_query->have_posts()) :
+            if ($noticias_query->have_posts()) :
+                $noticias_query->the_post();
+                get_template_part('template-parts/content', 'news-lead');
+            ?>
+                <div class="archive-posts news-list" id="posts-container">
+                    <?php
                     while ($noticias_query->have_posts()) : $noticias_query->the_post();
-                        get_template_part('template-parts/content', 'ajax'); // matches AJAX
+                        get_template_part('template-parts/content', 'news-item'); // Same as "load more".
                     endwhile;
-                else :
-                    echo '<p>' . esc_html__('No posts found.', 'underfloripa') . '</p>';
-                endif;
+                    ?>
+                </div><!-- #posts-container -->
+            <?php
+            else :
+                echo '<p>' . esc_html__('Nenhuma notícia encontrada.', 'underfloripa') . '</p>';
+            endif;
 
-                wp_reset_postdata();
-                ?>
-            </div><!-- #posts-container -->
+            wp_reset_postdata();
+            ?>
 
             <?php if ($noticias_query->max_num_pages > 1) : ?>
                 <div id="load-more-spinner">
