@@ -52,7 +52,7 @@ class UF_Revisor_Rest {
 			$segments[] = array(
 				'id'   => $id,
 				'html' => $html,
-				'kind' => 'title' === $id ? 'title' : 'block',
+				'kind' => 'title' === $id ? 'title' : ( isset( $s['kind'] ) && 'linha_fina' === $s['kind'] ? 'linha_fina' : 'block' ),
 			);
 		}
 		if ( ! $segments ) {

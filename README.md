@@ -6,9 +6,9 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.9.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.10.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.9.0 |
-| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.2.2 |
+| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -94,6 +94,7 @@ AI proofreading in the block editor (`wp-content/plugins/under-floripa-revisor`)
 
 - A **Revisar texto** sidebar (ABC icon) sends the title and the text blocks (paragraphs, headings, list items, quotes, captions, buttons) to Claude in one request.
 - Claude returns targeted corrections: spelling, grammar, punctuation, accents (Brazilian Portuguese) and house style (song names in quotes, album titles in italics, bands and artists in bold, **Under Floripa** spelled exactly so and in bold). It is told not to touch tone, voice or word choice, and not to check facts.
+- Titles and linha fina: the title and the linha fina must not be in all caps (acronyms and names officially written in caps stay). On news posts (not album reviews), the first block must be the linha fina, an h2 that complements the title, with no bold or italics; if it isn't, the sidebar shows a card that can turn the opening paragraph into an h2. These rules are built into the prompt, not the editable house style text, so existing sites get them without changing settings.
 - Each correction shows the original, the fix and a reason, and is applied only when the editor clicks **Aceitar** (or **Aceitar todas**). Ctrl+Z undoes it.
 - If the post has no excerpt, it also suggests one of up to 160 characters (Rank Math uses the excerpt as the meta description when the post has none of its own). If the post has no tags, it suggests 3 to 8, reusing existing site tags first. Both are editable and applied only on click.
 - Settings (Configurações › Revisor Under Floripa): API key (or the `UNDER_FLORIPA_REVISOR_API_KEY` constant in `wp-config.php`), model (default `claude-opus-5-5`), effort, house style rules (editable text), and on/off switches for the excerpt and tag suggestions. Stored in the `uf_revisor_settings` option.
@@ -121,7 +122,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
 
-**Status (2026-12-20):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.8.4 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts and event cards in search). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.2.2 (#42, #43, #53) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) and 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.10.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77 and the linha fina style #78). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
 
 ### Events plugin
 
