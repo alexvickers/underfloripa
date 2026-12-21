@@ -9,7 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Theme**: the Notícias page shows an intro under its title, like the description on category pages: the text typed in the Notícias page's own editor (Páginas › Notícias). Nothing shows while it is empty. (#PR)
+- **Theme**: the Notícias page shows an intro under its title, like the description on category pages: the text typed in the Notícias page's own editor (Páginas › Notícias). Nothing shows while it is empty. (#95)
 
 ### Changed
 
