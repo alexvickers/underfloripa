@@ -126,92 +126,59 @@ Deploying the folder straight from git also works if you run `composer install -
 
 ## Roadmap
 
-Each phase ships as its own pull request. Tick items off here as they merge and record them in `CHANGELOG.md`.
+Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Status (2026-12-21):** the events plugin roadmap is done; since then Events 1.6.2 added Minha Entrada to the importer (#62), 1.7.0 the past event notice (#63), 1.8.0 São José under Florianópolis on the agenda (#66) 1.9.0 a sidebar widget that remembers the visitor's city and has a "Perto de mim" button (#74) and 1.10.0 event structured data and meta descriptions (#83). Website Phases A (#45, #46), B (#64 to #67) and C (#51, #52) are done, and theme 1.19.0 is current (since Phase B: the Autores atuais block, sentence-boundary excerpts, event cards in search, the Notícias listing #77, the linha fina style #78 and an in-house Google News sitemap that replaces Rank Math PRO's #86, native image lazy loading #87, reader share buttons #88, related "Outras matérias" cards #91, swipeable Destaques on phones #92 and the author photo and name under post titles #93). Next up is the album review extras in the Phase C backlog. The default share image waits on Alexandre's design, and Phase D (Instagram generator) is blocked on design assets. The Revisor plugin is at 1.3.0 (#42, #43, #53, #78) and Compartilhar Under Floripa at 1.0.0 (#68).
+**Where things stand (2026-12-21):** theme 1.19.0, Events 1.10.0, Revisor 1.3.0 and Compartilhar Under Floripa 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
-### Events plugin
+### Site refresh (December 2026 review)
 
-Done: Phases 1 to 5 of the events roadmap (bug fixes, cleanup, polish, city and venue filters, import from links and pasted text) shipped in Events 1.3.0 to 1.6.1. What is left (open questions) is in the [plugin README](wp-content/plugins/underfloripa-events/README.md#roadmap), and each change is in `CHANGELOG.md`.
+From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8QqZYsF).
 
-### Website
+**Look and layout (Phase F)**
 
-Collected from the site review of November 2026 (home page, a review page, the album review ACF group). Items marked *outside the repo* are WordPress settings or third-party plugins, not code here.
+- [ ] Home page: close the large gaps between sections on phones.
+- [ ] Fewer pink pills.
+- [ ] Album review header: cover and score at the top of the review (the score is now at the bottom), with streaming links.
+- [ ] Agenda as a dated list (shows grouped under each date) instead of tall cards, with a sticky "Ingressos" button on the event page on phones.
+- [ ] Notícias: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
+- [ ] Optional: dark mode.
 
-#### Phase A: Quick fixes (done, #45, #46)
+**New features (Phase G)**
 
-- [x] Find and remove the counter appended to image `title` and `alt` text ("… (2026) 13"). It does not come from the theme: it is Rank Math PRO's image SEO title format (`%title% %count(title)%`, with title case). *Outside the repo (Rank Math > General Settings > Images); fixed there.*
-- [x] Fix the malformed `ya:ovs:upload_date` meta (`2026-10-21GMT-030019:54:21-03:00`, an unescaped `T` in a date format). It comes from Rank Math PRO's video markup; the theme repairs it with a filter (`inc/rank-math-fixes.php`).
-- [x] Twitter card `summary_large_image`. *Outside the repo (Rank Math).* The branded default share image moved to the backlog below.
-- [x] Turn off post-style metadata on the home page (author, reading time, July 2025 modified date). The home page is a static page, which Rank Math's settings cannot change, so the theme removes the dates, labels and Article schema there (`inc/rank-math-fixes.php`).
-- [x] Replace the "Não perca nada" image banner with real text and a button. The theme now has a "UF: Chamada com botão" widget; swap it in for the image widget under Appearance > Widgets.
-- [x] Tidy social links: `facebook.com` instead of `web.facebook.com`, no tracking parameter on WhatsApp, `aria-label` on icon links.
-- [x] Add a "Sobre / Contato / Envie seu material" page and link it in the footer. The theme now has a `page.php` template for plain pages; the page itself and the footer menu link are made in wp-admin.
-- [x] Deactivate the WPGatsby and WPGraphQL plugins (the Gatsby front end is shelved). *Outside the repo;* both deleted.
+- [ ] Artist pages (an artist taxonomy).
+- [ ] "Adicionar à agenda" (add to calendar) on event pages.
+- [ ] A weekend page: what's on this weekend.
+- [ ] A weekly email.
+- [ ] Filters on the Resenhas page.
 
-#### Backlog
+### Album review extras
 
-- [x] Send new stories to the WhatsApp community group. There is no official way to post automatically, so the Compartilhar Under Floripa plugin gives a one-tap share with a ready-made message instead (#68).
-- [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
-- [x] ~~Hand-written excerpts and meta descriptions~~ (moved from Phase B): dropped. The automatic excerpt and Rank Math meta description now end at a full sentence without "[…]" (#73), and the Revisor suggests an excerpt when a post has none.
-- [ ] Rank Math PRO News Sitemap settings: the "News Sitemap" tab is missing under Rank Math → Sitemap Settings, and opening it from the Rank Math dashboard breaks the page layout. The sitemap itself works (`/news-sitemap.xml` lists the last two days of posts from every category and is in the sitemap index), so only its settings can't be changed. Not caused by the theme or our plugins, which load nothing on Rank Math's screens. Likely fixes, in order: update Rank Math and Rank Math PRO together to matching versions (and check the account is connected under Rank Math → Dashboard → Help), clear the caching plugin and host cache and hard-reload, switch Rank Math to Advanced mode. *Outside the repo.*
-- [ ] Editors' accounts from Administrator to the **Editor** role, with Alexandre as the only administrator, so one leaked password can't take over the site (requested 2026-12-21). Editors keep writing, editing and publishing anyone's posts, categories, tags and media; they lose plugins, themes, users and settings. Before switching, check with one editor's account: event import (needs only the right to create events; the Revisor's API key and model are read from settings, which still works), the Revisor sidebar and its "Transformar em H2" button, the WhatsApp share panel, the Destaques pin box, venues and the Cities submenu, and Rank Math's box in the editor (Rank Math → Role Manager must give Editors its SEO and schema options). Editors won't see Site Settings (ACF options), Revisor settings or Complianz; that's intended. *Outside the repo.*
-- [ ] Serve the site over HTTP/2 (or HTTP/3). PageSpeed Insights flags the server answering in HTTP/1.1, which loads the page's many files one after another instead of in parallel (requested 2026-12-21). It's a host setting, not code: cPanel usually has no switch for it, so look in the host panel's LiteSpeed or optimization settings (HTTP/2 needs SSL active, which the site has), and otherwise open a support ticket asking for HTTP/2 or HTTP/3 to be enabled. Fallback: put the site behind Cloudflare's free plan, which serves HTTP/2 and HTTP/3 to visitors. Check afterwards in the browser's Network tab (Protocol column shows `h2` or `h3`) or by running PageSpeed again. *Outside the repo.*
-- [x] Surface the local angle (moved from Phase B): the sidebar agenda widget remembers the visitor's city and has a "Perto de mim" button (#74), and the agenda's Florianópolis filter includes São José (#66).
-
-#### Phase B: Home page and navigation (done, #64 to #67)
-
-- [x] Stop "Destaques", "Últimas Notícias" and "Últimas Publicações" from showing the same five stories. Destaques now shows the most read posts of the last 7 days (theme view counter) with up to two editor pins, each home section skips posts shown above it, and "Últimas Publicações" only appears on internal pages (#64).
-- [x] Group the 12 top-level menu items; clarify "Música" versus "Resenhas". The header now has six items with "Notícias" and "Colunas" dropdowns, and the footer lists the sections, columns, agenda cities and site pages in columns for crawlers. The theme opens sub-menus with a button on phones and shows grouped footer menus as columns; the menus themselves are built in wp-admin and are live (#65, #67). São José events are listed under Florianópolis on the agenda (#66).
-
-#### Phase C: Album reviews (done, #51, #52)
-
-- [x] Album Details field group: remove `media_type` and the GraphQL settings; `Nota` required, 0 to 10, step 0.1, no default; album and artist names required; Portuguese labels and help text. Now in the theme's `acf-json/`.
-- [x] Add a required `release_year` field and show "Ano:" in the block.
-- [x] Block: hide empty lines, `aria-label` on the score, keep the dot decimal. Heading in the same order as titles, "Artist – Album", artist in bold and album in italics.
-- [x] Generate review titles as "Artist – Album (Year)" on save.
-- [x] Fix the album art conditionals in `single.php`, which have never worked properly: square cover and real alt text, detected from the block.
-- [x] Genre as a taxonomy (`uf_genre`).
-- [x] "Outras Resenhas": related by genre instead of random posts from the same category (`inc/related-posts.php`).
-- [x] `MusicAlbum` / `Review` structured data from the fields.
-- [x] One review card everywhere: the Resenhas archive card in search and tag or genre archives, the home page card in "Outras Resenhas", titles in house style (artist in bold, album in italics, stacked in cards).
-
-##### Phase C backlog (next)
-
-- [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in now renames it; slugs stay, so no redirects are needed).
+- [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in renames it; slugs stay, so no redirects are needed).
 - [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
 
-#### Phase D: Instagram carousel generator
+### Instagram carousel generator (Phase D)
 
 Goal: after publishing a review, the three-slide carousel and caption are ready to download and upload to Buffer by hand.
 
 - [ ] Post-level fields for headline (40 characters), blurb (300 characters), similar artists (up to 5), caption and two band photos; featured image as the cover.
 - [ ] Fill those fields by pasting ChatGPT's JSON, or with a "Preencher com IA" button that calls the Claude API.
 - [ ] "Gerar posts do Instagram" button: renders three 1080×1350 JPEGs with Imagick from the Canva backgrounds, checks text lengths first, saves them to the media library, and shows a copy button for the caption.
-- Blocked on: Canva backgrounds exported without dynamic elements (plus brush strokes on black), confirmed font names (Bebas Neue and Special Elite?), and Imagick on the host.
+- Blocked on: Canva backgrounds exported without dynamic elements (plus brush strokes on black), confirmed font names, and Imagick on the host.
 
-#### Site refresh (December 2026 review)
+### Backlog
 
-From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8QqZYsF). Only the items picked so far are listed here.
+- [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
+- [ ] Serve the site over HTTP/2 (or HTTP/3). PageSpeed Insights flags the server answering in HTTP/1.1, which loads the page's files one after another instead of in parallel. It's a host setting: look in the host panel's LiteSpeed or optimization settings (HTTP/2 needs SSL, which the site has), otherwise ask support to enable HTTP/2 or HTTP/3. Fallback: Cloudflare's free plan. Check in the browser's Network tab (Protocol column shows `h2` or `h3`) or with PageSpeed. *Outside the repo.*
+- [ ] Editors' accounts from Administrator to the **Editor** role, with Alexandre as the only administrator, so one leaked password can't take over the site. Editors keep writing, editing and publishing posts, categories, tags and media; they lose plugins, themes, users and settings. Before switching, check with one editor's account: event import, the Revisor sidebar and its "Transformar em H2" button, the WhatsApp share panel, the Destaques pin box, venues and the Cities submenu, and Rank Math's box in the editor (Rank Math → Role Manager must give Editors its SEO and schema options). Editors won't see Site Settings (ACF options), Revisor settings or Complianz; that's intended. *Outside the repo.*
 
-- [x] Notícias listing: one lead story and a compact list instead of eleven equal cards with long excerpts (#77).
-- [x] Notícias listing: leave out the sub-categories of Colunas (and of Resenhas and Coberturas), not only the parents, on the page and in "load more" (#77).
-- [ ] Notícias listing: category chips at the top (Música, Shows, Cinema, TV, Literatura, Arte).
-- [x] Fonts: headlines in Archivo Condensed in sentence case instead of all-caps Bebas Neue, body text in Heebo 400 instead of 300, labels and section titles in Archivo Condensed capitals, and the fonts self-hosted in the theme instead of loaded from Google Fonts (#79).
-- [x] News pages: story text capped at about 70 characters a line (680px) and centred under the featured image, and a bolder linha fina (#80, #81).
-- [x] Phase E, search: MusicEvent structured data and a meta description for events, a real 404 page, "Agenda" in the breadcrumb, doors times as "19h", "Ver detalhes" on agenda cards, the update date only when a post changed on a later day (#83).
-- [x] Phase E: the cookie banner in the site's colours and fonts, a slim bar on phones (#83).
-- [ ] Phase E, settings in wp-admin (Alexandre): Rank Math 404 fallback to "Default 404", News sitemap (now built into the theme, #86), Resenhas description "do Sul", Luciano Vitor's author URL, shorter Complianz banner text.
-- [x] Phase E: images as WebP (the Converter for Media plugin, set up by Alexandre), one eager Destaques image, native lazy loading instead of Smush's (#87).
-- [x] Phase G: reader share buttons under each story (WhatsApp, Facebook, X, Threads, Bluesky, copy link, the phone's share sheet) (#88).
-- [x] News pages: "Outras matérias" picks related stories (shared tags first, then the same category and section, then the latest) and shows them as cards in the new fonts (#91).
-- [x] Phase F: home page Destaques swipeable on phones, the first story large on top and the other four in a CSS scroll-snap row, no JavaScript (#92).
-
-#### Decided (website)
+### Decided
 
 - No staging site for now; shelved until the online store starts (2026-12-20).
+- Rank Math PRO is dropped; the free plugin plus the theme's own Google News sitemap cover what's needed (2026-12-21).
+- No photo credit field: credits go in the image caption, with "(Reprodução)" as the fallback; only album review covers hide the credit (2026-12-21).
+- No visible tag lists on posts; links to artists belong to the future artist pages (2026-12-21).
 
-#### Open questions (website)
+### Open questions
 
-- Paste ChatGPT output or a built-in Claude button for the carousel text?
+- Instagram carousel: paste ChatGPT output or a built-in Claude button for the text?
 - Which of the old review titles should be renamed, and is a redirect plugin already in use?

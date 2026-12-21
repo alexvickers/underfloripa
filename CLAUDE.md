@@ -7,7 +7,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Never commit to `main` directly. One branch and one pull request per change or roadmap phase. Branch names: `fix/…`, `feature/…`, `docs/…`, `chore/…`.
 - Keep pull requests small and focused on one phase or topic so each can be tested and reverted on its own.
 - Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor**, **Share** or **Repo**.
-- When a roadmap item is done, tick it in the same pull request: the website roadmap is in the root `README.md`; the events plugin's finished roadmap and open questions are in its own `README.md`.
+- When a roadmap item is done, remove it from the root `README.md` roadmap in the same pull request (the README lists open work only; the changelog keeps the history), and update the "Where things stand" line if versions changed. The events plugin's decisions and open questions are in its own `README.md`.
 - Events plugin features, fields, supported import sites and files are documented in `wp-content/plugins/underfloripa-events/README.md`. Update it in the same pull request when they change; the root README keeps only a short entry that links to it.
 - When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README. Docs-only **Repo** lines have no release: once merged, move them to the `[Docs]` section below Unreleased.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`. Once it has more than a few features, give it its own `README.md` and keep the root section short.
@@ -45,6 +45,9 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - WhatsApp sharing stays one-tap from the editor's own phone or computer (Share plugin): no unofficial WhatsApp automation, which breaks its terms.
 - No staging site until the online store starts (decided 2026-12-20).
 - The agenda widget adapts in the browser because pages are cached: the picked city lives in `localStorage`, and the "Perto de mim" location is asked only on a button press and never stored or sent to the site (#74).
+- Rank Math PRO is dropped (2026-12-21): use only the free plugin's features; the Google News sitemap is the theme's own (`inc/news-sitemap.php`).
+- No photo credit field and no visible tag lists on posts (2026-12-21).
+- Performance first: prefer CSS-only solutions and add JavaScript only when there is no other way (swipeable Destaques is pure CSS scroll-snap).
 - Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
 
 ## Testing
