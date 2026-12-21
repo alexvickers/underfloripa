@@ -154,7 +154,7 @@ get_header(); ?>
 					</script>
 				</div>
 
-				<?php echo get_related_posts_block(get_post()); ?>
+				<?php echo uf_get_related_posts_block(get_post()); ?>
 
 		<?php endwhile;
 		endif; ?>
