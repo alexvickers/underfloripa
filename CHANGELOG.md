@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: the event importer accepts Sympla event links (`sympla.com.br/evento/…`; date, venue, city and description with the address in the page HTML). Version 1.11.3. (#101)
+- **Events**: the event importer accepts Sympla event links (`sympla.com.br/evento/…`; date, venue, city and description with the address in the page HTML). The prompt tells Claude to prefer the doors or show time from the description over a ticket validity window such as "às 08h00; até às 23h45". Version 1.11.3. (#101)
 
 ## [Events 1.11.2] - 2026-12-22
 
