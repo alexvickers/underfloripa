@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: the event importer accepts Bilheteria Digital links (event details, address and age rating in the page's description block). Version 1.11.2. (#PR)
+- **Events**: the event importer accepts Bilheteria Digital links (event details, address and age rating in the page's description block). Version 1.11.2. (#100)
 
 ## [Events 1.11.1] - 2026-12-22
 
