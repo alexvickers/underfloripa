@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: the event importer accepts Ticket360 links (event data in the page's JSON-LD and HTML, address and age rating included). Version 1.11.1. (#PR)
+- **Events**: the event importer accepts Ticket360 links (event data in the page's JSON-LD and HTML, address and age rating included). Version 1.11.1. (#99)
 
 ## [Theme 1.20.1] - 2026-12-21
 
