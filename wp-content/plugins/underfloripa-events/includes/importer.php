@@ -45,6 +45,7 @@ class UF_Event_Importer {
 		'Minha Entrada'     => ['minhaentrada.com.br'],
 		'Ticket360'         => ['ticket360.com.br'],
 		'Bilheteria Digital' => ['bilheteriadigital.com', 'bilheteriadigital.com.br'],
+		'Sympla'            => ['sympla.com.br'],
 	];
 
 	/** Known sites that can't be imported (JavaScript-only pages or bot protection). */
@@ -934,7 +935,7 @@ Campos e convenções da casa:
 - opening_acts: bandas de abertura, separadas por vírgula, quando o conteúdo as separar das atrações principais.
 - tour: nome da turnê do artista quando o título é o artista, por exemplo "Tarakany! 35 anos". Vazio quando o título já é o nome da turnê.
 - event_date: data do evento no formato AAAA-MM-DD. Se o conteúdo não trouxer o ano, use o próximo ano em que essa data ainda não passou, contando a partir da data de hoje informada.
-- doors_time: horário de abertura das portas no formato HH:MM (24 horas). Se o conteúdo só der o horário de início do evento, use esse.
+- doors_time: horário de abertura das portas no formato HH:MM (24 horas). Se o conteúdo só der o horário de início do evento, use esse. O horário do cabeçalho de algumas páginas (por exemplo "De 11 de abril, às 08h00; até às 23h45" no Sympla) é só o período de validade do ingresso: quando a descrição der a abertura da casa ou o início do show, use o da descrição.
 - min_age: classificação etária no formato "18 Anos", "16 Anos", "Livre". Vazio se o conteúdo não disser.
 - free_event: true só se o conteúdo disser que a entrada é gratuita.
 - venue_id: o ID do local na lista de locais cadastrados, se for o mesmo lugar. Compare pelo nome e pelo endereço: o mesmo endereço pode ter nomes diferentes (casas que mudaram de nome ou salas do mesmo espaço), e o nome pode vir escrito de outro jeito. Na dúvida entre dois, escolha o de endereço igual e explique em notes. Sem correspondência, 0.

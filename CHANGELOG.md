@@ -11,6 +11,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Events 1.11.3] - 2026-12-22
+
+### Added
+
+- **Events**: the event importer accepts Sympla event links (`sympla.com.br/evento/…`; date, venue, city and description with the address in the page HTML). The prompt tells Claude to prefer the doors or show time from the description over a ticket validity window such as "às 08h00; até às 23h45". Version 1.11.3. (#101)
+
 ## [Events 1.11.2] - 2026-12-22
 
 ### Added
