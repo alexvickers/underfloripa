@@ -45,6 +45,7 @@ class UF_Event_Importer {
 		'Minha Entrada'     => ['minhaentrada.com.br'],
 		'Ticket360'         => ['ticket360.com.br'],
 		'Bilheteria Digital' => ['bilheteriadigital.com', 'bilheteriadigital.com.br'],
+		'Sympla'            => ['sympla.com.br'],
 	];
 
 	/** Known sites that can't be imported (JavaScript-only pages or bot protection). */
