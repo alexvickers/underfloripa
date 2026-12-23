@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**: the event importer accepts Cheers event links (`cheers.com.br/evento/…`; date with year, address, city, age rating and banner image in the page's event data). Version 1.11.4. (#PR)
+- **Events**: the event importer accepts Cheers event links (`cheers.com.br/evento/…`; date with year, address, city, age rating and banner image in the page's event data). Version 1.11.4. (#102)
 
 ## [Events 1.11.3] - 2026-12-22
 
