@@ -25,7 +25,7 @@ add_action('admin_notices', function () {
     ];
 
     echo '<div class="notice notice-info is-dismissible recommended-plugins-notice">';
-    echo '<p><strong>Recommended Plugins:</strong></p><ul style="margin-left: 1em;">';
+    echo '<p><strong>' . esc_html__('Plugins recomendados:', 'underfloripa') . '</strong></p><ul style="margin-left: 1em;">';
 
     foreach ($plugins as $name => $url) {
         echo "<li><a href='{$url}' target='_blank'>{$name}</a></li>";

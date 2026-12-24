@@ -9,8 +9,8 @@ class Latest_Posts_Widget extends WP_Widget
     {
         parent::__construct(
             'latest_posts_widget',
-            __('Latest Posts (Custom)', 'your-textdomain'),
-            ['description' => __('Displays the latest 10 posts with thumbnail, category, and title.', 'your-textdomain')]
+            __('UF: Últimas publicações', 'underfloripa'),
+            ['description' => __('Mostra os 5 posts mais recentes com miniatura, categoria e título.', 'underfloripa')]
         );
     }
 

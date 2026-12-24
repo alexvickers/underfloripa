@@ -53,7 +53,7 @@
                         <?php get_template_part('template-parts/content', $uf_is_news ? 'news-item' : (has_category('resenhas') ? 'resenha' : 'ajax')); // Same as "load more". ?>
                     <?php endwhile; ?>
                 <?php elseif (! $wp_query->post_count) : ?>
-                    <p><?php esc_html_e('No posts found.', 'underfloripa'); ?></p>
+                    <p><?php esc_html_e('Nenhum post encontrado.', 'underfloripa'); ?></p>
                 <?php endif; ?>
 
             </div><!-- #posts-container -->

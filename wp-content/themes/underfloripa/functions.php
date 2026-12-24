@@ -16,8 +16,8 @@ function underfloripa_setup() {
 	add_theme_support('title-tag');
 
 	register_nav_menus([
-		'main_menu'   => 'Main Menu',
-		'footer_menu' => 'Footer Menu',
+		'main_menu'   => __('Menu principal', 'underfloripa'),
+		'footer_menu' => __('Menu do rodapé', 'underfloripa'),
 	]);
 }
 add_action('after_setup_theme', 'underfloripa_setup');
@@ -142,9 +142,9 @@ add_action('wp_footer', 'my_custom_footer_scripts', 100);
 // Added sidebar
 function underfloripa_register_sidebars() {
 	register_sidebar([
-		'name'          => 'Primary Sidebar',
+		'name'          => __('Barra lateral principal', 'underfloripa'),
 		'id'            => 'primary-sidebar',
-		'description'   => 'Main sidebar on the right side',
+		'description'   => __('Barra lateral à direita do conteúdo.', 'underfloripa'),
 		'before_widget' => '<div class="widget %2$s">',
 		'after_widget'  => '</div>',
 		'before_title'  => '<h4 class="widget-title">',

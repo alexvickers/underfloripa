@@ -18,7 +18,7 @@ $formatted_mark = uf_format_album_score(get_field('mark'));
 // it still renders, so the block stays visible and clickable.
 if ($artist_name === '' && $album_name === '' && $formatted_mark === '') {
     if ($is_preview) {
-        echo '<div class="album-review-block"><p>Preencha os detalhes do álbum na barra lateral.</p></div>';
+        echo '<div class="album-review-block"><p>' . esc_html__('Preencha os detalhes do álbum na barra lateral.', 'underfloripa') . '</p></div>';
     }
     return;
 }
