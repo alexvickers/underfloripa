@@ -15,7 +15,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Fixed
 
-- **Share**: the **WhatsApp** link in the posts list lost the message's line breaks (`esc_url()` deletes encoded newlines), so the title, summary and link arrived glued together and WhatsApp showed no link preview. Version 1.0.1. (#PRNUM)
+- **Share**: the **WhatsApp** link in the posts list lost the message's line breaks (`esc_url()` deletes encoded newlines), so the title, summary and link arrived glued together and WhatsApp showed no link preview. Version 1.0.1. (#103)
 
 ## [Events 1.11.3] - 2026-12-22
 
