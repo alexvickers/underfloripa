@@ -25,21 +25,7 @@ get_header(); ?>
 							</nav>
 						<?php endif; ?>
 
-						<div class="lazy-google-ad responsive-ad"
-							data-ad-client="ca-pub-2855642712528671"
-							data-ad-slot="8848643347">
-							<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-								crossorigin="anonymous"></script>
-							<ins class="adsbygoogle"
-								style="display:block;"
-								data-ad-client="ca-pub-2855642712528671"
-								data-ad-slot="8848643347"
-								data-ad-format="auto"
-								data-full-width-responsive="true"></ins>
-							<script>
-								(adsbygoogle = window.adsbygoogle || []).push({});
-							</script>
-						</div>
+						<?php uf_the_ad('8848643347'); ?>
 
 						<h1 class="entry-title">
 							<?php
@@ -140,41 +126,20 @@ get_header(); ?>
 					<?php get_template_part('template-parts/author-bio', 'box'); ?>
 				</article>
 
-				<div class="lazy-google-ad responsive-ad"
-					data-ad-client="ca-pub-2855642712528671"
-					data-ad-slot="1234567890">
-					<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-						crossorigin="anonymous"></script>
-					<ins class="adsbygoogle"
-						style="display:block; text-align:center;"
-						data-ad-layout="in-article"
-						data-ad-format="fluid"
-						data-ad-client="ca-pub-2855642712528671"
-						data-ad-slot="3442625715"></ins>
-					<script>
-						(adsbygoogle = window.adsbygoogle || []).push({});
-					</script>
-				</div>
+				<?php uf_the_ad('3442625715', [
+					'style' => 'display:block; text-align:center;',
+					'data'  => [
+						'ad-layout' => 'in-article',
+						'ad-format' => 'fluid',
+					],
+				]); ?>
 
 				<?php echo uf_get_related_posts_block(get_post()); ?>
 
 		<?php endwhile;
 		endif; ?>
 
-		<div class="lazy-google-ad responsive-ad"
-			data-ad-client="ca-pub-2855642712528671"
-			data-ad-slot="1234567890">
-			<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-				crossorigin="anonymous"></script>
-			<ins class="adsbygoogle"
-				style="display:block"
-				data-ad-format="autorelaxed"
-				data-ad-client="ca-pub-2855642712528671"
-				data-ad-slot="2638856769"></ins>
-			<script>
-				(adsbygoogle = window.adsbygoogle || []).push({});
-			</script>
-		</div>
+		<?php uf_the_ad('2638856769', ['data' => ['ad-format' => 'autorelaxed']]); ?>
 
 	</main>
 

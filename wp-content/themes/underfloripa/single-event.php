@@ -17,21 +17,7 @@ get_header();
 				</nav>
 			<?php endif; ?>
 
-			<div class="lazy-google-ad responsive-ad"
-				data-ad-client="ca-pub-2855642712528671"
-				data-ad-slot="8848643347">
-				<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-					crossorigin="anonymous"></script>
-				<ins class="adsbygoogle"
-					style="display:block;"
-					data-ad-client="ca-pub-2855642712528671"
-					data-ad-slot="8848643347"
-					data-ad-format="auto"
-					data-full-width-responsive="true"></ins>
-				<script>
-					(adsbygoogle = window.adsbygoogle || []).push({});
-				</script>
-			</div>
+			<?php uf_the_ad('8848643347'); ?>
 		</header>
 
 		<?php while (have_posts()) : the_post(); ?>
@@ -134,20 +120,7 @@ get_header();
 			<?php endif; ?>
 		<?php endwhile; ?>
 
-		<div class="lazy-google-ad responsive-ad"
-			data-ad-client="ca-pub-2855642712528671"
-			data-ad-slot="4725172745">
-			<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-				crossorigin="anonymous"></script>
-			<ins class="adsbygoogle"
-				style="display:block"
-				data-ad-format="autorelaxed"
-				data-ad-client="ca-pub-2855642712528671"
-				data-ad-slot="4725172745"></ins>
-			<script>
-				(adsbygoogle = window.adsbygoogle || []).push({});
-			</script>
-		</div>
+		<?php uf_the_ad('4725172745', ['data' => ['ad-format' => 'autorelaxed']]); ?>
 
 	</main>
 

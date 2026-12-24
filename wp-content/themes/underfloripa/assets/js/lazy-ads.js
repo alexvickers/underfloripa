@@ -1,48 +1,65 @@
+// Requests each theme ad (uf_the_ad() in inc/ads.php) only when its box comes
+// near the screen. Boxes hidden with CSS, like the header banner on phones,
+// never request an ad.
 document.addEventListener("DOMContentLoaded", function () {
-  const ads = document.querySelectorAll(".lazy-google-ad");
+  const boxes = document.querySelectorAll(".lazy-google-ad");
+  if (!boxes.length) return;
 
-  const observer = new IntersectionObserver(
-    (entries) => {
-      entries.forEach((entry) => {
-        if (entry.isIntersecting) {
-          const container = entry.target;
+  // Site Kit and the sidebar ads usually load Google's library already.
+  function loadLibrary(client) {
+    if (
+      document.querySelector(
+        'script[src*="adsbygoogle.js"], script[data-cmplz-src*="adsbygoogle.js"]'
+      )
+    ) {
+      return;
+    }
+    const script = document.createElement("script");
+    script.async = true;
+    script.crossOrigin = "anonymous";
+    script.src =
+      "https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=" +
+      client;
+    document.head.appendChild(script);
+  }
 
-          // Skip header ad on mobile
-          if (
-            container.classList.contains("header-ad") &&
-            window.innerWidth < 768
-          ) {
-            observer.unobserve(container);
-            return;
-          }
+  function requestAd(box) {
+    const ad = box.querySelector("ins");
+    if (!ad || ad.classList.contains("adsbygoogle")) return;
 
-          if (!container.hasChildNodes()) {
-            const ins = document.createElement("ins");
-            ins.className = "adsbygoogle";
-            ins.style.display = "block";
+    // Google fills the first unfilled .adsbygoogle on the page, so the class is
+    // added only now, right before the request.
+    ad.classList.add("adsbygoogle");
+    loadLibrary(ad.dataset.adClient);
+    (window.adsbygoogle = window.adsbygoogle || []).push({});
+  }
 
-            // Header ad fixed size
-            if (container.classList.contains("header-ad")) {
-              ins.style.width = container.style.width;
-              ins.style.height = container.style.height;
-            } else {
-              ins.style.width = "100%";
-              ins.style.height = "100%";
-            }
+  let started = false;
+  function start() {
+    if (started) return;
+    started = true;
 
-            ins.setAttribute("data-ad-client", container.dataset.adClient);
-            ins.setAttribute("data-ad-slot", container.dataset.adSlot);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach((entry) => {
+          if (!entry.isIntersecting) return;
+          observer.unobserve(entry.target);
+          requestAd(entry.target);
+        });
+      },
+      { rootMargin: "600px 0px" }
+    );
+    boxes.forEach((box) => observer.observe(box));
+  }
 
-            container.appendChild(ins);
-            (adsbygoogle = window.adsbygoogle || []).push({});
-          }
-
-          observer.unobserve(container);
-        }
-      });
-    },
-    { threshold: 0.1 }
-  );
-
-  ads.forEach((ad) => observer.observe(ad));
+  // main.css loads without blocking the page (media="print" until it arrives).
+  // Before it applies, positions are wrong and the header banner is visible on
+  // phones, so wait for it.
+  const css = document.getElementById("underfloripa-main-css");
+  if (css && css.media === "print") {
+    css.addEventListener("load", start);
+    window.addEventListener("load", start);
+  } else {
+    start();
+  }
 });

@@ -45,20 +45,11 @@ if (! defined('ABSPATH')) {
 				<?php } ?>
 			</a>
 
-			<div class="lazy-google-ad header-ad header-right"
-				data-ad-client="ca-pub-2855642712528671"
-				data-ad-slot="5367126541">
-				<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-					crossorigin="anonymous"></script>
-				<!-- Under Floripa 2025 - Header -->
-				<ins class="adsbygoogle"
-					style="display:inline-block;width:728px;height:90px"
-					data-ad-client="ca-pub-2855642712528671"
-					data-ad-slot="5367126541"></ins>
-				<script>
-					(adsbygoogle = window.adsbygoogle || []).push({});
-				</script>
-			</div>
+			<?php uf_the_ad('5367126541', [
+				'class' => 'header-ad header-right',
+				'style' => 'display:inline-block;width:728px;height:90px',
+				'data'  => [],
+			]); // AdSense: Under Floripa 2025 - Header ?>
 		</div>
 		</div>
 		<div class="<?php echo (wp_date('n') == 6) ? 'site-pride-bar' : 'site-accent-bar'; ?>"></div>

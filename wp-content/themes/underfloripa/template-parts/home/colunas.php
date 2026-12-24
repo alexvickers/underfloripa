@@ -5,22 +5,7 @@ if (! defined('ABSPATH')) {
 }
 ?>
 
-<div class="lazy-google-ad responsive-ad"
-	data-ad-client="ca-pub-2855642712528671"
-	data-ad-slot="1234567890">
-	<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-2855642712528671"
-		crossorigin="anonymous"></script>
-	<!-- Under Floripa 2025 - Colunas -->
-	<ins class="adsbygoogle"
-		style="display:block"
-		data-ad-client="ca-pub-2855642712528671"
-		data-ad-slot="8767918142"
-		data-ad-format="auto"
-		data-full-width-responsive="true"></ins>
-	<script>
-		(adsbygoogle = window.adsbygoogle || []).push({});
-	</script>
-</div>
+<?php uf_the_ad('8767918142'); // AdSense: Under Floripa 2025 - Colunas ?>
 
 <section class="home-section colunas-grid">
 	<div class="title">
