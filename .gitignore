@@ -29,6 +29,7 @@ wp-content/plugins/*
 !wp-content/plugins/underfloripa-events/
 !wp-content/plugins/under-floripa-revisor/
 !wp-content/plugins/underfloripa-share/
+!wp-content/plugins/underfloripa-editorial/
 
 # Ignore all themes
 /wp-content/themes/*
