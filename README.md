@@ -10,13 +10,14 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.11.4 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.3.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.0.1 |
+| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.0.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
 
 ## Requirements
 
 - WordPress
-- [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin)
+- [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin). The Editorial Desk plugin needs the PRO edition, for its attachments repeater.
 - [Rank Math SEO](https://rankmath.com/), the free plugin (breadcrumbs, titles, meta descriptions, sitemaps and the JSON-LD that the theme and events plugin add to). Rank Math PRO is not needed: the theme has its own Google News sitemap.
 - The events plugin's import uses the Revisor Under Floripa plugin's Claude setup (see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#requirements))
 
@@ -26,6 +27,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 
 - **Theme and Underfloripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin; see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#deploying)).
 - **Compartilhar Under Floripa**: zip the whole `underfloripa-share` folder and upload it in Plugins › Adicionar novo › Enviar plugin (first time: activate it).
+- **Editorial Desk**: the same, with the `underfloripa-editorial` folder. Activating it schedules the nightly priority refresh.
 - **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the plugin's section), because `vendor/` is not in git.
 - After uploading, open the home page, a post, `/agenda` and the admin to check that nothing broke.
 
@@ -93,6 +95,19 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 
 **Files**: `underfloripa-share.php` (bootstrap), `includes/message.php` (message and link), `includes/admin.php` (REST field `uf_whatsapp_share` for editors, editor assets, row action), `assets/editor.js` and `assets/editor.css` (the editor panels, plain JS).
 
+### Editorial Desk
+
+The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, one PHP file, no build step). One **Editorial Desk** menu with two tabs. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk). Requires ACF PRO.
+
+- **Reviews** (`ed_album`): albums to review, with artist, album name, link (Spotify, Bandcamp or Google Drive) and optional release notes. The title "Artist – Album" is made from the fields. The author is who picked the album.
+- **Stories** (`ed_story`): story ideas with a suggested title, text, category, priority (1 to 5), deadline, a **Done** switch and attachments (files or links). The list opens with the most urgent first: late stories (shown as "0 · Late"), then 1 to 5, then done; oldest first within a level.
+- **Who can do what**: anyone who can write posts can add items and sees everyone's in both lists; opening or changing someone else's needs the Editor role. Only editors and administrators see and set priority and deadline. Contributors' items are saved as pending, and they can add links but not upload files.
+- **Sort value**: `_ed_rank` (0 late, 1 to 5, 99 done) is saved with each story and refreshed every night at 00:05 by the `uf_editorial_refresh_priorities` cron event.
+- Uploaded attachments go to the media library and have a public address, so unreleased music should be a private link.
+- Story ideas use the site's categories but are left out of each category's post count.
+- **Language**: labels follow each person's WordPress profile language (Usuários › Perfil › Idioma). They are English in the code, with Brazilian Portuguese ("Redação", with the tabs Resenhas and Pautas) in `languages/`. When a label changes, update the `.po` and rebuild the `.mo` with `msgfmt` (command at the top of the `.po`).
+- The fields are registered in PHP in the plugin, not in `acf-json/`, so they are not editable in the ACF admin.
+
 ### Revisor Under Floripa
 
 AI proofreading in the block editor (`wp-content/plugins/under-floripa-revisor`), using the Claude API through the official Anthropic PHP SDK. Requires PHP 8.1+ and WordPress 6.3+.
@@ -129,7 +144,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-21):** theme 1.21.0, Events 1.11.4, Revisor 1.3.0 and Compartilhar Under Floripa 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-23):** theme 1.20.1, Events 1.11.4, Revisor 1.3.0, Compartilhar Under Floripa 1.0.1 and Editorial Desk 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 

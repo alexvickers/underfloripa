@@ -1,0 +1,169 @@
+# Brazilian Portuguese labels for Editorial Desk.
+# After a change, rebuild the .mo: msgfmt -o underfloripa-editorial-pt_BR.mo underfloripa-editorial-pt_BR.po
+msgid ""
+msgstr ""
+"Project-Id-Version: Editorial Desk\n"
+"Language: pt_BR\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=2; plural=(n > 1);\n"
+
+msgid "Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs."
+msgstr "Fila de álbuns para resenhar e pautas por prioridade (com anexos) para a equipe editorial, em duas abas."
+
+msgid "Albums to review"
+msgstr "Álbuns para resenhar"
+
+msgid "Album"
+msgstr "Álbum"
+
+msgid "Editorial Desk"
+msgstr "Redação"
+
+msgid "Reviews"
+msgstr "Resenhas"
+
+msgid "Add album"
+msgstr "Adicionar álbum"
+
+msgid "Edit album"
+msgstr "Editar álbum"
+
+msgid "Search albums"
+msgstr "Buscar álbuns"
+
+msgid "No albums yet."
+msgstr "Nenhum álbum ainda."
+
+msgid "Nothing in the trash."
+msgstr "Nada na lixeira."
+
+msgid "Story ideas"
+msgstr "Pautas"
+
+msgid "Story idea"
+msgstr "Pauta"
+
+msgid "Stories"
+msgstr "Pautas"
+
+msgid "Add story idea"
+msgstr "Adicionar pauta"
+
+msgid "Edit story idea"
+msgstr "Editar pauta"
+
+msgid "Search story ideas"
+msgstr "Buscar pautas"
+
+msgid "No story ideas yet."
+msgstr "Nenhuma pauta ainda."
+
+msgid "this plugin needs Advanced Custom Fields PRO to be active."
+msgstr "este plugin precisa do Advanced Custom Fields PRO ativo."
+
+msgid "Artist"
+msgstr "Artista"
+
+msgid "Album name"
+msgstr "Nome do álbum"
+
+msgid "Link"
+msgstr "Link"
+
+msgid "Spotify, Bandcamp or Google Drive."
+msgstr "Spotify, Bandcamp ou Google Drive."
+
+msgid "Release notes"
+msgstr "Informações do lançamento"
+
+msgid "Optional. Paste the press release or any notes."
+msgstr "Opcional. Cole o release ou qualquer anotação."
+
+msgid "Priority and attachments"
+msgstr "Prioridade e anexos"
+
+msgid "Priority"
+msgstr "Prioridade"
+
+msgid "1 – Top priority"
+msgstr "1 – Prioridade máxima"
+
+msgid "2 – High"
+msgstr "2 – Alta"
+
+msgid "3 – Normal"
+msgstr "3 – Normal"
+
+msgid "4 – Low"
+msgstr "4 – Baixa"
+
+msgid "5 – Whenever"
+msgstr "5 – Quando der"
+
+msgid "Editors only. Becomes 0 automatically when the deadline passes."
+msgstr "Só para editores. Vira 0 automaticamente quando o prazo passa."
+
+msgid "Deadline"
+msgstr "Prazo"
+
+msgid "Optional. If it passes and the story is not done, priority drops to 0."
+msgstr "Opcional. Se o prazo passar e a pauta não estiver concluída, a prioridade vira 0."
+
+msgid "Done"
+msgstr "Concluída"
+
+msgid "Published or no longer needed"
+msgstr "Já publicada ou não é mais necessária"
+
+msgid "Attachments"
+msgstr "Anexos"
+
+msgid "Add attachment"
+msgstr "Adicionar anexo"
+
+msgid "Uploaded files get a public address in the media library. For unreleased music, use a private link instead."
+msgstr "Arquivos enviados ganham um endereço público na biblioteca de mídia. Para músicas ainda não lançadas, use um link privado."
+
+msgid "Label"
+msgstr "Nome"
+
+msgid "e.g. Press kit, Promo photo, Audio"
+msgstr "Ex.: press kit, foto de divulgação, áudio"
+
+msgid "File"
+msgstr "Arquivo"
+
+msgid "Or link"
+msgstr "Ou link"
+
+msgid "Artist – Album"
+msgstr "Artista – Álbum"
+
+msgid "Picked by"
+msgstr "Escolhido por"
+
+msgid "Added"
+msgstr "Adicionado em"
+
+msgid "Open"
+msgstr "Abrir"
+
+msgid "Suggested title"
+msgstr "Título sugerido"
+
+msgid "Category"
+msgstr "Categoria"
+
+msgid "Files"
+msgstr "Arquivos"
+
+msgid "Added by"
+msgstr "Adicionada por"
+
+msgid "0 · Late"
+msgstr "0 · Atrasada"
+
+msgid "Table ordered by priority."
+msgstr "Tabela ordenada por prioridade."
