@@ -9,7 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Editorial**: new Editorial Desk plugin, a to-do list for the team in the admin with two tabs: **Reviews** (albums to review, with link and release notes) and **Stories** (story ideas with priority, deadline, category and attachments, most urgent first). Needs ACF PRO. Version 1.0.0. (#PRNUM)
+- **Editorial**: new Editorial Desk plugin, a to-do list for the team in the admin with two tabs: **Reviews** (albums to review, with link and release notes) and **Stories** (story ideas with priority, deadline, category and attachments, most urgent first). Needs ACF PRO. Version 1.0.0. (#104)
 
 ### Changed
 
