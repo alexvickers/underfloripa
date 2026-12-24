@@ -189,13 +189,16 @@ function uf_ajax_load_more_posts()
 		if ($author_id) $args['author'] = $author_id;
 	}
 
+	// News categories use the same compact items as Notícias (archive.php).
+	$is_news_list = $is_noticias || (! empty($args['cat']) && uf_is_noticias_filter_category($args['cat']));
+
 	$query = new WP_Query($args);
 
 	if ($query->have_posts()) {
 		while ($query->have_posts()) {
 			$query->the_post();
 
-			if ($is_noticias) {
+			if ($is_news_list) {
 				get_template_part('template-parts/content', 'news-item');
 			} elseif (has_category('resenhas')) {
 				get_template_part('template-parts/content', 'resenha');

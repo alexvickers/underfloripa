@@ -74,3 +74,23 @@ $breakpoints: (
   letter-spacing: -0.5px;
   text-transform: uppercase;
 }
+
+// =========================================
+// Mixin: uf-category-label
+// Category name as small pink text, for lists and card grids. The solid pink
+// pill is kept for the Destaques and the home page's lead story.
+// =========================================
+@mixin uf-category-label {
+  display: inline-block;
+  font-size: $fs-xs;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: $color-accent;
+
+  &:hover,
+  &:focus-visible {
+    color: $color-purple;
+  }
+}

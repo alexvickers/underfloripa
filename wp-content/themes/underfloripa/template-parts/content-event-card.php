@@ -36,9 +36,6 @@ $place = implode(' · ', array_filter([$venue_name, $venue_city]));
 
 <article id="post-<?php the_ID(); ?>" <?php post_class(['archive-post', 'post-fade-in', 'event-card', $is_past ? 'event-card--past' : '']); ?>>
     <div class="featured-img">
-        <span class="archive-categories">
-            <a class="button" href="<?php echo esc_url(get_post_type_archive_link('event')); ?>">Agenda</a>
-        </span>
         <a href="<?php echo esc_url($event_link); ?>" class="archive-post-thumbnail event-card__poster">
             <?php if (has_post_thumbnail()) :
                 the_post_thumbnail('medium_large', ['alt' => get_the_title()]);
@@ -49,6 +46,9 @@ $place = implode(' · ', array_filter([$venue_name, $venue_city]));
     </div>
 
     <div class="archive-post-content">
+        <div class="archive-categories">
+            <a class="news-category" href="<?php echo esc_url(get_post_type_archive_link('event')); ?>">Agenda</a>
+        </div>
         <h2 class="archive-post-title">
             <a href="<?php echo esc_url($event_link); ?>"><?php the_title(); ?><?php if ($tour) echo ' – ' . esc_html($tour); ?></a>
         </h2>

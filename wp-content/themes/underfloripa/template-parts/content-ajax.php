@@ -11,16 +11,6 @@ if (! defined('ABSPATH')) {
     itemtype="https://schema.org/Article">
 
     <div class="featured-img">
-        <span class="archive-categories">
-            <?php
-            $categories = get_the_category();
-            if ($categories) {
-                foreach ($categories as $cat) {
-                    echo '<a class="button" href="' . esc_url(get_category_link($cat->term_id)) . '">' . esc_html($cat->name) . '</a> ';
-                }
-            }
-            ?>
-        </span>
         <?php if (has_post_thumbnail()) : ?>
             <a href="<?php the_permalink(); ?>" class="archive-post-thumbnail" itemprop="url">
                 <?php the_post_thumbnail('medium_large', ['itemprop' => 'image', 'alt' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async']); ?>
@@ -29,6 +19,11 @@ if (! defined('ABSPATH')) {
     </div>
 
     <div class="archive-post-content">
+        <div class="archive-categories">
+            <?php foreach (get_the_category() as $cat) : ?>
+                <a class="news-category" href="<?php echo esc_url(get_category_link($cat->term_id)); ?>"><?php echo esc_html($cat->name); ?></a>
+            <?php endforeach; ?>
+        </div>
         <h2 class="archive-post-title" itemprop="headline">
             <a href="<?php the_permalink(); ?>" itemprop="url"><?php the_title(); ?></a>
         </h2>

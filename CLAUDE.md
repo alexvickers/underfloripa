@@ -47,6 +47,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - The agenda widget adapts in the browser because pages are cached: the picked city lives in `localStorage`, and the "Perto de mim" location is asked only on a button press and never stored or sent to the site (#74).
 - Rank Math PRO is dropped (2026-12-21): use only the free plugin's features; the Google News sitemap is the theme's own (`inc/news-sitemap.php`).
 - No photo credit field and no visible tag lists on posts (2026-12-21).
+- Pink is the brand's flare (it's punk, flashy and contrasts with the dark tones on Instagram): keep it plain pink, no gradient bar, and don't tone it down. Solid pink labels only on the Destaques and the home lead story; elsewhere use the `uf-category-label` mixin (2026-12-24).
 - Performance first: prefer CSS-only solutions and add JavaScript only when there is no other way (swipeable Destaques is pure CSS scroll-snap).
 - Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
 

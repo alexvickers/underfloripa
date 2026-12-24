@@ -8,12 +8,7 @@
 }
 
 .site-accent-bar {
-	background: linear-gradient(90deg,
-			$color-accent,
-			$color-purple,
-			$color-blue,
-			$color-orange,
-			$color-accent );
+	background: $color-accent;
 }
 
 .site-pride-bar {
