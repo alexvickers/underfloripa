@@ -37,6 +37,7 @@
                 <?php if (have_posts()) : ?>
                     <?php while (have_posts()) : the_post(); ?>
                         <?php get_template_part('template-parts/content', $uf_is_news ? 'news-item' : (has_category('resenhas') ? 'resenha' : 'ajax')); // Same as "load more". ?>
+                        <?php uf_the_listing_ad($wp_query); ?>
                     <?php endwhile; ?>
                 <?php elseif (! $wp_query->post_count) : ?>
                     <p><?php esc_html_e('Nenhum post encontrado.', 'underfloripa'); ?></p>

@@ -36,6 +36,7 @@ get_header(); ?>
             if ($query->have_posts()) :
                 while ($query->have_posts()) : $query->the_post();
                     get_template_part('template-parts/content', 'resenha');
+                    uf_the_listing_ad($query);
                 endwhile;
             else :
                 echo '<p>Nenhuma resenha encontrada.</p>';

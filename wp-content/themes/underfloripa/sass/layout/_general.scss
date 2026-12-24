@@ -60,3 +60,19 @@ body {
 	overflow: hidden;
 	margin-bottom: 3rem;
 }
+
+// Between two stories of a listing or two dates of the agenda (inc/ads.php):
+// a full row in the card grids.
+.list-ad {
+	grid-column: 1 / -1;
+	margin: 1.5rem 0;
+
+	#posts-container.archive-posts:not(.news-list) > & {
+		margin: 0; // the grid's gap sets the space
+	}
+}
+
+// Google had no ad for the box: leave no gap.
+.lazy-google-ad:has(> ins[data-ad-status="unfilled"]) {
+	display: none;
+}

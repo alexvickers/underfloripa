@@ -25,8 +25,6 @@ get_header(); ?>
 							</nav>
 						<?php endif; ?>
 
-						<?php uf_the_ad('8848643347'); ?>
-
 						<h1 class="entry-title">
 							<?php
 							// Album reviews: "Artist – Album (Year)" in house style

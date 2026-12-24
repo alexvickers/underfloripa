@@ -41,6 +41,7 @@ get_header(); ?>
                     <?php
                     while ($noticias_query->have_posts()) : $noticias_query->the_post();
                         get_template_part('template-parts/content', 'news-item'); // Same as "load more".
+                        uf_the_listing_ad($noticias_query);
                     endwhile;
                     ?>
                 </div><!-- #posts-container -->

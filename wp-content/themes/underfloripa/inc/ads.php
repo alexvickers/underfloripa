@@ -54,3 +54,42 @@ function uf_the_ad($slot, $args = [])
 		$attributes // Escaped above.
 	);
 }
+
+/**
+ * Print the ad between two stories of a listing, inside the loop: after the
+ * sixth story (three full rows of cards), when at least two more follow. "Load
+ * more" doesn't call this, so a listing never gets a second one.
+ *
+ * @param WP_Query $query The listing's query.
+ */
+function uf_the_listing_ad($query)
+{
+	$shown = $query->current_post + 1;
+
+	if ($shown === 6 && $query->post_count - $shown >= 2) {
+		uf_the_ad('8848643347', ['class' => 'responsive-ad list-ad']);
+	}
+}
+
+/**
+ * The agenda date to print an ad after: the first one that brings the list to
+ * at least 10 shows, when at least 5 more follow.
+ *
+ * @param array $days Shows by date, from uf_get_events_by_date().
+ * @return string Date (Ymd), or '' for no ad.
+ */
+function uf_get_agenda_ad_date($days)
+{
+	$left  = array_sum(array_map('count', $days));
+	$shown = 0;
+
+	foreach ($days as $date => $day_events) {
+		$shown += count($day_events);
+		$left  -= count($day_events);
+		if ($shown >= 10) {
+			return $left >= 5 ? (string) $date : '';
+		}
+	}
+
+	return '';
+}
