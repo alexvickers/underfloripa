@@ -96,7 +96,7 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 
 ### Editorial Desk
 
-The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, one file, no build step). One **Editorial Desk** menu with two tabs. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk). Requires ACF PRO.
+The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, one PHP file, no build step). One **Editorial Desk** menu with two tabs. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk). Requires ACF PRO.
 
 - **Reviews** (`ed_album`): albums to review, with artist, album name, link (Spotify, Bandcamp or Google Drive) and optional release notes. The title "Artist – Album" is made from the fields. The author is who picked the album.
 - **Stories** (`ed_story`): story ideas with a suggested title, text, category, priority (1 to 5), deadline, a **Done** switch and attachments (files or links). The list opens with the most urgent first: late stories (shown as "0 · Late"), then 1 to 5, then done; oldest first within a level.
@@ -104,6 +104,7 @@ The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-e
 - **Sort value**: `_ed_rank` (0 late, 1 to 5, 99 done) is saved with each story and refreshed every night at 00:05 by the `uf_editorial_refresh_priorities` cron event.
 - Uploaded attachments go to the media library and have a public address, so unreleased music should be a private link.
 - Story ideas use the site's categories but are left out of each category's post count.
+- **Language**: labels follow each person's WordPress profile language (Usuários › Perfil › Idioma). They are English in the code, with Brazilian Portuguese ("Redação", with the tabs Resenhas and Pautas) in `languages/`. When a label changes, update the `.po` and rebuild the `.mo` with `msgfmt` (command at the top of the `.po`).
 - The fields are registered in PHP in the plugin, not in `acf-json/`, so they are not editable in the ACF admin.
 
 ### Revisor Under Floripa

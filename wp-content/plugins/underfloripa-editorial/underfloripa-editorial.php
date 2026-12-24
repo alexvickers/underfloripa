@@ -8,6 +8,7 @@
  * Author:            Under Floripa
  * License:           GPL-2.0-or-later
  * Text Domain:       underfloripa-editorial
+ * Domain Path:       /languages
  *
  * Requires Advanced Custom Fields PRO (the attachments repeater).
  */
@@ -24,6 +25,8 @@ final class UF_Editorial_Desk {
 	const CRON  = 'uf_editorial_refresh_priorities';
 
 	public static function init() {
+		// Priority 0: before the post types, and before ACF loads the fields (init, 5).
+		add_action( 'init', [ __CLASS__, 'load_translations' ], 0 );
 		add_action( 'init', [ __CLASS__, 'register' ] );
 		add_action( 'init', [ __CLASS__, 'exclude_stories_from_category_count' ], 20 );
 		add_action( 'acf/init', [ __CLASS__, 'fields' ] );
@@ -58,6 +61,12 @@ final class UF_Editorial_Desk {
 		add_action( 'manage_' . self::ALBUM . '_posts_custom_column', [ __CLASS__, 'album_column_content' ], 10, 2 );
 	}
 
+	// Labels are English in the code, with Brazilian Portuguese in languages/.
+	// Each person sees the language of their own WordPress profile.
+	public static function load_translations() {
+		load_plugin_textdomain( 'underfloripa-editorial', false, dirname( plugin_basename( __FILE__ ) ) . '/languages' );
+	}
+
 	/* ---------------------------------------------------------------
 	 * Activation
 	 * ------------------------------------------------------------- */
@@ -85,16 +94,16 @@ final class UF_Editorial_Desk {
 	public static function register() {
 		register_post_type( self::ALBUM, [
 			'labels'          => [
-				'name'               => 'Albums to review',
-				'singular_name'      => 'Album',
-				'menu_name'          => 'Editorial Desk',
-				'all_items'          => 'Reviews',
-				'add_new'            => 'Add album',
-				'add_new_item'       => 'Add album',
-				'edit_item'          => 'Edit album',
-				'search_items'       => 'Search albums',
-				'not_found'          => 'No albums yet.',
-				'not_found_in_trash' => 'Nothing in the trash.',
+				'name'               => __( 'Albums to review', 'underfloripa-editorial' ),
+				'singular_name'      => __( 'Album', 'underfloripa-editorial' ),
+				'menu_name'          => __( 'Editorial Desk', 'underfloripa-editorial' ),
+				'all_items'          => __( 'Reviews', 'underfloripa-editorial' ),
+				'add_new'            => __( 'Add album', 'underfloripa-editorial' ),
+				'add_new_item'       => __( 'Add album', 'underfloripa-editorial' ),
+				'edit_item'          => __( 'Edit album', 'underfloripa-editorial' ),
+				'search_items'       => __( 'Search albums', 'underfloripa-editorial' ),
+				'not_found'          => __( 'No albums yet.', 'underfloripa-editorial' ),
+				'not_found_in_trash' => __( 'Nothing in the trash.', 'underfloripa-editorial' ),
 			],
 			'public'          => false,
 			'show_ui'         => true,
@@ -107,15 +116,15 @@ final class UF_Editorial_Desk {
 
 		register_post_type( self::STORY, [
 			'labels'          => [
-				'name'               => 'Story ideas',
-				'singular_name'      => 'Story idea',
-				'all_items'          => 'Stories',
-				'add_new'            => 'Add story idea',
-				'add_new_item'       => 'Add story idea',
-				'edit_item'          => 'Edit story idea',
-				'search_items'       => 'Search story ideas',
-				'not_found'          => 'No story ideas yet.',
-				'not_found_in_trash' => 'Nothing in the trash.',
+				'name'               => __( 'Story ideas', 'underfloripa-editorial' ),
+				'singular_name'      => __( 'Story idea', 'underfloripa-editorial' ),
+				'all_items'          => __( 'Stories', 'underfloripa-editorial' ),
+				'add_new'            => __( 'Add story idea', 'underfloripa-editorial' ),
+				'add_new_item'       => __( 'Add story idea', 'underfloripa-editorial' ),
+				'edit_item'          => __( 'Edit story idea', 'underfloripa-editorial' ),
+				'search_items'       => __( 'Search story ideas', 'underfloripa-editorial' ),
+				'not_found'          => __( 'No story ideas yet.', 'underfloripa-editorial' ),
+				'not_found_in_trash' => __( 'Nothing in the trash.', 'underfloripa-editorial' ),
 			],
 			'public'          => false,
 			'show_ui'         => true,
@@ -152,14 +161,14 @@ final class UF_Editorial_Desk {
 	public static function tabs() {
 		$screen = get_current_screen();
 		$tabs   = [
-			self::ALBUM => 'Reviews',
-			self::STORY => 'Stories',
+			self::ALBUM => __( 'Reviews', 'underfloripa-editorial' ),
+			self::STORY => __( 'Stories', 'underfloripa-editorial' ),
 		];
 		if ( ! $screen || ! in_array( $screen->base, [ 'edit', 'post' ], true ) || ! isset( $tabs[ $screen->post_type ] ) ) {
 			return;
 		}
 
-		echo '<nav class="nav-tab-wrapper" style="margin:12px 20px 0 2px" aria-label="Editorial Desk">';
+		printf( '<nav class="nav-tab-wrapper" style="margin:12px 20px 0 2px" aria-label="%s">', esc_attr__( 'Editorial Desk', 'underfloripa-editorial' ) );
 		foreach ( $tabs as $type => $label ) {
 			$current = $type === $screen->post_type;
 			printf(
@@ -194,45 +203,49 @@ final class UF_Editorial_Desk {
 		if ( ! current_user_can( 'activate_plugins' ) ) {
 			return;
 		}
-		echo '<div class="notice notice-error"><p><strong>Editorial Desk</strong> needs Advanced Custom Fields PRO to be active.</p></div>';
+		printf(
+			'<div class="notice notice-error"><p><strong>%s</strong>: %s</p></div>',
+			esc_html__( 'Editorial Desk', 'underfloripa-editorial' ),
+			esc_html__( 'this plugin needs Advanced Custom Fields PRO to be active.', 'underfloripa-editorial' )
+		);
 	}
 
 	public static function fields() {
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_album',
-			'title'    => 'Album',
+			'title'    => __( 'Album', 'underfloripa-editorial' ),
 			'position' => 'acf_after_title',
 			'fields'   => [
 				[
 					'key'      => 'field_ed_artist',
-					'label'    => 'Artist',
+					'label'    => __( 'Artist', 'underfloripa-editorial' ),
 					'name'     => 'ed_artist',
 					'type'     => 'text',
 					'required' => 1,
 				],
 				[
 					'key'      => 'field_ed_album',
-					'label'    => 'Album name',
+					'label'    => __( 'Album name', 'underfloripa-editorial' ),
 					'name'     => 'ed_album',
 					'type'     => 'text',
 					'required' => 1,
 				],
 				[
 					'key'          => 'field_ed_link',
-					'label'        => 'Link',
+					'label'        => __( 'Link', 'underfloripa-editorial' ),
 					'name'         => 'ed_link',
 					'type'         => 'url',
 					'required'     => 1,
-					'instructions' => 'Spotify, Bandcamp or Google Drive.',
+					'instructions' => __( 'Spotify, Bandcamp or Google Drive.', 'underfloripa-editorial' ),
 				],
 				[
 					'key'          => 'field_ed_notes',
-					'label'        => 'Release notes',
+					'label'        => __( 'Release notes', 'underfloripa-editorial' ),
 					'name'         => 'ed_notes',
 					'type'         => 'wysiwyg',
 					'tabs'         => 'visual',
 					'media_upload' => 0,
-					'instructions' => 'Optional. Paste the press release or any notes.',
+					'instructions' => __( 'Optional. Paste the press release or any notes.', 'underfloripa-editorial' ),
 				],
 			],
 			'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::ALBUM ] ] ],
@@ -240,63 +253,63 @@ final class UF_Editorial_Desk {
 
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_story',
-			'title'    => 'Priority and attachments',
+			'title'    => __( 'Priority and attachments', 'underfloripa-editorial' ),
 			'position' => 'normal',
 			'fields'   => [
 				[
 					'key'           => 'field_ed_priority',
-					'label'         => 'Priority',
+					'label'         => __( 'Priority', 'underfloripa-editorial' ),
 					'name'          => 'ed_priority',
 					'type'          => 'select',
 					'default_value' => '3',
 					'allow_null'    => 0,
 					'choices'       => [
-						'1' => '1 – Top priority',
-						'2' => '2 – High',
-						'3' => '3 – Normal',
-						'4' => '4 – Low',
-						'5' => '5 – Whenever',
+						'1' => __( '1 – Top priority', 'underfloripa-editorial' ),
+						'2' => __( '2 – High', 'underfloripa-editorial' ),
+						'3' => __( '3 – Normal', 'underfloripa-editorial' ),
+						'4' => __( '4 – Low', 'underfloripa-editorial' ),
+						'5' => __( '5 – Whenever', 'underfloripa-editorial' ),
 					],
-					'instructions'  => 'Editors only. Becomes 0 automatically when the deadline passes.',
+					'instructions'  => __( 'Editors only. Becomes 0 automatically when the deadline passes.', 'underfloripa-editorial' ),
 				],
 				[
 					'key'            => 'field_ed_deadline',
-					'label'          => 'Deadline',
+					'label'          => __( 'Deadline', 'underfloripa-editorial' ),
 					'name'           => 'ed_deadline',
 					'type'           => 'date_picker',
 					'display_format' => 'd/m/Y',
 					'return_format'  => 'Ymd',
 					'first_day'      => 1,
-					'instructions'   => 'Optional. If it passes and the story is not done, priority drops to 0.',
+					'instructions'   => __( 'Optional. If it passes and the story is not done, priority drops to 0.', 'underfloripa-editorial' ),
 				],
 				[
 					'key'     => 'field_ed_done',
-					'label'   => 'Done',
+					'label'   => __( 'Done', 'underfloripa-editorial' ),
 					'name'    => 'ed_done',
 					'type'    => 'true_false',
 					'ui'      => 1,
-					'message' => 'Published or no longer needed',
+					'message' => __( 'Published or no longer needed', 'underfloripa-editorial' ),
 				],
 				[
 					'key'          => 'field_ed_materials',
-					'label'        => 'Attachments',
+					'label'        => __( 'Attachments', 'underfloripa-editorial' ),
 					'name'         => 'ed_materials',
 					'type'         => 'repeater',
 					'layout'       => 'row',
-					'button_label' => 'Add attachment',
+					'button_label' => __( 'Add attachment', 'underfloripa-editorial' ),
 					'collapsed'    => 'field_ed_mat_label',
-					'instructions' => 'Uploaded files get a public address in the media library. For unreleased music, use a private link instead.',
+					'instructions' => __( 'Uploaded files get a public address in the media library. For unreleased music, use a private link instead.', 'underfloripa-editorial' ),
 					'sub_fields'   => [
 						[
 							'key'          => 'field_ed_mat_label',
-							'label'        => 'Label',
+							'label'        => __( 'Label', 'underfloripa-editorial' ),
 							'name'         => 'label',
 							'type'         => 'text',
-							'instructions' => 'e.g. Press kit, Promo photo, Audio',
+							'instructions' => __( 'e.g. Press kit, Promo photo, Audio', 'underfloripa-editorial' ),
 						],
 						[
 							'key'           => 'field_ed_mat_file',
-							'label'         => 'File',
+							'label'         => __( 'File', 'underfloripa-editorial' ),
 							'name'          => 'file',
 							'type'          => 'file',
 							'return_format' => 'array',
@@ -304,7 +317,7 @@ final class UF_Editorial_Desk {
 						],
 						[
 							'key'   => 'field_ed_mat_link',
-							'label' => 'Or link',
+							'label' => __( 'Or link', 'underfloripa-editorial' ),
 							'name'  => 'link',
 							'type'  => 'url',
 						],
@@ -360,10 +373,10 @@ final class UF_Editorial_Desk {
 	public static function album_columns( $c ) {
 		return [
 			'cb'      => $c['cb'],
-			'title'   => 'Artist – Album',
-			'ed_link' => 'Link',
-			'author'  => 'Picked by',
-			'date'    => 'Added',
+			'title'   => __( 'Artist – Album', 'underfloripa-editorial' ),
+			'ed_link' => __( 'Link', 'underfloripa-editorial' ),
+			'author'  => __( 'Picked by', 'underfloripa-editorial' ),
+			'date'    => __( 'Added', 'underfloripa-editorial' ),
 		];
 	}
 
@@ -371,7 +384,7 @@ final class UF_Editorial_Desk {
 		if ( 'ed_link' === $col ) {
 			$url = get_post_meta( $id, 'ed_link', true );
 			if ( $url ) {
-				printf( '<a href="%s" target="_blank" rel="noopener">Open</a>', esc_url( $url ) );
+				printf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( $url ), esc_html__( 'Open', 'underfloripa-editorial' ) );
 			}
 		}
 	}
@@ -420,7 +433,7 @@ final class UF_Editorial_Desk {
 	 * ------------------------------------------------------------- */
 
 	public static function title_placeholder( $text, $post ) {
-		return self::STORY === $post->post_type ? 'Suggested title' : $text;
+		return self::STORY === $post->post_type ? __( 'Suggested title', 'underfloripa-editorial' ) : $text;
 	}
 
 	public static function story_columns( $c ) {
@@ -428,12 +441,12 @@ final class UF_Editorial_Desk {
 			'cb'                => $c['cb'],
 			// Title first: on phones WordPress shows only the first column, and
 			// anything placed before the title overlaps it.
-			'title'             => 'Suggested title',
-			'ed_rank'           => 'Priority',
-			'taxonomy-category' => 'Category',
-			'ed_deadline'       => 'Deadline',
-			'ed_files'          => 'Files',
-			'author'            => 'Added by',
+			'title'             => __( 'Suggested title', 'underfloripa-editorial' ),
+			'ed_rank'           => __( 'Priority', 'underfloripa-editorial' ),
+			'taxonomy-category' => __( 'Category', 'underfloripa-editorial' ),
+			'ed_deadline'       => __( 'Deadline', 'underfloripa-editorial' ),
+			'ed_files'          => __( 'Files', 'underfloripa-editorial' ),
+			'author'            => __( 'Added by', 'underfloripa-editorial' ),
 		];
 	}
 
@@ -451,9 +464,9 @@ final class UF_Editorial_Desk {
 			case 'ed_rank':
 				$r = self::calc( $id );
 				if ( 99 === $r ) {
-					echo self::badge( 'Done', '#646970' ); // phpcs:ignore WordPress.Security.EscapeOutput
+					echo self::badge( __( 'Done', 'underfloripa-editorial' ), '#646970' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				} elseif ( 0 === $r ) {
-					echo self::badge( '0 · Late', '#d63638' ); // phpcs:ignore WordPress.Security.EscapeOutput
+					echo self::badge( __( '0 · Late', 'underfloripa-editorial' ), '#d63638' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				} elseif ( $r <= 2 ) {
 					echo self::badge( (string) $r, '#dba617', '#1d2327' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				} else {
@@ -474,7 +487,7 @@ final class UF_Editorial_Desk {
 	}
 
 	public static function story_sortable( $c ) {
-		$c['ed_rank'] = [ 'ed_rank', false, 'Priority', 'Table ordered by priority.', 'asc' ];
+		$c['ed_rank'] = [ 'ed_rank', false, __( 'Priority', 'underfloripa-editorial' ), __( 'Table ordered by priority.', 'underfloripa-editorial' ), 'asc' ];
 		return $c;
 	}
 
