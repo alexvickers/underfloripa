@@ -16,6 +16,11 @@ Merged to `main`, not yet released as a new version.
 ### Added
 
 - **Events**: the event importer accepts Cheers event links (`cheers.com.br/evento/…`; date with year, address, city, age rating and banner image in the page's event data). Version 1.11.4. (#102)
+## [Share 1.0.1] - 2026-12-24
+
+### Fixed
+
+- **Share**: the **WhatsApp** link in the posts list lost the message's line breaks (`esc_url()` deletes encoded newlines), so the title, summary and link arrived glued together and WhatsApp showed no link preview. Version 1.0.1. (#103)
 
 ## [Events 1.11.3] - 2026-12-22
 
