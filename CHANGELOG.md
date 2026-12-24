@@ -19,12 +19,12 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Events**, **Revisor**, **Share**: admin texts in Portuguese and English: Portuguese by default, English for users whose WordPress profile language is English. Covers the menus, import box and its messages, event and venue fields, widget and block names (Events), the sidebar, settings page and errors (Revisor), and the WhatsApp panels and posts list link (Share). English texts are in each plugin's `languages/` folder. The public site stays in Portuguese. (#PRN)
+- **Events**, **Revisor**, **Share**: admin texts in Portuguese and English: Portuguese by default, English for users whose WordPress profile language is English. Covers the menus, import box and its messages, event and venue fields, widget and block names (Events), the sidebar, settings page and errors (Revisor), and the WhatsApp panels and posts list link (Share). English texts are in each plugin's `languages/` folder. The public site stays in Portuguese. (#108)
 
 ### Changed
 
-- **Events**: admin names that were only in English are Portuguese by default: Eventos, Locais, Cidades, "Evento passado", the "UF: Próximos eventos" widget, the "Detalhes do evento" block and the event fields ("Atrações", "Bandas de abertura", "Turnê"). Saved field groups and event data don't change. (#PRN)
-- **Revisor**, **Share**: require WordPress 6.5 (was 6.3), for the translation file format. (#PRN)
+- **Events**: admin names that were only in English are Portuguese by default: Eventos, Locais, Cidades, "Evento passado", the "UF: Próximos eventos" widget, the "Detalhes do evento" block and the event fields ("Atrações", "Bandas de abertura", "Turnê"). Saved field groups and event data don't change. (#108)
+- **Revisor**, **Share**: require WordPress 6.5 (was 6.3), for the translation file format. (#108)
 
 ## [Theme 1.22.1] - 2026-12-24
 
