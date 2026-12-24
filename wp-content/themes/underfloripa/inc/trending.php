@@ -298,7 +298,7 @@ function uf_trending_add_pin_box()
 		return;
 	}
 
-	add_meta_box('uf-destaques-pin', 'Destaques', 'uf_trending_render_pin_box', 'post', 'side', 'default');
+	add_meta_box('uf-destaques-pin', __('Destaques', 'underfloripa'), 'uf_trending_render_pin_box', 'post', 'side', 'default');
 }
 add_action('add_meta_boxes', 'uf_trending_add_pin_box');
 
@@ -316,23 +316,31 @@ function uf_trending_render_pin_box($post)
 	<p>
 		<label>
 			<input type="checkbox" name="uf_pin_destaque" value="1" <?php checked($active); ?>>
-			<?php echo esc_html(sprintf('Fixar em Destaques por %d dias', UF_TRENDING_PIN_DAYS)); ?>
+			<?php
+			/* translators: %d: number of days. */
+			echo esc_html(sprintf(__('Fixar em Destaques por %d dias', 'underfloripa'), UF_TRENDING_PIN_DAYS)); ?>
 		</label>
 	</p>
 	<?php if ($active) : ?>
 		<p class="description">
-			<?php echo esc_html('Fixado até ' . wp_date('d/m/Y H:i', $until) . '.'); ?>
+			<?php
+			/* translators: %s: date and time. */
+			echo esc_html(sprintf(__('Fixado até %s.', 'underfloripa'), wp_date(_x('d/m/Y H:i', 'pin end date format', 'underfloripa'), $until))); ?>
 		</p>
 	<?php endif; ?>
 	<p class="description">
-		<?php echo esc_html(sprintf(
-			'Destaques mostra os posts mais lidos dos últimos %d dias. Fixe só o que precisa aparecer já (no máximo %d posts fixados de cada vez).',
+		<?php
+		/* translators: 1: number of days, 2: number of posts. */
+		echo esc_html(sprintf(
+			__('Destaques mostra os posts mais lidos dos últimos %1$d dias. Fixe só o que precisa aparecer já (no máximo %2$d posts fixados de cada vez).', 'underfloripa'),
 			UF_TRENDING_WINDOW,
 			UF_TRENDING_MAX_PINS
 		)); ?>
 	</p>
 	<p class="description">
-		<?php echo esc_html(sprintf('Visualizações nos últimos %d dias: %d', UF_TRENDING_WINDOW, $views)); ?>
+		<?php
+		/* translators: 1: number of days, 2: number of views. */
+		echo esc_html(sprintf(__('Visualizações nos últimos %1$d dias: %2$d', 'underfloripa'), UF_TRENDING_WINDOW, $views)); ?>
 	</p>
 	<?php
 }

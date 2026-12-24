@@ -8,12 +8,12 @@ add_action('acf/init', function() {
     if (function_exists('acf_register_block_type')) {
         acf_register_block_type([
             'name'            => 'album_review',
-            'title'           => __('Album Review'),
-            'description'     => __('A block to display album reviews with a rating.'),
+            'title'           => __('Resenha de álbum', 'underfloripa'),
+            'description'     => __('Ficha do álbum com a nota, para resenhas.', 'underfloripa'),
             'render_callback' => 'render_acf_album_review_block',
             'category'        => 'formatting',
             'icon'            => 'star-filled',
-            'keywords'        => ['album', 'review', 'music'],
+            'keywords'        => ['álbum', 'resenha', 'nota', 'album', 'review', 'music'],
         ]);
 
         // Authors with a post in the last 12 months, for the Sobre page.

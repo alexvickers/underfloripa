@@ -15,8 +15,8 @@ class UF_CTA_Widget extends WP_Widget
 	{
 		parent::__construct(
 			'uf_cta_widget',
-			'UF: Chamada com botão',
-			['description' => 'Título, texto curto e um botão (por exemplo, para o grupo do WhatsApp).']
+			__('UF: Chamada com botão', 'underfloripa'),
+			['description' => __('Título, texto curto e um botão (por exemplo, para o grupo do WhatsApp).', 'underfloripa')]
 		);
 	}
 
@@ -66,9 +66,9 @@ class UF_CTA_Widget extends WP_Widget
 		$instance = wp_parse_args((array) $instance, $this->uf_defaults());
 
 		$fields = [
-			'title'       => 'Título',
-			'button_text' => 'Texto do botão',
-			'button_url'  => 'Link do botão',
+			'title'       => __('Título', 'underfloripa'),
+			'button_text' => __('Texto do botão', 'underfloripa'),
+			'button_url'  => __('Link do botão', 'underfloripa'),
 		];
 		foreach ($fields as $key => $label) : ?>
 			<p>
@@ -81,7 +81,7 @@ class UF_CTA_Widget extends WP_Widget
 			</p>
 			<?php if ('title' === $key) : ?>
 				<p>
-					<label for="<?php echo esc_attr($this->get_field_id('text')); ?>">Texto</label>
+					<label for="<?php echo esc_attr($this->get_field_id('text')); ?>"><?php esc_html_e('Texto', 'underfloripa'); ?></label>
 					<textarea class="widefat" rows="3"
 						id="<?php echo esc_attr($this->get_field_id('text')); ?>"
 						name="<?php echo esc_attr($this->get_field_name('text')); ?>"><?php echo esc_textarea($instance['text']); ?></textarea>
@@ -93,7 +93,7 @@ class UF_CTA_Widget extends WP_Widget
 				id="<?php echo esc_attr($this->get_field_id('new_tab')); ?>"
 				name="<?php echo esc_attr($this->get_field_name('new_tab')); ?>"
 				value="1" <?php checked(! empty($instance['new_tab'])); ?>>
-			<label for="<?php echo esc_attr($this->get_field_id('new_tab')); ?>">Abrir o link em nova aba</label>
+			<label for="<?php echo esc_attr($this->get_field_id('new_tab')); ?>"><?php esc_html_e('Abrir o link em nova aba', 'underfloripa'); ?></label>
 		</p>
 		<?php
 	}

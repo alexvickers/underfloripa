@@ -21,6 +21,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 ## Code conventions
 
 - Front-end text is Brazilian Portuguese. Code, comments, commit messages and docs are English.
+- Admin texts in the theme are written in Portuguese inside `__('…', 'underfloripa')` (or `esc_html__()` and the like), with the English version in the theme's `languages/en_US.l10n.php` in the same pull request (the album review fields' labels go there too; a new field's key goes in `inc/i18n.php`). Each user sees the language of their WordPress profile. Never put a text visitors see in that file: the public site stays in Portuguese.
 - Prefix PHP functions, hooks, options and transients with `uf_` (classes `UF_`). Every PHP file starts with the `ABSPATH` guard.
 - Escape all output (`esc_html`, `esc_attr`, `esc_url`, `wp_kses_post`) and sanitize all input. AJAX handlers verify a nonce.
 - Dates: use `current_time()`, never `date()`, so the site's timezone (America/Sao_Paulo) applies. ACF stores `event_date` as `Ymd`.
