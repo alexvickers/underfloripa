@@ -117,58 +117,58 @@ TXT;
 		?>
 		<div class="wrap">
 			<h1>Revisor Under Floripa</h1>
-			<p>Revisa ortografia, gramática, pontuação, acentuação e o estilo da casa usando o Claude. As sugestões aparecem no editor, no botão <strong>Revisar texto</strong>, e só entram no post se você aceitar.</p>
+			<p><?php echo wp_kses_post( __( 'Revisa ortografia, gramática, pontuação, acentuação e o estilo da casa usando o Claude. As sugestões aparecem no editor, no botão <strong>Revisar texto</strong>, e só entram no post se você aceitar.', 'under-floripa-revisor' ) ); ?></p>
 			<form method="post" action="options.php">
 				<?php settings_fields( 'uf_revisor_settings_group' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="uf_revisor_api_key">Chave da API Anthropic</label></th>
+						<th scope="row"><label for="uf_revisor_api_key"><?php esc_html_e( 'Chave da API Anthropic', 'under-floripa-revisor' ); ?></label></th>
 						<td>
 							<?php if ( $const ) : ?>
-								<p><strong>Usando a chave definida no wp-config.php</strong> (UNDER_FLORIPA_REVISOR_API_KEY).</p>
+								<p><?php echo wp_kses_post( __( '<strong>Usando a chave definida no wp-config.php</strong> (UNDER_FLORIPA_REVISOR_API_KEY).', 'under-floripa-revisor' ) ); ?></p>
 							<?php else : ?>
-								<input type="password" id="uf_revisor_api_key" name="<?php echo esc_attr( $name ); ?>[api_key]" value="" class="regular-text" autocomplete="off" placeholder="<?php echo $stored ? esc_attr( 'Salva: ' . $masked ) : 'sk-ant-…'; ?>" />
+								<input type="password" id="uf_revisor_api_key" name="<?php echo esc_attr( $name ); ?>[api_key]" value="" class="regular-text" autocomplete="off" placeholder="<?php echo $stored ? esc_attr( sprintf( __( 'Salva: %s', 'under-floripa-revisor' ), $masked ) ) : 'sk-ant-…'; ?>" />
 								<?php if ( $stored ) : ?>
-									<label style="margin-left:8px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[clear_key]" value="1" /> Apagar chave salva</label>
+									<label style="margin-left:8px"><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[clear_key]" value="1" /> <?php esc_html_e( 'Apagar chave salva', 'under-floripa-revisor' ); ?></label>
 								<?php endif; ?>
-								<p class="description">Crie em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Deixe em branco para manter a chave atual.</p>
+								<p class="description"><?php echo wp_kses_post( __( 'Crie em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Deixe em branco para manter a chave atual.', 'under-floripa-revisor' ) ); ?></p>
 							<?php endif; ?>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="uf_revisor_model">Modelo</label></th>
+						<th scope="row"><label for="uf_revisor_model"><?php esc_html_e( 'Modelo', 'under-floripa-revisor' ); ?></label></th>
 						<td>
 							<input type="text" id="uf_revisor_model" name="<?php echo esc_attr( $name ); ?>[model]" value="<?php echo esc_attr( self::get( 'model' ) ); ?>" class="regular-text" />
-							<p class="description">Padrão: <code><?php echo esc_html( self::DEFAULT_MODEL ); ?></code>. Outras opções: <code>claude-sonnet-5-5</code> (mais barato), <code>claude-haiku-5-5</code> (bem mais barato, menos cuidadoso).</p>
+							<p class="description"><?php echo wp_kses_post( sprintf( __( 'Padrão: <code>%s</code>. Outras opções: <code>claude-sonnet-5-5</code> (mais barato), <code>claude-haiku-5-5</code> (bem mais barato, menos cuidadoso).', 'under-floripa-revisor' ), esc_html( self::DEFAULT_MODEL ) ) ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="uf_revisor_effort">Esforço</label></th>
+						<th scope="row"><label for="uf_revisor_effort"><?php esc_html_e( 'Esforço', 'under-floripa-revisor' ); ?></label></th>
 						<td>
 							<select id="uf_revisor_effort" name="<?php echo esc_attr( $name ); ?>[effort]">
-								<?php foreach ( array( 'low' => 'Baixo (mais rápido)', 'medium' => 'Médio (recomendado)', 'high' => 'Alto (mais cuidadoso, mais lento)' ) as $val => $label ) : ?>
+								<?php foreach ( array( 'low' => __( 'Baixo (mais rápido)', 'under-floripa-revisor' ), 'medium' => __( 'Médio (recomendado)', 'under-floripa-revisor' ), 'high' => __( 'Alto (mais cuidadoso, mais lento)', 'under-floripa-revisor' ) ) as $val => $label ) : ?>
 									<option value="<?php echo esc_attr( $val ); ?>" <?php selected( self::get( 'effort' ), $val ); ?>><?php echo esc_html( $label ); ?></option>
 								<?php endforeach; ?>
 							</select>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row"><label for="uf_revisor_style">Estilo da casa</label></th>
+						<th scope="row"><label for="uf_revisor_style"><?php esc_html_e( 'Estilo da casa', 'under-floripa-revisor' ); ?></label></th>
 						<td>
 							<textarea id="uf_revisor_style" name="<?php echo esc_attr( $name ); ?>[style]" rows="8" class="large-text code"><?php echo esc_textarea( self::get( 'style' ) ); ?></textarea>
-							<p class="description">Uma regra por linha. Apague tudo e salve para voltar ao padrão.</p>
+							<p class="description"><?php esc_html_e( 'Uma regra por linha. Apague tudo e salve para voltar ao padrão.', 'under-floripa-revisor' ); ?></p>
 						</td>
 					</tr>
 					<tr>
-						<th scope="row">Quando faltar</th>
+						<th scope="row"><?php esc_html_e( 'Quando faltar', 'under-floripa-revisor' ); ?></th>
 						<td>
-							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[excerpt]" value="1" <?php checked( (int) self::get( 'excerpt' ), 1 ); ?> /> Sugerir resumo (excerpt, usado como meta description) quando o post não tiver um</label><br />
-							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[tags]" value="1" <?php checked( (int) self::get( 'tags' ), 1 ); ?> /> Sugerir tags quando o post não tiver nenhuma</label>
-							<p class="description">As sugestões aparecem no painel para você editar e aceitar. Nada é salvo sozinho.</p>
+							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[excerpt]" value="1" <?php checked( (int) self::get( 'excerpt' ), 1 ); ?> /> <?php esc_html_e( 'Sugerir resumo (excerpt, usado como meta description) quando o post não tiver um', 'under-floripa-revisor' ); ?></label><br />
+							<label><input type="checkbox" name="<?php echo esc_attr( $name ); ?>[tags]" value="1" <?php checked( (int) self::get( 'tags' ), 1 ); ?> /> <?php esc_html_e( 'Sugerir tags quando o post não tiver nenhuma', 'under-floripa-revisor' ); ?></label>
+							<p class="description"><?php esc_html_e( 'As sugestões aparecem no painel para você editar e aceitar. Nada é salvo sozinho.', 'under-floripa-revisor' ); ?></p>
 						</td>
 					</tr>
 				</table>
-				<?php submit_button( 'Salvar' ); ?>
+				<?php submit_button( __( 'Salvar', 'under-floripa-revisor' ) ); ?>
 			</form>
 		</div>
 		<?php

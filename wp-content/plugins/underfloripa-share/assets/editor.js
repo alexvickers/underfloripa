@@ -12,6 +12,11 @@
 	var PluginPostPublishPanel = editorPkg.PluginPostPublishPanel || editPostPkg.PluginPostPublishPanel;
 	var PluginDocumentSettingPanel = editorPkg.PluginDocumentSettingPanel || editPostPkg.PluginDocumentSettingPanel;
 
+	// Portuguese text, or English for users with an English profile (includes/i18n.php).
+	function t( text ) {
+		return wp.i18n.__( text, 'underfloripa-share' );
+	}
+
 	function waUrl( text ) {
 		return 'https://wa.me/?text=' + encodeURIComponent( text );
 	}
@@ -67,19 +72,19 @@
 		}, [ serverMessage ] );
 
 		if ( 'publish' !== state.status ) {
-			return el( 'p', { className: 'uf-share__note' }, 'A mensagem para o WhatsApp aparece aqui depois que o post for publicado.' );
+			return el( 'p', { className: 'uf-share__note' }, t( 'A mensagem para o WhatsApp aparece aqui depois que o post for publicado.' ) );
 		}
 		if ( ! state.share ) {
-			return el( 'p', { className: 'uf-share__note' }, 'Este post não pode ser compartilhado (está protegido por senha?).' );
+			return el( 'p', { className: 'uf-share__note' }, t( 'Este post não pode ser compartilhado (está protegido por senha?).' ) );
 		}
 
 		function onCopy() {
 			copyText( text ).then(
 				function () {
-					setCopied( 'Mensagem copiada.' );
+					setCopied( t( 'Mensagem copiada.' ) );
 				},
 				function () {
-					setCopied( 'Não deu para copiar. Selecione o texto e copie à mão.' );
+					setCopied( t( 'Não deu para copiar. Selecione o texto e copie à mão.' ) );
 				}
 			);
 		}
@@ -88,8 +93,8 @@
 			'div',
 			{ className: 'uf-share' },
 			el( C.TextareaControl, {
-				label: 'Mensagem',
-				help: 'Dá para editar antes de enviar. No WhatsApp, *asteriscos* viram negrito e _sublinhados_ viram itálico.',
+				label: t( 'Mensagem' ),
+				help: t( 'Dá para editar antes de enviar. No WhatsApp, *asteriscos* viram negrito e _sublinhados_ viram itálico.' ),
 				value: text,
 				rows: 8,
 				onChange: function ( value ) {
@@ -98,7 +103,7 @@
 				}
 			} ),
 			state.dirty
-				? el( 'p', { className: 'uf-share__note' }, 'Há alterações não salvas. Atualize o post para a mensagem usar a versão nova.' )
+				? el( 'p', { className: 'uf-share__note' }, t( 'Há alterações não salvas. Atualize o post para a mensagem usar a versão nova.' ) )
 				: null,
 			el(
 				'div',
@@ -111,13 +116,13 @@
 						target: '_blank',
 						rel: 'noopener noreferrer'
 					},
-					'Enviar no WhatsApp'
+					t( 'Enviar no WhatsApp' )
 				),
-				el( C.Button, { variant: 'secondary', onClick: onCopy }, 'Copiar' )
+				el( C.Button, { variant: 'secondary', onClick: onCopy }, t( 'Copiar' ) )
 			),
 			copied ? el( 'p', { className: 'uf-share__note', role: 'status' }, copied ) : null,
 			text !== serverMessage
-				? el( C.Button, { variant: 'link', onClick: function () { setText( serverMessage ); } }, 'Voltar à mensagem original' )
+				? el( C.Button, { variant: 'link', onClick: function () { setText( serverMessage ); } }, t( 'Voltar à mensagem original' ) )
 				: null
 		);
 	}
@@ -131,7 +136,7 @@
 			wp.element.Fragment,
 			null,
 			PluginPostPublishPanel
-				? el( PluginPostPublishPanel, { title: 'Compartilhar no WhatsApp', initialOpen: true, className: 'uf-share-panel' }, el( ShareBox ) )
+				? el( PluginPostPublishPanel, { title: t( 'Compartilhar no WhatsApp' ), initialOpen: true, className: 'uf-share-panel' }, el( ShareBox ) )
 				: null,
 			PluginDocumentSettingPanel && 'publish' === status
 				? el( PluginDocumentSettingPanel, { name: 'uf-share-whatsapp', title: 'WhatsApp', className: 'uf-share-panel' }, el( ShareBox ) )

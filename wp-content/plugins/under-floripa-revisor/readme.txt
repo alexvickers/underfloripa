@@ -1,7 +1,7 @@
 === Revisor Under Floripa ===
-Requires at least: 6.3
+Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 
 Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de blocos. As correções aparecem como sugestões para aceitar ou ignorar.
@@ -12,6 +12,7 @@ Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de b
 3. No editor do post, clique no ícone ABC no topo (ou ⋮ › Revisar texto) e em "Revisar texto".
 
 == Observações ==
+* Os textos do plugin seguem o idioma do perfil de cada usuário (português ou inglês). As explicações das correções são sempre em português.
 * A chave também pode ficar no wp-config.php: define( 'UNDER_FLORIPA_REVISOR_API_KEY', 'sk-ant-...' );
 * Cada revisão é um pedido à API, cobrado na conta Anthropic.
 * Revisa título, parágrafos, títulos de seção, listas, citações, legendas e botões.

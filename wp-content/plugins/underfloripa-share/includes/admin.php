@@ -54,10 +54,11 @@ function uf_share_enqueue_editor_assets() {
 	wp_enqueue_script(
 		'uf-share-editor',
 		UF_SHARE_URL . 'assets/editor.js',
-		array( 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-editor', 'wp-edit-post' ),
+		array( 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-editor', 'wp-edit-post', 'wp-i18n' ),
 		UF_SHARE_VERSION,
 		true
 	);
+	uf_share_add_script_translations( 'uf-share-editor' );
 	wp_enqueue_style( 'uf-share-editor', UF_SHARE_URL . 'assets/editor.css', array(), UF_SHARE_VERSION );
 }
 add_action( 'enqueue_block_editor_assets', 'uf_share_enqueue_editor_assets' );
@@ -85,7 +86,7 @@ function uf_share_row_action( $actions, $post ) {
 		'<a href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s">WhatsApp</a>',
 		esc_attr( uf_share_get_whatsapp_url( $message ) ),
 		/* translators: %s: post title. */
-		esc_attr( sprintf( 'Enviar “%s” no WhatsApp', uf_share_plain_text( get_the_title( $post ) ) ) )
+		esc_attr( sprintf( __( 'Enviar “%s” no WhatsApp', 'underfloripa-share' ), uf_share_plain_text( get_the_title( $post ) ) ) )
 	);
 	return $actions;
 }
