@@ -56,10 +56,10 @@ class UF_Revisor_Rest {
 			);
 		}
 		if ( ! $segments ) {
-			return new WP_Error( 'uf_revisor_empty', 'Não há texto para revisar.', array( 'status' => 400 ) );
+			return new WP_Error( 'uf_revisor_empty', __( 'Não há texto para revisar.', 'under-floripa-revisor' ), array( 'status' => 400 ) );
 		}
 		if ( $total > self::MAX_CHARS ) {
-			return new WP_Error( 'uf_revisor_too_long', 'O texto é longo demais para uma revisão só.', array( 'status' => 413 ) );
+			return new WP_Error( 'uf_revisor_too_long', __( 'O texto é longo demais para uma revisão só.', 'under-floripa-revisor' ), array( 'status' => 413 ) );
 		}
 
 		$extras = array(

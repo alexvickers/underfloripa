@@ -13,8 +13,8 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 	{
 		parent::__construct(
 			'uf_upcoming_events_widget',
-			'Underfloripa: Upcoming Events',
-			['description' => 'Shows a list of the next 5 upcoming events.']
+			__('UF: Próximos eventos', 'underfloripa-events'),
+			['description' => __('Mostra os próximos 5 eventos, com filtro por cidade.', 'underfloripa-events')]
 		);
 	}
 
@@ -70,7 +70,7 @@ class UF_Upcoming_Events_Widget extends WP_Widget
 		$title = !empty($instance['title']) ? $instance['title'] : 'Próximos Eventos';
 ?>
 		<p>
-			<label for="<?php echo esc_attr($this->get_field_id('title')); ?>">Título:</label>
+			<label for="<?php echo esc_attr($this->get_field_id('title')); ?>"><?php esc_html_e('Título:', 'underfloripa-events'); ?></label>
 			<input class="widefat"
 				id="<?php echo esc_attr($this->get_field_id('title')); ?>"
 				name="<?php echo esc_attr($this->get_field_name('title')); ?>"

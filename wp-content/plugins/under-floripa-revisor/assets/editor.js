@@ -31,12 +31,17 @@
 		'core/button': [ 'text' ]
 	};
 
+	// Portuguese text, or English for users with an English profile (includes/i18n.php).
+	function t( text ) {
+		return wp.i18n.__( text, 'under-floripa-revisor' );
+	}
+
 	var CATEGORY_LABELS = {
-		ortografia: 'Ortografia',
-		gramatica: 'Gramática',
-		pontuacao: 'Pontuação',
-		acentuacao: 'Acentuação',
-		estilo_casa: 'Estilo da casa'
+		ortografia: t( 'Ortografia' ),
+		gramatica: t( 'Gramática' ),
+		pontuacao: t( 'Pontuação' ),
+		acentuacao: t( 'Acentuação' ),
+		estilo_casa: t( 'Estilo da casa' )
 	};
 
 	function toHtml( v ) {
@@ -182,8 +187,8 @@
 				'div',
 				{ className: 'ufr-card-head' },
 				el( 'span', { className: 'ufr-badge ufr-cat-' + c.category }, CATEGORY_LABELS[ c.category ] || c.category ),
-				c.segment === 'title' ? el( 'span', { className: 'ufr-where' }, 'Título' ) : null,
-				c.segment !== 'title' ? el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( props.map[ c.segment ] ); } }, 'ver no texto' ) : null
+				c.segment === 'title' ? el( 'span', { className: 'ufr-where' }, t( 'Título' ) ) : null,
+				c.segment !== 'title' ? el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( props.map[ c.segment ] ); } }, t( 'ver no texto' ) ) : null
 			),
 			el(
 				'div',
@@ -196,13 +201,13 @@
 				? el(
 						'div',
 						{ className: 'ufr-actions' },
-						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, 'Aceitar' ),
-						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, t( 'Aceitar' ) ),
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, t( 'Ignorar' ) )
 				  )
 				: el(
 						'p',
 						{ className: 'ufr-status' },
-						status === 'accepted' ? '✓ Aplicada' : status === 'ignored' ? 'Ignorada' : 'Não deu para aplicar: o trecho mudou desde a revisão.'
+						status === 'accepted' ? t( '✓ Aplicada' ) : status === 'ignored' ? t( 'Ignorada' ) : t( 'Não deu para aplicar: o trecho mudou desde a revisão.' )
 				  )
 		);
 	}
@@ -213,22 +218,22 @@
 			'div',
 			{ className: 'ufr-card ufr-' + lf.status },
 			el( 'div', { className: 'ufr-card-head' },
-				el( 'span', { className: 'ufr-badge ufr-cat-estilo_casa' }, 'Estilo da casa' ),
-				el( 'span', { className: 'ufr-where' }, 'Linha fina' ),
-				el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( { type: 'block', clientId: lf.clientId } ); } }, 'ver no texto' )
+				el( 'span', { className: 'ufr-badge ufr-cat-estilo_casa' }, t( 'Estilo da casa' ) ),
+				el( 'span', { className: 'ufr-where' }, t( 'Linha fina' ) ),
+				el( C.Button, { variant: 'link', className: 'ufr-goto', onClick: function () { selectTarget( { type: 'block', clientId: lf.clientId } ); } }, t( 'ver no texto' ) )
 			),
 			el( 'p', { className: 'ufr-expl' },
 				lf.convertible
-					? ( lf.heading ? 'O primeiro título do post deve ser H2: é a linha fina, que complementa o título.' : 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Se o primeiro parágrafo já é a linha fina, transforme-o em H2.' )
-					: 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Adicione um bloco de título H2 no início do post.'
+					? ( lf.heading ? t( 'O primeiro título do post deve ser H2: é a linha fina, que complementa o título.' ) : t( 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Se o primeiro parágrafo já é a linha fina, transforme-o em H2.' ) )
+					: t( 'Notícias começam com a linha fina: um título H2 que complementa o título, sem negrito, sem itálico e sem caixa alta. Adicione um bloco de título H2 no início do post.' )
 			),
 			lf.status === 'pending'
 				? el( 'div', { className: 'ufr-actions' },
-						lf.convertible ? el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, 'Transformar em H2' ) : null,
-						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+						lf.convertible ? el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept }, t( 'Transformar em H2' ) ) : null,
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, t( 'Ignorar' ) )
 				  )
 				: el( 'p', { className: 'ufr-status' },
-						lf.status === 'accepted' ? '✓ Agora é a linha fina (H2)' : lf.status === 'ignored' ? 'Ignorada' : 'Não deu para aplicar: o bloco mudou desde a revisão.' )
+						lf.status === 'accepted' ? t( '✓ Agora é a linha fina (H2)' ) : lf.status === 'ignored' ? t( 'Ignorada' ) : t( 'Não deu para aplicar: o bloco mudou desde a revisão.' ) )
 		);
 	}
 
@@ -240,47 +245,47 @@
 		return el(
 			'div',
 			{ className: 'ufr-card ufr-extra ufr-' + ex.status },
-			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, 'Resumo (meta description)' ) ),
+			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, t( 'Resumo (meta description)' ) ) ),
 			ex.status === 'pending'
 				? el( Fragment, null,
 						el( C.TextareaControl, { value: ex.text, rows: 5, onChange: props.onChange, __nextHasNoMarginBottom: true } ),
-						el( 'p', { className: 'ufr-count' + ( len > EXCERPT_MAX ? ' ufr-over' : '' ) }, len + ' / ' + EXCERPT_MAX + ' caracteres' + ( len > EXCERPT_MAX ? ': o Google pode cortar o final' : '' ) ),
+						el( 'p', { className: 'ufr-count' + ( len > EXCERPT_MAX ? ' ufr-over' : '' ) }, wp.i18n.sprintf( len > EXCERPT_MAX ? t( '%1$d / %2$d caracteres: o Google pode cortar o final' ) : t( '%1$d / %2$d caracteres' ), len, EXCERPT_MAX ) ),
 						el( 'div', { className: 'ufr-actions' },
-							el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, disabled: ! ex.text.trim() }, 'Usar como resumo' ),
-							el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, 'Ignorar' )
+							el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, disabled: ! ex.text.trim() }, t( 'Usar como resumo' ) ),
+							el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore }, t( 'Ignorar' ) )
 						)
 				  )
 				: el( Fragment, null,
 						el( 'p', { className: 'ufr-diff' }, ex.text ),
-						el( 'p', { className: 'ufr-status' }, ex.status === 'accepted' ? '✓ Salvo no campo Resumo do post' : 'Ignorado' )
+						el( 'p', { className: 'ufr-status' }, ex.status === 'accepted' ? t( '✓ Salvo no campo Resumo do post' ) : t( 'Ignorado' ) )
 				  )
 		);
 	}
 
 	function TagsCard( props ) {
-		var t = props.tags;
-		var chosen = t.items.filter( function ( i ) { return i.checked; } ).length;
+		var tg = props.tags;
+		var chosen = tg.items.filter( function ( i ) { return i.checked; } ).length;
 		return el(
 			'div',
-			{ className: 'ufr-card ufr-extra ufr-' + t.status },
-			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, 'Tags sugeridas' ) ),
-			t.items.map( function ( item, i ) {
+			{ className: 'ufr-card ufr-extra ufr-' + tg.status },
+			el( 'div', { className: 'ufr-card-head' }, el( 'span', { className: 'ufr-badge ufr-cat-extra' }, t( 'Tags sugeridas' ) ) ),
+			tg.items.map( function ( item, i ) {
 				return el( C.CheckboxControl, {
 					key: i,
-					label: item.name + ( item.id ? '' : ' (nova)' ),
+					label: item.id ? item.name : wp.i18n.sprintf( t( '%s (nova)' ), item.name ),
 					checked: item.checked,
-					disabled: t.status !== 'pending',
+					disabled: tg.status !== 'pending',
 					onChange: function ( v ) { props.onToggle( i, v ); },
 					__nextHasNoMarginBottom: true
 				} );
 			} ),
-			t.status === 'pending' || t.status === 'saving'
+			tg.status === 'pending' || tg.status === 'saving'
 				? el( 'div', { className: 'ufr-actions' },
-						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, isBusy: t.status === 'saving', disabled: ! chosen || t.status === 'saving' }, 'Adicionar ' + chosen + ( chosen === 1 ? ' tag' : ' tags' ) ),
-						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore, disabled: t.status === 'saving' }, 'Ignorar' )
+						el( C.Button, { variant: 'primary', size: 'compact', onClick: props.onAccept, isBusy: tg.status === 'saving', disabled: ! chosen || tg.status === 'saving' }, wp.i18n.sprintf( wp.i18n._n( 'Adicionar %d tag', 'Adicionar %d tags', chosen, 'under-floripa-revisor' ), chosen ) ),
+						el( C.Button, { variant: 'tertiary', size: 'compact', onClick: props.onIgnore, disabled: tg.status === 'saving' }, t( 'Ignorar' ) )
 				  )
 				: el( 'p', { className: 'ufr-status' },
-						t.status === 'accepted' ? '✓ Tags adicionadas ao post' : t.status === 'error' ? 'Erro ao criar tags: ' + t.error : 'Ignoradas' )
+						tg.status === 'accepted' ? t( '✓ Tags adicionadas ao post' ) : tg.status === 'error' ? wp.i18n.sprintf( t( 'Erro ao criar tags: %s' ), tg.error ) : t( 'Ignoradas' ) )
 		);
 	}
 
@@ -292,7 +297,7 @@
 		function run() {
 			var col = collectSegments();
 			if ( ! col.segments.length ) {
-				setState( { phase: 'error', message: 'Não encontrei texto para revisar.' } );
+				setState( { phase: 'error', message: t( 'Não encontrei texto para revisar.' ) } );
 				return;
 			}
 			var ed = data.select( 'core/editor' );
@@ -322,7 +327,7 @@
 					} );
 				} )
 				.catch( function ( err ) {
-					setState( { phase: 'error', message: ( err && err.message ) || 'Erro desconhecido.' } );
+					setState( { phase: 'error', message: ( err && err.message ) || t( 'Erro desconhecido.' ) } );
 				} );
 		}
 
@@ -402,7 +407,7 @@
 					patch( { tags: Object.assign( {}, state.tags, { status: 'accepted' } ) } );
 				} )
 				.catch( function ( err ) {
-					patch( { tags: Object.assign( {}, state.tags, { status: 'error', error: ( err && err.message ) || 'erro desconhecido' } ) } );
+					patch( { tags: Object.assign( {}, state.tags, { status: 'error', error: ( err && err.message ) || t( 'erro desconhecido' ) } ) } );
 				} );
 		}
 
@@ -411,20 +416,20 @@
 		if ( ! CFG.hasKey ) {
 			body.push(
 				el( C.Notice, { key: 'nokey', status: 'warning', isDismissible: false },
-					'Falta configurar a chave da API. ',
-					CFG.settingsUrl ? el( 'a', { href: CFG.settingsUrl }, 'Abrir configurações' ) : 'Peça a um administrador.'
+					t( 'Falta configurar a chave da API.' ) + ' ',
+					CFG.settingsUrl ? el( 'a', { href: CFG.settingsUrl }, t( 'Abrir configurações' ) ) : t( 'Peça a um administrador.' )
 				)
 			);
 		}
 
 		body.push(
-			el( 'p', { key: 'intro', className: 'ufr-intro' }, 'Revisa ortografia, gramática, pontuação, acentuação e o estilo da casa. Se faltar resumo ou tags, sugere também. Nada muda no post até você aceitar.' ),
+			el( 'p', { key: 'intro', className: 'ufr-intro' }, t( 'Revisa ortografia, gramática, pontuação, acentuação e o estilo da casa. Se faltar resumo ou tags, sugere também. Nada muda no post até você aceitar.' ) ),
 			el( C.Button, { key: 'run', variant: 'primary', onClick: run, isBusy: state.phase === 'loading', disabled: state.phase === 'loading' || ! CFG.hasKey, className: 'ufr-run' },
-				state.phase === 'done' ? 'Revisar de novo' : 'Revisar texto' )
+				state.phase === 'done' ? t( 'Revisar de novo' ) : t( 'Revisar texto' ) )
 		);
 
 		if ( state.phase === 'loading' ) {
-			body.push( el( 'div', { key: 'load', className: 'ufr-loading' }, el( C.Spinner ), ' Revisando… pode levar até um minuto.' ) );
+			body.push( el( 'div', { key: 'load', className: 'ufr-loading' }, el( C.Spinner ), ' ' + t( 'Revisando… pode levar até um minuto.' ) ) );
 		}
 		if ( state.phase === 'error' ) {
 			body.push( el( C.Notice, { key: 'err', status: 'error', isDismissible: false }, state.message ) );
@@ -458,12 +463,12 @@
 		if ( state.phase === 'done' ) {
 			var pending = state.corrections.filter( function ( c ) { return c.status === 'pending'; } ).length;
 			if ( ! state.corrections.length ) {
-				body.push( el( C.Notice, { key: 'ok', status: 'success', isDismissible: false }, 'Nenhuma correção encontrada. 🎸' ) );
+				body.push( el( C.Notice, { key: 'ok', status: 'success', isDismissible: false }, t( 'Nenhuma correção encontrada. 🎸' ) ) );
 			} else {
 				body.push(
 					el( 'div', { key: 'sum', className: 'ufr-summary' },
-						el( 'span', null, state.corrections.length + ( state.corrections.length === 1 ? ' sugestão' : ' sugestões' ) + ( pending ? ', ' + pending + ' pendente' + ( pending === 1 ? '' : 's' ) : '' ) ),
-						pending > 1 ? el( C.Button, { variant: 'secondary', size: 'compact', onClick: acceptAll }, 'Aceitar todas' ) : null
+						el( 'span', null, wp.i18n.sprintf( wp.i18n._n( '%d sugestão', '%d sugestões', state.corrections.length, 'under-floripa-revisor' ), state.corrections.length ) + ( pending ? ', ' + wp.i18n.sprintf( wp.i18n._n( '%d pendente', '%d pendentes', pending, 'under-floripa-revisor' ), pending ) : '' ) ),
+						pending > 1 ? el( C.Button, { variant: 'secondary', size: 'compact', onClick: acceptAll }, t( 'Aceitar todas' ) ) : null
 					)
 				);
 				state.corrections.forEach( function ( c ) {
@@ -477,7 +482,7 @@
 						} )
 					);
 				} );
-				body.push( el( 'p', { key: 'undo', className: 'ufr-hint' }, 'Aceitou sem querer? Ctrl+Z (ou Cmd+Z) desfaz no editor.' ) );
+				body.push( el( 'p', { key: 'undo', className: 'ufr-hint' }, t( 'Aceitou sem querer? Ctrl+Z (ou Cmd+Z) desfaz no editor.' ) ) );
 			}
 		}
 
@@ -492,8 +497,8 @@
 			return el(
 				Fragment,
 				null,
-				PluginSidebarMoreMenuItem ? el( PluginSidebarMoreMenuItem, { target: 'ufr-sidebar', icon: ICON }, 'Revisar texto' ) : null,
-				el( PluginSidebar, { name: 'ufr-sidebar', title: 'Revisar texto', icon: ICON }, el( Panel ) )
+				PluginSidebarMoreMenuItem ? el( PluginSidebarMoreMenuItem, { target: 'ufr-sidebar', icon: ICON }, t( 'Revisar texto' ) ) : null,
+				el( PluginSidebar, { name: 'ufr-sidebar', title: t( 'Revisar texto' ), icon: ICON }, el( Panel ) )
 			);
 		}
 	} );

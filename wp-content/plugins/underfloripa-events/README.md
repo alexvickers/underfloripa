@@ -2,9 +2,9 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.11.4 (see [Version history](#version-history))
+- **Version:** 1.12.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
-- **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese.
+- **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
 The theme (`wp-content/themes/underfloripa`) renders the agenda (`archive-event.php`) and single events (`single-event.php`) from this plugin's fields and helpers.
 
@@ -23,9 +23,9 @@ The site runs PHP 8.2. The Revisor, and so the importer, needs PHP 8.1 or later.
 ### Post types, taxonomy and statuses
 
 - **Event** (`event`): public, archive at `/agenda`, single events at `/agenda/<slug>/`. Supports title, featured image and custom fields.
-- **Venue** (`venue`): admin only, listed under Events › Venues, ordered alphabetically.
+- **Venue** (`venue`): admin only, listed under Eventos › Locais (Events › Venues), ordered alphabetically.
 - **City** (`venue_city`): taxonomy on venues, one city per venue (extra cities are dropped on save). Terms are named "Cidade - UF", for example "Florianópolis - SC" (slug `florianopolis-sc`).
-- **Past Event** (`past_event`): a custom status. A daily cron job (`uf_archive_past_events_daily`, using the site's local date) moves events whose date has passed to it. Past events leave the agenda but their pages stay online and indexed, with their plain title (see [Past events](#past-events)). The admin list labels them "Past Event". They are hidden from the admin list by default, and "Past Event" can be picked in the status dropdown on Add Event and Edit.
+- **Past Event** (`past_event`): a custom status. A daily cron job (`uf_archive_past_events_daily`, using the site's local date) moves events whose date has passed to it. Past events leave the agenda but their pages stay online and indexed, with their plain title (see [Past events](#past-events)). The admin list labels them "Evento passado". They are hidden from the admin list by default, and "Evento passado" can be picked in the status dropdown on Add Event and Edit.
 - **Event URLs**: a new event gets its city in the slug when first published or scheduled, for example `/agenda/thrice-sao-paulo/` (city without the state, no venue). Published URLs and slugs typed by hand never change.
 - **Admin list**: sorted by event date by default, and by any column on click. Events without a date (for example Duplicate Post drafts) still show.
 
@@ -52,7 +52,7 @@ The agenda can be narrowed to one city, and within a city to one venue.
 
 ### Sidebar widget
 
-**Underfloripa: Upcoming Events** shows the next 5 events with a city dropdown. Picking a city reloads the list through AJAX (`uf_filter_events_by_city`, nonce checked) and carries the city into the "Ver mais eventos" link. The script loads only on pages that show the widget. The list is cached for 15 minutes and cleared when an event or venue changes.
+**UF: Próximos eventos** (UF: Upcoming events) shows the next 5 events with a city dropdown. Picking a city reloads the list through AJAX (`uf_filter_events_by_city`, nonce checked) and carries the city into the "Ver mais eventos" link. The script loads only on pages that show the widget. The list is cached for 15 minutes and cleared when an event or venue changes.
 
 Pages are cached, so the widget adapts to the visitor in the browser:
 
@@ -62,7 +62,7 @@ Pages are cached, so the widget adapts to the visitor in the browser:
 
 ### Event Details block
 
-ACF block **Event Details** ("Serviço") shows the details of one or more events inside an article: date, doors time ("A confirmar" when blank), venue and address, age rating, line-up, ticket link, free entry and box office. Empty lines are hidden. Single event pages render the same block through `underfloripa_render_event_details_block()`, without the event name and city, which the page title already gives; the tour gets its own "Turnê" line there.
+ACF block **Detalhes do evento** (Event details, "Serviço" on the page) shows the details of one or more events inside an article: date, doors time ("A confirmar" when blank), venue and address, age rating, line-up, ticket link, free entry and box office. Empty lines are hidden. Single event pages render the same block through `underfloripa_render_event_details_block()`, without the event name and city, which the page title already gives; the tour gets its own "Turnê" line there.
 
 ### Event import
 
@@ -98,6 +98,14 @@ Single events also get (`includes/seo.php`, all through Rank Math's filters):
 Doors times show Brazilian style everywhere ("19h", "19h30") through `uf_format_doors_time()`.
 
 
+## Languages
+
+Admin texts are written in Portuguese in the code, inside `__('…', 'underfloripa-events')`, with their English version in `languages/underfloripa-events-en_US.l10n.php`, a plain PHP list with nothing to compile. `includes/i18n.php` loads it, uses it for every English variant and passes the texts to `js/admin-import.js` (`uf_events_add_script_translations()`).
+
+The ACF field labels saved in the field groups mix both languages. `uf_events_acf_texts()` maps each saved label to its Portuguese text when the field is shown; the saved groups don't change. When a label changes in ACF, or a field is added, update that list and the field keys below it.
+
+Texts visitors see must not go in the English file. Claude's notes on an import are always in Portuguese.
+
 ## Past events
 
 Past event pages stay online and in search results, because they still bring visitors from searches for a band, venue or tour.
@@ -128,6 +136,8 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | File | What it does |
 | --- | --- |
 | `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
+| `includes/i18n.php` | Admin texts in Portuguese and English, ACF field labels. |
+| `languages/` | The English admin texts. |
 | `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, events grouped by date, short date and month formats, ticket link, cities and venues with upcoming events, venue city name, doors time format (`uf_format_doors_time()`), widget list and item rendering. |
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |

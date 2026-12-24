@@ -2,15 +2,19 @@
 
 /**
  * Plugin Name: Underfloripa Events
- * Description: Manage and display upcoming concerts and events on Underfloripa.
- * Version: 1.11.4
+ * Description: Gerencia e mostra os próximos shows e eventos no Under Floripa.
+ * Version: 1.12.0
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
+ * Domain Path: /languages
  */
 
 if (! defined('ABSPATH')) {
 	exit;
 }
+
+// Admin texts in Portuguese and English
+require_once plugin_dir_path(__FILE__) . 'includes/i18n.php';
 
 // ACF Config
 add_filter('acf/settings/load_json', 'uf_acf_json_load_point');
@@ -34,10 +38,13 @@ class UF_Event_Plugin {
 		// Event CPT
 		register_post_type('event', [
 			'labels' => [
-				'name' => 'Events',
-				'singular_name' => 'Event',
-				'add_new_item' => 'Add New Event',
-				'edit_item' => 'Edit Event',
+				'name' => __('Eventos', 'underfloripa-events'),
+				'singular_name' => __('Evento', 'underfloripa-events'),
+				'add_new' => __('Adicionar evento', 'underfloripa-events'),
+				'add_new_item' => __('Adicionar evento', 'underfloripa-events'),
+				'edit_item' => __('Editar evento', 'underfloripa-events'),
+				'search_items' => __('Buscar eventos', 'underfloripa-events'),
+				'not_found' => __('Nenhum evento encontrado.', 'underfloripa-events'),
 			],
 			'public' => true,
 			'has_archive' => true,
@@ -50,10 +57,13 @@ class UF_Event_Plugin {
 		// Venue CPT
 		register_post_type('venue', [
 			'labels' => [
-				'name' => 'Venues',
-				'singular_name' => 'Venue',
-				'add_new_item' => 'Add New Venue',
-				'edit_item' => 'Edit Venue',
+				'name' => __('Locais', 'underfloripa-events'),
+				'singular_name' => __('Local', 'underfloripa-events'),
+				'add_new' => __('Adicionar local', 'underfloripa-events'),
+				'add_new_item' => __('Adicionar local', 'underfloripa-events'),
+				'edit_item' => __('Editar local', 'underfloripa-events'),
+				'search_items' => __('Buscar locais', 'underfloripa-events'),
+				'not_found' => __('Nenhum local encontrado.', 'underfloripa-events'),
 			],
 			'public' => false,
 			'show_ui' => true,
@@ -67,9 +77,9 @@ class UF_Event_Plugin {
 		// City Taxonomy for Venue
 		register_taxonomy('venue_city', 'venue', [
 			'labels' => [
-				'name' => 'Cities',
-				'singular_name' => 'City',
-				'menu_name' => 'Cities',
+				'name' => __('Cidades', 'underfloripa-events'),
+				'singular_name' => __('Cidade', 'underfloripa-events'),
+				'menu_name' => __('Cidades', 'underfloripa-events'),
 			],
 			'public' => true,
 			'show_ui' => true,
@@ -96,8 +106,8 @@ class UF_Event_Plugin {
 	public static function add_taxonomy_submenu() {
 		add_submenu_page(
 			'edit.php?post_type=event',
-			'Cities',
-			'Cities',
+			__('Cidades', 'underfloripa-events'),
+			__('Cidades', 'underfloripa-events'),
 			'manage_categories',
 			'edit-tags.php?taxonomy=venue_city&post_type=venue'
 		);
@@ -129,7 +139,7 @@ function uf_exclude_past_events_from_admin_list($query) {
 	$screen = get_current_screen();
 	if ($screen && $screen->base === 'edit' && $screen->post_type === 'event') {
 		// Default "All" view: hide past events but keep every other status.
-		// Status filters (including "Past Event") are left untouched.
+		// Status filters (including past events) are left untouched.
 		if (!isset($_GET['post_status'])) {
 			$query->set('post_status', ['publish', 'future', 'draft', 'pending', 'private']);
 		}
@@ -140,12 +150,12 @@ function uf_exclude_past_events_from_admin_list($query) {
 add_action('init', 'uf_register_past_event_status');
 function uf_register_past_event_status() {
 	register_post_status('past_event', [
-		'label'                     => 'Past Event',
+		'label'                     => __('Evento passado', 'underfloripa-events'),
 		'public'                    => true,
 		'exclude_from_search'       => false,
 		'show_in_admin_all_list'    => true,
 		'show_in_admin_status_list' => true,
-		'label_count'               => _n_noop('Past Event <span class="count">(%s)</span>', 'Past Events <span class="count">(%s)</span>'),
+		'label_count'               => _n_noop('Evento passado <span class="count">(%s)</span>', 'Eventos passados <span class="count">(%s)</span>', 'underfloripa-events'),
 	]);
 }
 
@@ -156,9 +166,10 @@ function uf_add_custom_status_to_dropdown() {
 	if (!$post || $post->post_type !== 'event') return;
 
 	$selected = $post->post_status === 'past_event' ? 'selected="selected"' : '';
+	$label    = esc_js(__('Evento passado', 'underfloripa-events'));
 	echo "<script>
         jQuery(document).ready(function($) {
-            $('select#post_status').append('<option value=\"past_event\" $selected>Past Event</option>');
+            $('select#post_status').append('<option value=\"past_event\" $selected>$label</option>');
         });
     </script>";
 }
@@ -213,13 +224,13 @@ add_action('pre_get_posts', function ($query) {
 	}
 });
 
-// Label past events in the admin list ("— Past Event"). On the front end the
+// Label past events in the admin list ("— Evento passado"). On the front end the
 // theme shows uf_render_past_event_notice() instead of changing the title, so
 // SEO titles, breadcrumbs and share cards keep the plain event name.
 add_filter('display_post_states', 'uf_past_event_post_state', 10, 2);
 function uf_past_event_post_state($states, $post) {
 	if ($post->post_type === 'event' && $post->post_status === 'past_event') {
-		$states['past_event'] = 'Past Event';
+		$states['past_event'] = __('Evento passado', 'underfloripa-events');
 	}
 	return $states;
 }
@@ -263,12 +274,12 @@ function uf_register_event_details_block() {
 	if (function_exists('acf_register_block_type')) {
 		acf_register_block_type([
 			'name'              => 'event-details',
-			'title'             => __('Event Details', 'underfloripa-events'),
-			'description'       => __('Display selected event details', 'underfloripa-events'),
+			'title'             => __('Detalhes do evento', 'underfloripa-events'),
+			'description'       => __('Serviço de um ou mais eventos: data, local, horário e ingressos.', 'underfloripa-events'),
 			'render_template'   => plugin_dir_path(__FILE__) . 'blocks/event-details/event-details.php',
 			'category'          => 'widgets',
 			'icon'              => 'calendar-alt',
-			'keywords'          => ['event', 'concert', 'show'],
+			'keywords'          => ['evento', 'serviço', 'show', 'event', 'concert'],
 			'mode'              => 'edit',
 			'supports'        	=> [
 				'align'            => true,

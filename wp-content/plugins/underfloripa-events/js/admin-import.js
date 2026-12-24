@@ -11,6 +11,9 @@ document.addEventListener("DOMContentLoaded", function () {
 
   if (!input || !textarea || !button || typeof ufImport === "undefined") return;
 
+  // Portuguese text, or English for users with an English profile (includes/i18n.php).
+  const t = (text) => wp.i18n.__(text, "underfloripa-events");
+
   function mode() {
     const checked = document.querySelector('input[name="uf-import-mode"]:checked');
     return checked ? checked.value : "url";
@@ -41,7 +44,7 @@ document.addEventListener("DOMContentLoaded", function () {
     const isText = mode() === "text";
     const value = isText ? textarea.value.trim() : input.value.trim();
     if (!value) {
-      show(isText ? "Cole o texto do evento." : "Cole o link da página do evento.", true);
+      show(isText ? t("Cole o texto do evento.") : t("Cole o link da página do evento."), true);
       (isText ? textarea : input).focus();
       return;
     }
@@ -55,8 +58,8 @@ document.addEventListener("DOMContentLoaded", function () {
     setBusy(true);
     show(
       isText
-        ? "Lendo o texto. Isso pode levar até um minuto…"
-        : "Lendo a página do evento. Isso pode levar até um minuto…",
+        ? t("Lendo o texto. Isso pode levar até um minuto…")
+        : t("Lendo a página do evento. Isso pode levar até um minuto…"),
       false
     );
 
@@ -71,8 +74,8 @@ document.addEventListener("DOMContentLoaded", function () {
           const count = json.data.count || 1;
           show(
             count > 1
-              ? count + " rascunhos criados! Abrindo a lista de eventos…"
-              : "Pronto! Abrindo o rascunho…",
+              ? wp.i18n.sprintf(t("%d rascunhos criados! Abrindo a lista de eventos…"), count)
+              : t("Pronto! Abrindo o rascunho…"),
             false
           );
           window.location.href = json.data.redirect;
@@ -81,13 +84,13 @@ document.addEventListener("DOMContentLoaded", function () {
         const text =
           json && json.data && json.data.message
             ? json.data.message
-            : "Não consegui importar este evento.";
+            : t("Não consegui importar este evento.");
         throw new Error(text);
       })
       .catch((error) => {
         const text =
           error instanceof SyntaxError
-            ? "O servidor respondeu de um jeito inesperado. Tente de novo."
+            ? t("O servidor respondeu de um jeito inesperado. Tente de novo.")
             : error.message;
         show(text, true);
         setBusy(false);

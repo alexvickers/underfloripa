@@ -34,7 +34,7 @@ class UF_Revisor_Reviewer {
 		$site_tags    = $want_tags ? array_values( (array) ( $extras['site_tags'] ?? array() ) ) : array();
 		$api_key = UF_Revisor_Settings::get_api_key();
 		if ( '' === $api_key ) {
-			return new WP_Error( 'uf_revisor_no_key', 'Nenhuma chave da API configurada. Vá em Configurações › Revisor Under Floripa.', array( 'status' => 400 ) );
+			return new WP_Error( 'uf_revisor_no_key', __( 'Nenhuma chave da API configurada. Vá em Configurações › Revisor Under Floripa.', 'under-floripa-revisor' ), array( 'status' => 400 ) );
 		}
 
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -73,30 +73,30 @@ class UF_Revisor_Reviewer {
 				betas: array( 'server-side-fallback-2026-07-01' ),
 			);
 		} catch ( AuthenticationException $e ) {
-			return self::error( 'A chave da API foi recusada. Confira a chave nas configurações do plugin.', 401 );
+			return self::error( __( 'A chave da API foi recusada. Confira a chave nas configurações do plugin.', 'under-floripa-revisor' ), 401 );
 		} catch ( PermissionDeniedException $e ) {
-			return self::error( 'A chave da API não tem permissão para usar este modelo.', 403 );
+			return self::error( __( 'A chave da API não tem permissão para usar este modelo.', 'under-floripa-revisor' ), 403 );
 		} catch ( NotFoundException $e ) {
-			return self::error( sprintf( 'Modelo "%s" não encontrado. Confira o nome do modelo nas configurações.', $model ), 400 );
+			return self::error( sprintf( __( 'Modelo "%s" não encontrado. Confira o nome do modelo nas configurações.', 'under-floripa-revisor' ), $model ), 400 );
 		} catch ( RateLimitException $e ) {
-			return self::error( 'Limite de uso da API atingido. Espere um minuto e tente de novo.', 429 );
+			return self::error( __( 'Limite de uso da API atingido. Espere um minuto e tente de novo.', 'under-floripa-revisor' ), 429 );
 		} catch ( OverloadedException $e ) {
-			return self::error( 'A API está sobrecarregada no momento. Tente de novo em alguns minutos.', 503 );
+			return self::error( __( 'A API está sobrecarregada no momento. Tente de novo em alguns minutos.', 'under-floripa-revisor' ), 503 );
 		} catch ( BadRequestException $e ) {
-			return self::error( 'A API recusou o pedido: ' . $e->getMessage(), 400 );
+			return self::error( sprintf( __( 'A API recusou o pedido: %s', 'under-floripa-revisor' ), $e->getMessage() ), 400 );
 		} catch ( APIStatusException $e ) {
-			return self::error( 'Erro da API (' . ( $e->status ?? '?' ) . '): ' . $e->getMessage(), 502 );
+			return self::error( sprintf( __( 'Erro da API (%1$s): %2$s', 'under-floripa-revisor' ), $e->status ?? '?', $e->getMessage() ), 502 );
 		} catch ( APIConnectionException $e ) {
-			return self::error( 'Não foi possível conectar à API (tempo esgotado ou rede). Tente de novo.', 504 );
+			return self::error( __( 'Não foi possível conectar à API (tempo esgotado ou rede). Tente de novo.', 'under-floripa-revisor' ), 504 );
 		} catch ( \Throwable $e ) {
-			return self::error( 'Erro inesperado: ' . $e->getMessage(), 500 );
+			return self::error( sprintf( __( 'Erro inesperado: %s', 'under-floripa-revisor' ), $e->getMessage() ), 500 );
 		}
 
 		if ( 'refusal' === $message->stopReason ) {
-			return self::error( 'O modelo se recusou a revisar este texto.', 422 );
+			return self::error( __( 'O modelo se recusou a revisar este texto.', 'under-floripa-revisor' ), 422 );
 		}
 		if ( 'max_tokens' === $message->stopReason ) {
-			return self::error( 'A resposta ficou longa demais. Tente revisar um texto menor.', 422 );
+			return self::error( __( 'A resposta ficou longa demais. Tente revisar um texto menor.', 'under-floripa-revisor' ), 422 );
 		}
 
 		$json = null;
@@ -107,7 +107,7 @@ class UF_Revisor_Reviewer {
 			}
 		}
 		if ( ! is_array( $json ) || ! isset( $json['corrections'] ) || ! is_array( $json['corrections'] ) ) {
-			return self::error( 'Não consegui ler a resposta do modelo. Tente de novo.', 502 );
+			return self::error( __( 'Não consegui ler a resposta do modelo. Tente de novo.', 'under-floripa-revisor' ), 502 );
 		}
 
 		return array(

@@ -12,7 +12,7 @@ trap 'rm -rf "$STAGE"' EXIT
 
 DEST="$STAGE/under-floripa-revisor"
 mkdir -p "$DEST"
-cp -r "$PLUGIN_DIR"/{under-floripa-revisor.php,uninstall.php,readme.txt,composer.json,composer.lock,includes,assets} "$DEST/"
+cp -r "$PLUGIN_DIR"/{under-floripa-revisor.php,uninstall.php,readme.txt,composer.json,composer.lock,includes,assets,languages} "$DEST/"
 
 composer install --working-dir="$DEST" --no-dev --prefer-dist --optimize-autoloader --no-interaction --quiet
 

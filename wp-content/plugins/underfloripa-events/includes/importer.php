@@ -6,6 +6,7 @@ if (!defined('ABSPATH')) {
 
 // Uses the shared helpers; load them here too so this file never runs without them.
 require_once __DIR__ . '/helpers.php';
+require_once __DIR__ . '/i18n.php';
 
 use Anthropic\Client;
 use Anthropic\Core\Exceptions\APIConnectionException;
@@ -109,7 +110,7 @@ class UF_Event_Importer {
 		if (!$post || $post->post_status !== 'auto-draft') {
 			return;
 		}
-		add_meta_box('uf-event-import', 'Importar evento', [__CLASS__, 'render_meta_box'], 'event', 'side', 'high');
+		add_meta_box('uf-event-import', __('Importar evento', 'underfloripa-events'), [__CLASS__, 'render_meta_box'], 'event', 'side', 'high');
 	}
 
 	public static function render_meta_box() {
@@ -120,28 +121,28 @@ class UF_Event_Importer {
 				<p><?php echo wp_kses_post($problem); ?></p>
 			<?php else : ?>
 				<fieldset style="margin:0 0 8px">
-					<legend class="screen-reader-text">Importar de</legend>
-					<label style="margin-right:12px"><input type="radio" name="uf-import-mode" value="url" checked /> Link</label>
-					<label><input type="radio" name="uf-import-mode" value="text" /> Texto colado</label>
+					<legend class="screen-reader-text"><?php esc_html_e('Importar de', 'underfloripa-events'); ?></legend>
+					<label style="margin-right:12px"><input type="radio" name="uf-import-mode" value="url" checked /> <?php esc_html_e('Link', 'underfloripa-events'); ?></label>
+					<label><input type="radio" name="uf-import-mode" value="text" /> <?php esc_html_e('Texto colado', 'underfloripa-events'); ?></label>
 				</fieldset>
 
 				<div id="uf-import-url-panel">
-					<p><label for="uf-import-url">Cole o link da página do evento no site de ingressos. O Claude preenche um <strong>rascunho</strong> para você revisar.</label></p>
+					<p><label for="uf-import-url"><?php echo wp_kses_post(__('Cole o link da página do evento no site de ingressos. O Claude preenche um <strong>rascunho</strong> para você revisar.', 'underfloripa-events')); ?></label></p>
 					<p><input type="url" id="uf-import-url" class="widefat" placeholder="https://…" /></p>
 					<p class="description">
-						<strong>Sites aceitos:</strong> <?php echo esc_html(implode(', ', array_keys(self::SITES))); ?>.<br />
-						<strong>Não funcionam:</strong> <?php echo esc_html(implode(', ', array_keys(self::UNSUPPORTED))); ?>. Use o texto colado ou cadastre esses eventos à mão.
+						<strong><?php esc_html_e('Sites aceitos:', 'underfloripa-events'); ?></strong> <?php echo esc_html(implode(', ', array_keys(self::SITES))); ?>.<br />
+						<strong><?php esc_html_e('Não funcionam:', 'underfloripa-events'); ?></strong> <?php echo esc_html(implode(', ', array_keys(self::UNSUPPORTED))); ?>. <?php esc_html_e('Use o texto colado ou cadastre esses eventos à mão.', 'underfloripa-events'); ?>
 					</p>
 				</div>
 
 				<div id="uf-import-text-panel" hidden>
-					<p><label for="uf-import-text">Cole o texto do evento, por exemplo o "Serviço" de um release ou um post. Se o texto tiver vários eventos (uma turnê em várias cidades), o Claude cria um <strong>rascunho</strong> para cada um.</label></p>
+					<p><label for="uf-import-text"><?php echo wp_kses_post(__('Cole o texto do evento, por exemplo o "Serviço" de um release ou um post. Se o texto tiver vários eventos (uma turnê em várias cidades), o Claude cria um <strong>rascunho</strong> para cada um.', 'underfloripa-events')); ?></label></p>
 					<p><textarea id="uf-import-text" class="widefat" rows="10" maxlength="<?php echo esc_attr(self::MAX_PASTE); ?>"></textarea></p>
-					<p class="description">Campos "a confirmar" ficam em branco. Imagens não são importadas: adicione a imagem destacada à mão.</p>
+					<p class="description"><?php echo wp_kses_post(__('Campos "a confirmar" ficam em branco. Imagens não são importadas: adicione a imagem destacada à mão.', 'underfloripa-events')); ?></p>
 				</div>
 
 				<p>
-					<button type="button" class="button button-primary" id="uf-import-button">Importar</button>
+					<button type="button" class="button button-primary" id="uf-import-button"><?php esc_html_e('Importar', 'underfloripa-events'); ?></button>
 					<span class="spinner" id="uf-import-spinner" style="float:none"></span>
 				</p>
 				<div id="uf-import-message" role="status" aria-live="polite"></div>
@@ -162,10 +163,11 @@ class UF_Event_Importer {
 		wp_enqueue_script(
 			'uf-event-import',
 			plugins_url('js/admin-import.js', dirname(__FILE__)),
-			[],
-			'1.1',
+			['wp-i18n'],
+			filemtime(dirname(__DIR__) . '/js/admin-import.js'),
 			true
 		);
+		uf_events_add_script_translations('uf-event-import');
 		wp_localize_script('uf-event-import', 'ufImport', [
 			'ajaxUrl' => admin_url('admin-ajax.php'),
 			'nonce'   => wp_create_nonce(self::NONCE),
@@ -177,13 +179,13 @@ class UF_Event_Importer {
 	 */
 	public static function setup_problem() {
 		if (!function_exists('update_field')) {
-			return 'O importador precisa do plugin Advanced Custom Fields ativo.';
+			return __('O importador precisa do plugin Advanced Custom Fields ativo.', 'underfloripa-events');
 		}
 		if (!class_exists('UF_Revisor_Settings') || !class_exists(Client::class)) {
-			return 'O importador usa o Claude através do plugin <strong>Revisor Under Floripa</strong>. Ative esse plugin para importar eventos.';
+			return __('O importador usa o Claude através do plugin <strong>Revisor Under Floripa</strong>. Ative esse plugin para importar eventos.', 'underfloripa-events');
 		}
 		if (UF_Revisor_Settings::get_api_key() === '') {
-			return 'Falta a chave da API Anthropic. Configure em <a href="' . esc_url(admin_url('options-general.php?page=uf-revisor-settings')) . '">Configurações › Revisor Under Floripa</a>.';
+			return sprintf(__('Falta a chave da API Anthropic. Configure em <a href="%s">Configurações › Revisor Under Floripa</a>.', 'underfloripa-events'), esc_url(admin_url('options-general.php?page=uf-revisor-settings')));
 		}
 		return '';
 	}
@@ -211,7 +213,7 @@ class UF_Event_Importer {
 		}
 		delete_transient($key);
 
-		echo '<div class="notice notice-success is-dismissible"><p><strong>Evento importado como rascunho.</strong> Confira os campos antes de publicar.</p>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . wp_kses_post(__('<strong>Evento importado como rascunho.</strong> Confira os campos antes de publicar.', 'underfloripa-events')) . '</p>';
 		if ($lines) {
 			echo '<ul style="list-style:disc;margin-left:2em">';
 			foreach ($lines as $line) {
@@ -231,7 +233,7 @@ class UF_Event_Importer {
 		}
 		delete_transient($key);
 
-		echo '<div class="notice notice-success is-dismissible"><p><strong>Eventos importados do texto como rascunhos.</strong> Abra cada um para conferir os campos antes de publicar.</p>';
+		echo '<div class="notice notice-success is-dismissible"><p>' . wp_kses_post(__('<strong>Eventos importados do texto como rascunhos.</strong> Abra cada um para conferir os campos antes de publicar.', 'underfloripa-events')) . '</p>';
 		echo '<ul style="list-style:disc;margin-left:2em">';
 		foreach ($lines as $line) {
 			echo '<li>' . wp_kses_post($line) . '</li>';
@@ -248,7 +250,7 @@ class UF_Event_Importer {
 
 		$type = get_post_type_object('event');
 		if (!$type || !current_user_can($type->cap->create_posts)) {
-			wp_send_json_error(['message' => 'Você não tem permissão para criar eventos.'], 403);
+			wp_send_json_error(['message' => __('Você não tem permissão para criar eventos.', 'underfloripa-events')], 403);
 		}
 
 		$mode = isset($_POST['mode']) ? sanitize_key(wp_unslash($_POST['mode'])) : 'url';
@@ -299,7 +301,7 @@ class UF_Event_Importer {
 		$existing = self::find_existing_event($url);
 		if ($existing) {
 			return new WP_Error('uf_import_duplicate', sprintf(
-				'Este link já foi importado: "%s" (%s). Abra esse evento em Eventos.',
+				__('Este link já foi importado: "%1$s" (%2$s). Abra esse evento em Eventos.', 'underfloripa-events'),
 				get_the_title($existing),
 				get_post_status_object(get_post_status($existing))->label ?? get_post_status($existing)
 			));
@@ -312,7 +314,7 @@ class UF_Event_Importer {
 
 		$page = self::page_data($html, $url);
 		if ($page['text'] === '' && $page['json_ld'] === [] && $page['meta'] === []) {
-			return new WP_Error('uf_import_empty', sprintf('A página do %s veio sem os dados do evento. Confira o link ou cadastre o evento à mão.', $site));
+			return new WP_Error('uf_import_empty', sprintf(__('A página do %s veio sem os dados do evento. Confira o link ou cadastre o evento à mão.', 'underfloripa-events'), $site));
 		}
 
 		$data = self::extract($page, $site);
@@ -320,7 +322,7 @@ class UF_Event_Importer {
 			return $data;
 		}
 		if (empty($data['is_event_page']) || trim((string) $data['title']) === '') {
-			return new WP_Error('uf_import_not_event', 'Não encontrei um evento nesta página. Confira se o link abre a página de um evento específico.');
+			return new WP_Error('uf_import_not_event', __('Não encontrei um evento nesta página. Confira se o link abre a página de um evento específico.', 'underfloripa-events'));
 		}
 
 		self::$created_venues = [];
@@ -341,10 +343,10 @@ class UF_Event_Importer {
 
 		$text = trim(self::clean_text((string) $text, true));
 		if ($text === '') {
-			return new WP_Error('uf_import_no_text', 'Cole o texto do evento.');
+			return new WP_Error('uf_import_no_text', __('Cole o texto do evento.', 'underfloripa-events'));
 		}
 		if (mb_strlen($text) > self::MAX_PASTE) {
-			return new WP_Error('uf_import_long_text', sprintf('O texto é longo demais (máximo de %s caracteres). Cole só a parte com os dados dos eventos.', number_format_i18n(self::MAX_PASTE)));
+			return new WP_Error('uf_import_long_text', sprintf(__('O texto é longo demais (máximo de %s caracteres). Cole só a parte com os dados dos eventos.', 'underfloripa-events'), number_format_i18n(self::MAX_PASTE)));
 		}
 
 		$data = self::call_claude(self::system_prompt('text'), self::user_prompt_text($text), self::text_schema());
@@ -356,10 +358,10 @@ class UF_Event_Importer {
 			return is_array($event) && trim((string) ($event['title'] ?? '')) !== '';
 		});
 		if (!$events) {
-			return new WP_Error('uf_import_no_events', 'Não encontrei nenhum evento com data neste texto. Confira se ele traz pelo menos o nome do show e a data.');
+			return new WP_Error('uf_import_no_events', __('Não encontrei nenhum evento com data neste texto. Confira se ele traz pelo menos o nome do show e a data.', 'underfloripa-events'));
 		}
 		if (count($events) > self::MAX_EVENTS) {
-			return new WP_Error('uf_import_many_events', sprintf('O texto tem mais de %d eventos. Divida-o em partes menores.', self::MAX_EVENTS));
+			return new WP_Error('uf_import_many_events', sprintf(__('O texto tem mais de %d eventos. Divida-o em partes menores.', 'underfloripa-events'), self::MAX_EVENTS));
 		}
 
 		self::$created_venues = [];
@@ -372,9 +374,9 @@ class UF_Event_Importer {
 			$existing = $date ? self::find_event_by_title_and_date($title, $date->format('Ymd')) : 0;
 			if ($existing) {
 				$lines[] = sprintf(
-					'<strong>%s</strong> (%s) já estava cadastrado: <a href="%s">abrir o evento existente</a>. Não criei outro.',
+					__('<strong>%1$s</strong> (%2$s) já estava cadastrado: <a href="%3$s">abrir o evento existente</a>. Não criei outro.', 'underfloripa-events'),
 					esc_html($title),
-					esc_html($date->format('d/m/Y')),
+					esc_html($date->format(_x('d/m/Y', 'date format', 'underfloripa-events'))),
 					esc_url(get_edit_post_link($existing, 'raw'))
 				);
 				continue;
@@ -392,7 +394,7 @@ class UF_Event_Importer {
 				'<a href="%s"><strong>%s</strong></a>%s',
 				esc_url(get_edit_post_link($event_id, 'raw')),
 				esc_html($title),
-				$date ? ' (' . esc_html($date->format('d/m/Y')) . ')' : ''
+				$date ? ' (' . esc_html($date->format(_x('d/m/Y', 'date format', 'underfloripa-events'))) . ')' : ''
 			);
 		}
 
@@ -473,7 +475,7 @@ class UF_Event_Importer {
 		$scheme = strtolower((string) wp_parse_url($url, PHP_URL_SCHEME));
 
 		if ($host === '' || !in_array($scheme, ['http', 'https'], true)) {
-			return new WP_Error('uf_import_bad_url', 'Cole um link completo, começando com https://.');
+			return new WP_Error('uf_import_bad_url', __('Cole um link completo, começando com https://.', 'underfloripa-events'));
 		}
 
 		$site = self::site_for_host($host, self::SITES);
@@ -485,14 +487,14 @@ class UF_Event_Importer {
 		$known_bad = self::site_for_host($host, self::UNSUPPORTED);
 		if ($known_bad) {
 			return new WP_Error('uf_import_unsupported', sprintf(
-				'O %s não pode ser importado: a página não traz os dados do evento para outros sites. Cadastre este evento à mão. Sites aceitos: %s.',
+				__('O %1$s não pode ser importado: a página não traz os dados do evento para outros sites. Cadastre este evento à mão. Sites aceitos: %2$s.', 'underfloripa-events'),
 				$known_bad,
 				$supported
 			));
 		}
 
 		return new WP_Error('uf_import_unknown', sprintf(
-			'Este site (%s) não é aceito pelo importador. Sites aceitos: %s. Para outros sites, cadastre o evento à mão.',
+			__('Este site (%1$s) não é aceito pelo importador. Sites aceitos: %2$s. Para outros sites, cadastre o evento à mão.', 'underfloripa-events'),
 			$host,
 			$supported
 		));
@@ -548,7 +550,7 @@ class UF_Event_Importer {
 			]);
 
 			if (is_wp_error($response)) {
-				return new WP_Error('uf_import_fetch', 'Não consegui abrir a página: ' . $response->get_error_message());
+				return new WP_Error('uf_import_fetch', sprintf(__('Não consegui abrir a página: %s', 'underfloripa-events'), $response->get_error_message()));
 			}
 
 			$code = (int) wp_remote_retrieve_response_code($response);
@@ -560,26 +562,26 @@ class UF_Event_Importer {
 				$url  = WP_Http::make_absolute_url($location, $url);
 				$site = self::check_url($url);
 				if (is_wp_error($site)) {
-					return new WP_Error('uf_import_redirect', 'O link redireciona para fora dos sites aceitos (' . wp_parse_url($url, PHP_URL_HOST) . ').');
+					return new WP_Error('uf_import_redirect', sprintf(__('O link redireciona para fora dos sites aceitos (%s).', 'underfloripa-events'), wp_parse_url($url, PHP_URL_HOST)));
 				}
 				continue;
 			}
 
 			if ($code === 404 || $code === 410) {
-				return new WP_Error('uf_import_404', 'O site de ingressos diz que esta página não existe (erro ' . $code . '). O evento pode ter sido removido.');
+				return new WP_Error('uf_import_404', sprintf(__('O site de ingressos diz que esta página não existe (erro %d). O evento pode ter sido removido.', 'underfloripa-events'), $code));
 			}
 			if ($code === 403 || $code === 429) {
 				// Bot protection, for example a Cloudflare or Vercel challenge page.
-				return new WP_Error('uf_import_blocked', 'O site de ingressos bloqueou a leitura automática da página (erro ' . $code . '). Tente de novo daqui a alguns minutos. Se continuar, cadastre o evento à mão.');
+				return new WP_Error('uf_import_blocked', sprintf(__('O site de ingressos bloqueou a leitura automática da página (erro %d). Tente de novo daqui a alguns minutos. Se continuar, cadastre o evento à mão.', 'underfloripa-events'), $code));
 			}
 			if ($code !== 200) {
-				return new WP_Error('uf_import_http', 'O site de ingressos respondeu com erro ' . $code . '. Tente de novo mais tarde ou cadastre o evento à mão.');
+				return new WP_Error('uf_import_http', sprintf(__('O site de ingressos respondeu com erro %d. Tente de novo mais tarde ou cadastre o evento à mão.', 'underfloripa-events'), $code));
 			}
 
 			return (string) wp_remote_retrieve_body($response);
 		}
 
-		return new WP_Error('uf_import_redirects', 'O link redireciona demais. Abra-o no navegador e cole o endereço final.');
+		return new WP_Error('uf_import_redirects', __('O link redireciona demais. Abra-o no navegador e cole o endereço final.', 'underfloripa-events'));
 	}
 
 	/**
@@ -803,30 +805,30 @@ class UF_Event_Importer {
 				betas: ['server-side-fallback-2026-07-01'],
 			);
 		} catch (AuthenticationException $e) {
-			return self::api_error('A chave da API foi recusada. Confira a chave em Configurações › Revisor Under Floripa.');
+			return self::api_error(__('A chave da API foi recusada. Confira a chave em Configurações › Revisor Under Floripa.', 'underfloripa-events'));
 		} catch (PermissionDeniedException $e) {
-			return self::api_error('A chave da API não tem permissão para usar este modelo.');
+			return self::api_error(__('A chave da API não tem permissão para usar este modelo.', 'underfloripa-events'));
 		} catch (NotFoundException $e) {
-			return self::api_error(sprintf('Modelo "%s" não encontrado. Confira o modelo em Configurações › Revisor Under Floripa.', $model));
+			return self::api_error(sprintf(__('Modelo "%s" não encontrado. Confira o modelo em Configurações › Revisor Under Floripa.', 'underfloripa-events'), $model));
 		} catch (RateLimitException $e) {
-			return self::api_error('Limite de uso da API atingido. Espere um minuto e tente de novo.');
+			return self::api_error(__('Limite de uso da API atingido. Espere um minuto e tente de novo.', 'underfloripa-events'));
 		} catch (OverloadedException $e) {
-			return self::api_error('A API está sobrecarregada no momento. Tente de novo em alguns minutos.');
+			return self::api_error(__('A API está sobrecarregada no momento. Tente de novo em alguns minutos.', 'underfloripa-events'));
 		} catch (BadRequestException $e) {
-			return self::api_error('A API recusou o pedido: ' . $e->getMessage());
+			return self::api_error(sprintf(__('A API recusou o pedido: %s', 'underfloripa-events'), $e->getMessage()));
 		} catch (APIStatusException $e) {
-			return self::api_error('Erro da API (' . ($e->status ?? '?') . '): ' . $e->getMessage());
+			return self::api_error(sprintf(__('Erro da API (%1$s): %2$s', 'underfloripa-events'), $e->status ?? '?', $e->getMessage()));
 		} catch (APIConnectionException $e) {
-			return self::api_error('Não foi possível conectar à API (tempo esgotado ou rede). Tente de novo.');
+			return self::api_error(__('Não foi possível conectar à API (tempo esgotado ou rede). Tente de novo.', 'underfloripa-events'));
 		} catch (\Throwable $e) {
-			return self::api_error('Erro inesperado: ' . $e->getMessage());
+			return self::api_error(sprintf(__('Erro inesperado: %s', 'underfloripa-events'), $e->getMessage()));
 		}
 
 		if ($message->stopReason === 'refusal') {
-			return self::api_error('O modelo se recusou a ler este conteúdo.');
+			return self::api_error(__('O modelo se recusou a ler este conteúdo.', 'underfloripa-events'));
 		}
 		if ($message->stopReason === 'max_tokens') {
-			return self::api_error('A resposta do modelo ficou incompleta. Tente de novo.');
+			return self::api_error(__('A resposta do modelo ficou incompleta. Tente de novo.', 'underfloripa-events'));
 		}
 
 		foreach ($message->content as $block) {
@@ -838,7 +840,7 @@ class UF_Event_Importer {
 			}
 		}
 
-		return self::api_error('Não consegui ler a resposta do modelo. Tente de novo.');
+		return self::api_error(__('Não consegui ler a resposta do modelo. Tente de novo.', 'underfloripa-events'));
 	}
 
 	private static function api_error($message) {
@@ -1028,7 +1030,7 @@ PROMPT;
 			'post_title'  => $title,
 		], true);
 		if (is_wp_error($event_id)) {
-			return new WP_Error('uf_import_save', 'Não consegui salvar o evento: ' . $event_id->get_error_message());
+			return new WP_Error('uf_import_save', sprintf(__('Não consegui salvar o evento: %s', 'underfloripa-events'), $event_id->get_error_message()));
 		}
 
 		// Date (stored as Ymd) and doors time (stored as H:i:s).
@@ -1036,16 +1038,16 @@ PROMPT;
 		if ($date) {
 			update_field(self::FIELDS['event_date'], $date->format('Ymd'), $event_id);
 			if ($date->format('Ymd') < current_time('Ymd')) {
-				$notes[] = 'A data do evento já passou. Confira.';
+				$notes[] = __('A data do evento já passou. Confira.', 'underfloripa-events');
 			}
 		} else {
-			$notes[] = 'Não achei a data do evento.';
+			$notes[] = __('Não achei a data do evento.', 'underfloripa-events');
 		}
 
 		if (preg_match('/^([01]?\d|2[0-3]):([0-5]\d)$/', (string) ($data['doors_time'] ?? ''), $m)) {
 			update_field(self::FIELDS['doors_time'], sprintf('%02d:%02d:00', $m[1], $m[2]), $event_id);
 		} else {
-			$notes[] = 'Não achei o horário.';
+			$notes[] = __('Não achei o horário.', 'underfloripa-events');
 		}
 
 		// Line-up, opening acts and tour only show in the editor when their
@@ -1065,13 +1067,13 @@ PROMPT;
 			}
 		}
 		if ((string) ($data['min_age'] ?? '') === '') {
-			$notes[] = 'Sem classificação etária.';
+			$notes[] = __('Sem classificação etária.', 'underfloripa-events');
 		}
 
 		if ($url !== '') {
 			update_field(self::FIELDS['ticket_link'], esc_url_raw($url), $event_id);
 		} else {
-			$notes[] = 'Sem link de ingressos.';
+			$notes[] = __('Sem link de ingressos.', 'underfloripa-events');
 		}
 		if (!empty($data['free_event'])) {
 			update_field(self::FIELDS['free_event'], ['Yes'], $event_id);
@@ -1089,19 +1091,19 @@ PROMPT;
 		if ($image_url !== '' && in_array($image_url, $images, true)) {
 			$attachment = self::sideload_image($image_url, $event_id, $title);
 			if (is_wp_error($attachment)) {
-				$notes[] = 'Não consegui baixar a imagem do evento (' . esc_html($attachment->get_error_message()) . '). Adicione a imagem destacada à mão.';
+				$notes[] = sprintf(__('Não consegui baixar a imagem do evento (%s). Adicione a imagem destacada à mão.', 'underfloripa-events'), esc_html($attachment->get_error_message()));
 			} else {
 				set_post_thumbnail($event_id, $attachment);
 			}
 		} elseif ($images) {
-			$notes[] = 'Nenhuma imagem do evento serviu. Adicione a imagem destacada à mão.';
+			$notes[] = __('Nenhuma imagem do evento serviu. Adicione a imagem destacada à mão.', 'underfloripa-events');
 		} else {
-			$notes[] = 'Adicione a imagem destacada à mão.';
+			$notes[] = __('Adicione a imagem destacada à mão.', 'underfloripa-events');
 		}
 
 		$claude_notes = trim(sanitize_text_field((string) ($data['notes'] ?? '')));
 		if ($claude_notes !== '') {
-			$notes[] = 'Observação do Claude: ' . esc_html($claude_notes);
+			$notes[] = sprintf(__('Observação do Claude: %s', 'underfloripa-events'), esc_html($claude_notes));
 		}
 
 		set_transient('uf_import_notice_' . get_current_user_id() . '_' . $event_id, $notes, 10 * MINUTE_IN_SECONDS);
@@ -1119,13 +1121,13 @@ PROMPT;
 	private static function resolve_venue(array $data, array &$notes) {
 		$venue_id = (int) ($data['venue_id'] ?? 0);
 		if ($venue_id && get_post_type($venue_id) === 'venue') {
-			$notes[] = sprintf('Local: <strong>%s</strong> (já cadastrado).', esc_html(get_the_title($venue_id)));
+			$notes[] = sprintf(__('Local: <strong>%s</strong> (já cadastrado).', 'underfloripa-events'), esc_html(get_the_title($venue_id)));
 			return $venue_id;
 		}
 
 		$name = sanitize_text_field((string) ($data['venue_name'] ?? ''));
 		if ($name === '') {
-			$notes[] = 'Sem local. Escolha-o à mão.';
+			$notes[] = __('Sem local. Escolha-o à mão.', 'underfloripa-events');
 			return 0;
 		}
 
@@ -1134,7 +1136,7 @@ PROMPT;
 		if (!empty(self::$created_venues[$slug]) && get_post_type(self::$created_venues[$slug]) === 'venue') {
 			$venue_id = self::$created_venues[$slug];
 			$notes[]  = sprintf(
-				'Local novo criado nesta importação: <a href="%s"><strong>%s</strong></a>. Confira nome, endereço e cidade.',
+				__('Local novo criado nesta importação: <a href="%1$s"><strong>%2$s</strong></a>. Confira nome, endereço e cidade.', 'underfloripa-events'),
 				esc_url(get_edit_post_link($venue_id, 'raw')),
 				esc_html($name)
 			);
@@ -1147,7 +1149,7 @@ PROMPT;
 			'post_title'  => $name,
 		], true);
 		if (is_wp_error($venue_id)) {
-			$notes[] = 'Não consegui criar o local "' . esc_html($name) . '". Escolha-o à mão.';
+			$notes[] = sprintf(__('Não consegui criar o local "%s". Escolha-o à mão.', 'underfloripa-events'), esc_html($name));
 			return 0;
 		}
 		self::$created_venues[$slug] = (int) $venue_id;
@@ -1164,7 +1166,7 @@ PROMPT;
 		}
 
 		$notes[] = sprintf(
-			'Local novo criado: <a href="%s"><strong>%s</strong></a>. Confira nome, endereço e cidade, ou troque por um local já cadastrado.',
+			__('Local novo criado: <a href="%1$s"><strong>%2$s</strong></a>. Confira nome, endereço e cidade, ou troque por um local já cadastrado.', 'underfloripa-events'),
 			esc_url(get_edit_post_link($venue_id, 'raw')),
 			esc_html($name)
 		);
@@ -1210,7 +1212,7 @@ PROMPT;
 		$mime  = is_array($info) ? ($info['mime'] ?? '') : '';
 		if (!isset($types[$mime])) {
 			wp_delete_file($tmp);
-			return new WP_Error('uf_import_image_type', 'o arquivo não é uma imagem JPG, PNG ou WebP');
+			return new WP_Error('uf_import_image_type', __('o arquivo não é uma imagem JPG, PNG ou WebP', 'underfloripa-events'));
 		}
 
 		$file = [
