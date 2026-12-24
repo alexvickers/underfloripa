@@ -147,29 +147,16 @@
 		}
 
 		.post-categories {
-			position: absolute;
-			top: 0.75rem;
-			left: 0.75rem;
+			margin-top: 0.75rem;
 
 			a {
-				display: inline-block;
-				color: $color-offwhite;
-				padding: 6px 12px;
-				background-color: $color-accent;
-				border-radius: 4px;
-				font-size: $fs-sm;
-				line-height: 1;
-				font-weight: 500;
-
-				&:hover,
-				&:focus-visible {
-					background-color: $color-purple;
-				}
+				@include uf-category-label;
+				margin-right: 0.5rem;
 			}
 		}
 
 		.post-meta {
-			margin-top: 1rem;
+			margin-top: 0.25rem;
 
 			.post-title {
 				font-size: $fs-h5;

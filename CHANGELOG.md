@@ -11,6 +11,22 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.21.0] - 2026-12-24
+
+### Added
+
+- **Theme**: a category filter at the top of Notícias (Todas, Música, Shows, Cinema, TV & Streaming, Literatura, Arte & Exposições), a row to swipe on phones. Plain links to the category pages, no script. (#PRNUM)
+
+### Changed
+
+- **Theme**: the bar under the logo and the stripe on the cookie banner are plain pink instead of a gradient. The June pride bar stays. (#PRNUM)
+- **Theme**: the pages of the categories in the filter look like Notícias (lead story, compact list), "load more" included. (#PRNUM)
+- **Theme**: fewer solid pink labels: the Destaques and the home page's lead story keep them; news cards on the home page and cards on archives and search show the category as small pink text above the headline, and the home sections' "Todas as …" buttons are pink text links. Labels in the Destaques stay on one line. (#PRNUM)
+
+### Fixed
+
+- **Theme**: large gaps between the home page sections on phones, and the "Todas as notícias" button running off the screen. Version 1.21.0. (#PRNUM)
+
 ## [Events 1.11.4] - 2026-12-23
 
 ### Added

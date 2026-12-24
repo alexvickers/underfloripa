@@ -54,23 +54,13 @@
 						padding: 1rem;
 						display: flex;
 						flex-direction: column;
+						gap: 0; // the thumbnail's own margin sets the space
 						transition: transform 0.2s ease, box-shadow 0.2s ease;
 
 						@media (hover: hover) {
 							&:hover {
 								transform: translateY(-1px);
 								box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
-							}
-						}
-
-						.featured-img {
-							position: relative;
-
-							.archive-categories {
-								position: absolute;
-								top: 16px;
-								left: 16px;
-								z-index: 99;
 							}
 						}
 

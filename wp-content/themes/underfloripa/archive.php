@@ -29,16 +29,30 @@
                 <?php
                 the_archive_title('<h1 class="archive-title">', '</h1>');
                 the_archive_description('<div class="archive-description">', '</div>');
+
+                // News categories look like Notícias: filter, lead story and
+                // compact list (inc/noticias.php).
+                $uf_is_news = is_category() && uf_is_noticias_filter_category(get_queried_object_id());
+                if ($uf_is_news) {
+                    get_template_part('template-parts/news-filter');
+                }
                 ?>
             </header>
 
-            <div class="archive-posts" id="posts-container">
+            <?php
+            if ($uf_is_news && have_posts()) {
+                the_post();
+                get_template_part('template-parts/content', 'news-lead');
+            }
+            ?>
+
+            <div class="archive-posts<?php echo $uf_is_news ? ' news-list' : ''; ?>" id="posts-container">
 
                 <?php if (have_posts()) : ?>
                     <?php while (have_posts()) : the_post(); ?>
-                        <?php get_template_part('template-parts/content', has_category('resenhas') ? 'resenha' : 'ajax'); ?>
+                        <?php get_template_part('template-parts/content', $uf_is_news ? 'news-item' : (has_category('resenhas') ? 'resenha' : 'ajax')); // Same as "load more". ?>
                     <?php endwhile; ?>
-                <?php else : ?>
+                <?php elseif (! $wp_query->post_count) : ?>
                     <p><?php esc_html_e('No posts found.', 'underfloripa'); ?></p>
                 <?php endif; ?>
 

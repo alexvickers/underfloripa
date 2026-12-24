@@ -25,6 +25,7 @@ get_header(); ?>
                 ?>
                     <div class="archive-description"><?php echo wp_kses_post(wpautop($noticias_intro)); ?></div>
                 <?php endif; ?>
+                <?php get_template_part('template-parts/news-filter'); ?>
             </header>
 
             <?php

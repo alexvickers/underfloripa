@@ -1,4 +1,5 @@
 @use "../base/variables" as *;
+@use "../base/mixins" as *;
 
 .home-section {
 	.title {
@@ -10,13 +11,54 @@
 		gap: 1rem;
 
 		h2,
-		.button {
+		.section-link {
 			margin: 0;
 			white-space: nowrap;
 		}
 
 		h2 {
 			line-height: 1;
+		}
+
+		// "Todas as …": a pink text link, so the solid pink stays for the
+		// Destaques, the lead story and the call to action.
+		.section-link {
+			@include uf-label;
+			padding: 0.5rem 0;
+			font-size: $fs-base;
+			line-height: 1;
+		}
+	}
+}
+
+// Phones: every gap between sections comes from the sections' own padding, so
+// an ad slot that stays empty adds no space, and a filled one gets the same
+// space above and below.
+@include respond-to(md) {
+	.home {
+		.destaques {
+			margin-bottom: 1.25rem;
+		}
+
+		.responsive-ad {
+			margin-bottom: 0;
+		}
+
+		.home-section {
+			margin-bottom: 0;
+			padding: 1.25rem 0;
+
+			.title {
+				margin-bottom: 1.25rem;
+			}
+		}
+
+		.latest-news-featured {
+			margin-bottom: 2rem;
+		}
+
+		.latest-news-grid {
+			margin-bottom: 0;
 		}
 	}
 }
