@@ -1,11 +1,15 @@
 # Changelog
 
 All notable changes to the Under Floripa theme and plugins are recorded here.
-The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), **Revisor** (plugin), **Share** (plugin), or **Repo**.
+The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Each entry names the component it touches: **Theme**, **Events** (plugin), **Revisor** (plugin), **Share** (plugin), **Editorial** (plugin), or **Repo**.
 
 ## [Unreleased]
 
 Merged to `main`, not yet released as a new version.
+
+### Added
+
+- **Editorial**: new Editorial Desk plugin, a to-do list for the team in the admin with two tabs: **Reviews** (albums to review, with link and release notes) and **Stories** (story ideas with priority, deadline, category and attachments, most urgent first). Labels are in Portuguese or English, following each person's WordPress profile language. Needs ACF PRO. Version 1.0.0. (#104)
 
 ### Changed
 
