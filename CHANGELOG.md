@@ -11,6 +11,11 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Events 1.11.4] - 2026-12-23
+
+### Added
+
+- **Events**: the event importer accepts Cheers event links (`cheers.com.br/evento/…`; date with year, address, city, age rating and banner image in the page's event data). Version 1.11.4. (#102)
 ## [Share 1.0.1] - 2026-12-24
 
 ### Fixed
