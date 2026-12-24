@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Compartilhar Under Floripa
  * Description:       Mensagem pronta para o WhatsApp (título, resumo e link) quando um post é publicado, com botões "Enviar no WhatsApp" e "Copiar". Funciona no celular.
- * Version:           1.0.0
+ * Version:           1.0.1
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Under Floripa
@@ -14,7 +14,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
 
-define( 'UF_SHARE_VERSION', '1.0.0' );
+define( 'UF_SHARE_VERSION', '1.0.1' );
 define( 'UF_SHARE_DIR', plugin_dir_path( __FILE__ ) );
 define( 'UF_SHARE_URL', plugin_dir_url( __FILE__ ) );
 
