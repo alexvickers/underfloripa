@@ -15,15 +15,15 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Theme**: the theme's admin texts come in Portuguese and English: Portuguese by default, English for users whose WordPress profile language is English. Covers the widgets, blocks, album review fields, Gêneros, the Destaques box, Site settings, the recommended plugins notice, and the menu and sidebar names. English texts are in `languages/en_US.l10n.php`. The public site stays in Portuguese. (#PRN)
+- **Theme**: the theme's admin texts come in Portuguese and English: Portuguese by default, English for users whose WordPress profile language is English. Covers the widgets, blocks, album review fields, Gêneros, the Destaques box, Site settings, the recommended plugins notice, and the menu and sidebar names. English texts are in `languages/en_US.l10n.php`. The public site stays in Portuguese. (#106)
 
 ### Changed
 
-- **Theme**: admin texts that were only in English are now in Portuguese by default, for example "Configurações do site" (was "Site Settings") and the "Resenha de álbum" block (was "Album Review"). (#PRN)
+- **Theme**: admin texts that were only in English are now in Portuguese by default, for example "Configurações do site" (was "Site Settings") and the "Resenha de álbum" block (was "Album Review"). (#106)
 
 ### Fixed
 
-- **Theme**: two English texts on the public site: "No posts found." on empty archives and the screen reader label of the author's Instagram link. The latest posts widget's description said 10 posts; it shows 5. Version 1.22.0. (#PRN)
+- **Theme**: two English texts on the public site: "No posts found." on empty archives and the screen reader label of the author's Instagram link. The latest posts widget's description said 10 posts; it shows 5. Version 1.22.0. (#106)
 
 ## [Theme 1.21.0] - 2026-12-24
 
