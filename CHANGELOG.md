@@ -15,6 +15,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.22.1] - 2026-12-24
+
+### Changed
+
+- **Theme**: the "UF: Chamada com botão" box ("Não perca nada") uses the header's colors instead of a gradient: brown title, pink bar, near-black body and a pink button. Version 1.22.1. (#107)
+
 ## [Theme 1.22.0] - 2026-12-24
 
 ### Added
