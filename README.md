@@ -145,7 +145,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-23):** theme 1.20.1, Events 1.11.4, Revisor 1.3.0, Compartilhar Under Floripa 1.0.1 and Editorial Desk 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-24):** theme 1.22.1, Events 1.11.4, Revisor 1.3.0, Compartilhar Under Floripa 1.0.1 and Editorial Desk 1.0.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 

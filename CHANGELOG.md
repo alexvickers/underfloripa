@@ -19,7 +19,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Theme**: the "UF: Chamada com botão" box ("Não perca nada") uses the header's colors instead of a gradient: brown title, pink bar, near-black body and a pink button. Version 1.22.1. (#PRNUM)
+- **Theme**: the "UF: Chamada com botão" box ("Não perca nada") uses the header's colors instead of a gradient: brown title, pink bar, near-black body and a pink button. Version 1.22.1. (#107)
 
 ## [Theme 1.22.0] - 2026-12-24
 
