@@ -11,6 +11,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.23.0] - 2026-12-24
+
+### Fixed
+
+- **Theme**: the theme's Google ads load as the reader scrolls near them. `lazy-ads.js` never did anything before, because every ad box already held Google's full code and requested its ad as the page opened. The header banner, hidden on phones, no longer requests an ad there. Templates print ads with `uf_the_ad()` (new file `inc/ads.php`). Version 1.23.0. (#110)
+
 ## [Editorial 1.0.0] - 2026-12-24
 
 ### Added
