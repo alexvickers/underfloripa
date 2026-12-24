@@ -7,13 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
-### Added
-
-- **Editorial**: new Editorial Desk plugin, a to-do list for the team in the admin with two tabs: **Reviews** (albums to review, with link and release notes) and **Stories** (story ideas with priority, deadline, category and attachments, most urgent first). Labels are in Portuguese or English, following each person's WordPress profile language. Needs ACF PRO. Version 1.0.0. (#104)
-
 ### Changed
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Editorial 1.0.0] - 2026-12-24
+
+### Added
+
+- **Editorial**: new Editorial Desk plugin, a to-do list for the team in the admin with two tabs: **Reviews** (albums to review, with link and release notes) and **Stories** (story ideas with priority, deadline, category and attachments, most urgent first). Labels are in Portuguese or English, following each person's WordPress profile language. Needs ACF PRO. Version 1.0.0. (#104)
 
 ## [Events 1.12.0, Revisor 1.4.0 and Share 1.1.0] - 2026-12-24
 
