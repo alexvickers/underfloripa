@@ -11,6 +11,16 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.24.0] - 2026-12-24
+
+### Added
+
+- **Theme**: one ad between two dates of the agenda, after about 10 shows, and one between two stories in Notícias, Resenhas and the category, tag and author pages, after the sixth story. Short lists and "load more" get none, and a box Google has no ad for leaves no gap. Version 1.24.0. (#111)
+
+### Changed
+
+- **Theme**: no ad above the headline any more: removed from posts, and moved below the show's details on event pages. (#111)
+
 ## [Theme 1.23.0] - 2026-12-24
 
 ### Fixed

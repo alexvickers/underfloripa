@@ -95,6 +95,7 @@ get_header(); ?>
                 <div class="agenda-list">
                     <?php
                     $current_month = '';
+                    $ad_date       = uf_get_agenda_ad_date($days);
                     foreach ($days as $date => $day_events) :
                         $date  = (string) $date;
                         $month = uf_format_event_month($date);
@@ -115,6 +116,11 @@ get_header(); ?>
                                 ?>
                             </div>
                         </section>
+                        <?php
+                        if ($date === $ad_date) {
+                            uf_the_ad('8848643347', ['class' => 'responsive-ad list-ad']);
+                        }
+                        ?>
                     <?php endforeach; ?>
                 </div>
                 <?php
