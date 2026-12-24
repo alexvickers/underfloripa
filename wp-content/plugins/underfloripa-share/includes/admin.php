@@ -77,9 +77,13 @@ function uf_share_row_action( $actions, $post ) {
 	if ( '' === $message ) {
 		return $actions;
 	}
+	// Not esc_url(): it deletes encoded line breaks (%0A), which glued the
+	// title, summary and link together and stopped WhatsApp's link preview.
+	// The URL is a fixed https://wa.me/ prefix plus rawurlencode()d text, so
+	// esc_attr() is enough.
 	$actions['uf_whatsapp'] = sprintf(
 		'<a href="%s" target="_blank" rel="noopener noreferrer" aria-label="%s">WhatsApp</a>',
-		esc_url( uf_share_get_whatsapp_url( $message ), array( 'https' ) ),
+		esc_attr( uf_share_get_whatsapp_url( $message ) ),
 		/* translators: %s: post title. */
 		esc_attr( sprintf( 'Enviar “%s” no WhatsApp', uf_share_plain_text( get_the_title( $post ) ) ) )
 	);

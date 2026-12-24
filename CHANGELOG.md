@@ -11,6 +11,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Share 1.0.1] - 2026-12-24
+
+### Fixed
+
+- **Share**: the **WhatsApp** link in the posts list lost the message's line breaks (`esc_url()` deletes encoded newlines), so the title, summary and link arrived glued together and WhatsApp showed no link preview. Version 1.0.1. (#PRNUM)
+
 ## [Events 1.11.3] - 2026-12-22
 
 ### Added
