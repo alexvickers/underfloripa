@@ -96,16 +96,24 @@ class UF_Editorial_IMAP {
 
 	/** UIDs above $after, lowest first. */
 	public function uids_after( $after ) {
+		// "n:*" always matches the last message, even when it is older than n.
+		return array_values( array_filter( $this->search( 'UID ' . ( (int) $after + 1 ) . ':*' ), static function ( $uid ) use ( $after ) {
+			return $uid > (int) $after;
+		} ) );
+	}
+
+	/** UIDs of all messages, lowest first. */
+	public function all_uids() {
+		return $this->search( 'ALL' );
+	}
+
+	private function search( $criteria ) {
 		$uids = [];
-		foreach ( $this->command( 'UID SEARCH UID ' . ( (int) $after + 1 ) . ':*' ) as $response ) {
+		foreach ( $this->command( 'UID SEARCH ' . $criteria ) as $response ) {
 			if ( preg_match( '/^\* SEARCH([\d ]*)$/i', $response['line'], $m ) ) {
 				$uids = array_merge( $uids, array_map( 'intval', preg_split( '/ +/', trim( $m[1] ), -1, PREG_SPLIT_NO_EMPTY ) ) );
 			}
 		}
-		// "n:*" always matches the last message, even when it is older than n.
-		$uids = array_filter( $uids, static function ( $uid ) use ( $after ) {
-			return $uid > (int) $after;
-		} );
 		sort( $uids );
 		return $uids;
 	}

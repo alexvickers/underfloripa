@@ -9,6 +9,20 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
+- **Editorial**: import all the emails already in the inbox, through the same AI filter (**Redação › E-mail › Buscar e-mails antigos**). It shows how many there are before starting, runs in batches and can be stopped. Stories from emails more than 30 days old get priority 5. The list of filter decisions keeps the last 200 instead of 50. Version 1.5.0. (#118)
+
+### Changed
+
+- **Editorial**: the inbox is checked once a week instead of every 5 minutes, and reads everything that arrived since. "Verificar agora" checks it in between. (#118)
+- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). (#118)
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Editorial 1.4.0] - 2026-12-25
+
+Includes 1.1.0, 1.2.0 and 1.3.0, which were never uploaded on their own.
+
+### Added
+
 - **Editorial**: an **Assigned to** ("Responsável") field and column for albums and story ideas. Version 1.1.0. (#113)
 - **Editorial**: assignments last 7 days. An album or story not marked as done by then goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The "Responsável" column shows until when each person has the item. Version 1.2.0. (#114)
 - **Editorial**: a "Redação" widget on the WordPress dashboard (Painel) with the priority items and the most recent ones. (#114)
@@ -19,7 +33,6 @@ Merged to `main`, not yet released as a new version.
 ### Changed
 
 - **Editorial**: new items start unassigned instead of belonging to whoever added them. The person who added an item is still shown in its own column ("Criado por"), and the Author box is gone. (#113)
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Theme 1.24.1] - 2026-12-24
 

@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.4.0
+ * Version:           1.5.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
