@@ -13,7 +13,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Fixed
 
-- **Editorial**: importing the emails already in the inbox starts right away with one button and continues while the page is open, instead of waiting for WordPress's background tasks. The page shows how many emails are in the inbox and how many are still to be read, and a check the host cuts off blocks the next one for 3 minutes instead of 10. Version 1.5.1. (#PRNUM)
+- **Editorial**: importing the emails already in the inbox starts right away with one button and continues while the page is open, instead of waiting for WordPress's background tasks. The page shows how many emails are in the inbox and how many are still to be read, and a check the host cuts off blocks the next one for 3 minutes instead of 10. Version 1.5.1. (#119)
 
 ## [Editorial 1.5.0] - 2026-12-25
 
