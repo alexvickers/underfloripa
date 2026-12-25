@@ -19,18 +19,20 @@ class UF_Editorial_Email {
 	const SETTINGS = 'uf_editorial_email';
 	const STATE    = 'uf_editorial_email_state'; // Position in the inbox, last check and recent results.
 	const LOCK     = 'uf_editorial_email_lock';
+	const LOCK_TIME = 3 * MINUTE_IN_SECONDS; // Renewed for each email, so a check the host cuts off does not block the next.
 	const MAIL_ID  = '_ed_mail_id'; // Hash of the Message-ID, to never import an email twice.
 
 	const MAX_PER_RUN  = 40;
 	const MAX_SECONDS  = 60;
+	const PAGE_SECONDS = 20; // The same while someone waits for the page.
 	const MAX_BYTES    = 3145728; // Read of each email: the text comes before the attachments.
 	const MAX_ATTEMPTS = 3;
 	const LOG_SIZE     = 200;
 
-	const STOP = 'uf_editorial_email_stop_older'; // Option, '1' when someone stopped that import.
+	const IMPORT_ALL = 'uf_editorial_email_import_all'; // Option, '1' while the older emails are being imported.
 
 	public static function init() {
-		add_action( self::CRON, [ __CLASS__, 'run' ] );
+		add_action( self::CRON, [ __CLASS__, 'run' ], 10, 0 );
 		add_action( 'admin_init', [ __CLASS__, 'keep_schedule' ] );
 		add_action( 'admin_menu', [ __CLASS__, 'menu' ] );
 		add_action( 'admin_notices', [ __CLASS__, 'failure_notice' ] );
@@ -59,9 +61,9 @@ class UF_Editorial_Email {
 			'account'       => '',   // Which inbox the position below belongs to.
 			'validity'      => '',
 			'last_uid'      => null, // Null: start from the next email to arrive.
-			'read'          => '',   // UIDs that have been through the filter, as ranges.
-			'found'         => '',   // Older emails found, until someone confirms the import.
-			'older'         => '',   // Older emails waiting to be read.
+			'seen'          => '',   // UIDs that have been through the filter, as ranges.
+			'total'         => null, // Emails in the inbox at the last check.
+			'unread'        => 0,    // Older ones that have not been through the filter.
 			'more'          => 0,    // The last check left emails to read.
 			'failing'       => [],   // The email that could not be judged, and how many times.
 			'checked'       => 0,
@@ -99,9 +101,9 @@ class UF_Editorial_Email {
 	}
 
 	// Read from the database each time: a check can be running while someone presses Stop.
-	private static function older_stopped() {
-		wp_cache_delete( self::STOP, 'options' );
-		return '1' === get_option( self::STOP );
+	private static function importing_all() {
+		wp_cache_delete( self::IMPORT_ALL, 'options' );
+		return '1' === get_option( self::IMPORT_ALL );
 	}
 
 	private static function save_state( array $state ) {
@@ -175,7 +177,7 @@ class UF_Editorial_Email {
 	 * ------------------------------------------------------------- */
 
 	/** Read the new emails. Runs every week and from the settings page. */
-	public static function run() {
+	public static function run( $seconds = self::MAX_SECONDS ) {
 		$settings = self::settings();
 		$state    = self::state();
 		// After a refused password, wait for new settings: repeated failures can
@@ -183,7 +185,7 @@ class UF_Editorial_Email {
 		if ( ! $settings['enabled'] || $state['login_refused'] || get_transient( self::LOCK ) ) {
 			return;
 		}
-		set_transient( self::LOCK, 1, 10 * MINUTE_IN_SECONDS );
+		set_transient( self::LOCK, 1, self::LOCK_TIME );
 		if ( function_exists( 'set_time_limit' ) ) {
 			@set_time_limit( 300 ); // phpcs:ignore -- each email takes a few seconds.
 		}
@@ -191,7 +193,7 @@ class UF_Editorial_Email {
 		$imap  = new UF_Editorial_IMAP();
 		$error = '';
 		try {
-			$error = self::import( $imap, $settings, $state );
+			$error = self::import( $imap, $settings, $state, $seconds );
 		} catch ( UF_Editorial_IMAP_Login_Exception $e ) {
 			$state['login_refused'] = 1;
 			$error                  = $e->getMessage();
@@ -226,18 +228,30 @@ class UF_Editorial_Email {
 			$state['account']  = $account;
 			$state['validity'] = $validity;
 			$state['last_uid'] = $newest;
-			$state['read']     = '';
-			$state['found']    = '';
-			$state['older']    = '';
+			$state['seen']     = '';
 			$state['failing']  = [];
 		}
 	}
 
 	/** @return string An error that stopped the import, or ''. */
-	private static function import( UF_Editorial_IMAP $imap, array $settings, array &$state ) {
+	private static function import( UF_Editorial_IMAP $imap, array $settings, array &$state, $seconds ) {
 		$started       = time();
 		$state['more'] = 0;
 		self::open( $imap, $settings, $state );
+
+		$new   = [];
+		$older = [];
+		$seen  = self::unpack( $state['seen'] );
+		$all   = $imap->all_uids();
+		foreach ( array_diff( $all, $seen ) as $uid ) {
+			if ( $uid > $state['last_uid'] ) {
+				$new[] = $uid;
+			} else {
+				$older[] = $uid;
+			}
+		}
+		$state['total']  = count( $all );
+		$state['unread'] = count( $older );
 
 		// Without the filter nothing is imported; the emails wait in the inbox.
 		$problem = UF_Editorial_Email_Filter::problem();
@@ -245,34 +259,33 @@ class UF_Editorial_Email {
 			return $problem;
 		}
 
-		// New emails first, then the older ones someone asked for, from the most recent back.
-		$new   = $imap->uids_after( $state['last_uid'] );
-		$older = self::older_stopped() ? [] : self::unpack( $state['older'] );
-		$read  = self::unpack( $state['read'] );
-		$queue = array_merge( $new, array_reverse( $older ) );
+		// New emails first, then the older ones if someone asked for them, from the most recent back.
+		$queue = self::importing_all() ? array_merge( $new, array_reverse( $older ) ) : $new;
 		foreach ( $queue as $i => $uid ) {
-			if ( $i >= self::MAX_PER_RUN || time() - $started > self::MAX_SECONDS ) {
+			if ( $i >= self::MAX_PER_RUN || time() - $started > $seconds ) {
 				$state['more'] = 1; // Continues in a few minutes.
-				break;
+				return '';
 			}
 			$is_new = $uid > $state['last_uid'];
-			if ( ! $is_new && self::older_stopped() ) {
-				$state['older'] = '';
-				break;
+			if ( ! $is_new && ! self::importing_all() ) {
+				return ''; // Stopped.
 			}
-			$error  = self::read_email( $imap, $uid, ! $is_new, $settings['model'], $state );
+			set_transient( self::LOCK, 1, self::LOCK_TIME );
+			$error = self::read_email( $imap, $uid, ! $is_new, $settings['model'], $state );
 			if ( '' !== $error ) {
 				return $error;
 			}
 			if ( $is_new ) {
 				$state['last_uid'] = $uid;
 			} else {
-				array_pop( $older );
-				$state['older'] = self::pack( $older );
+				--$state['unread'];
 			}
-			$read[]        = $uid;
-			$state['read'] = self::pack( $read );
+			$seen[]        = $uid;
+			$state['seen'] = self::pack( $seen );
 			self::save_state( $state ); // A crash must not repeat what is done.
+		}
+		if ( 0 === $state['unread'] ) {
+			update_option( self::IMPORT_ALL, '0', false );
 		}
 		return '';
 	}
@@ -280,12 +293,14 @@ class UF_Editorial_Email {
 	/** @return string An error when the email has to be tried again, or ''. */
 	private static function read_email( UF_Editorial_IMAP $imap, $uid, $is_older, $model, array &$state ) {
 		$raw = $imap->fetch( $uid, self::MAX_BYTES );
-		if ( '' === $raw ) { // Deleted in the meantime.
+		if ( null === $raw ) { // Deleted in the meantime.
 			return '';
 		}
 
 		$email  = UF_Editorial_Email_Parser::parse( $raw );
-		$result = self::process( $email, $model, $is_older );
+		$result = '' === $raw
+			? new WP_Error( UF_Editorial_Email_Filter::UNREADABLE, __( 'The email server sent an empty message.', 'underfloripa-editorial' ) )
+			: self::process( $email, $model, $is_older );
 		if ( is_wp_error( $result ) ) {
 			if ( UF_Editorial_Email_Filter::UNAVAILABLE === $result->get_error_code() ) {
 				return $result->get_error_message();
@@ -450,77 +465,31 @@ class UF_Editorial_Email {
 		self::save_state( $state );
 
 		self::keep_schedule();
-		self::run(); // Shows right away whether the connection works.
+		self::run( self::PAGE_SECONDS ); // Shows right away whether the connection works.
 		wp_safe_redirect( self::page_url() );
 		exit;
 	}
 
 	public static function check_now() {
 		self::authorize( 'uf_editorial_email_check' );
-		self::run();
-		wp_safe_redirect( self::page_url() );
+		$busy = (bool) get_transient( self::LOCK );
+		self::run( self::PAGE_SECONDS );
+		wp_safe_redirect( $busy ? add_query_arg( 'uf_busy', 1, self::page_url() ) : self::page_url() );
 		exit;
 	}
 
-	/** Older emails: count them, then start or cancel, and stop at any time. */
+	/** Start or stop the import of the emails that were already in the inbox. */
 	public static function import_older() {
 		self::authorize( 'uf_editorial_email_older' );
-		$step   = sanitize_key( $_POST['step'] ?? '' );
-		$locked = (bool) get_transient( self::LOCK );
-		$result = '';
-
-		if ( 'stop' === $step ) {
-			update_option( self::STOP, '1', false );
-		}
-		if ( $locked ) {
-			// A running check sees the stop by itself. Anything else has to wait for it.
-			$result = 'stop' === $step ? 'stopped' : 'busy';
-		} elseif ( 'count' === $step ) {
-			$result = self::count_older();
+		if ( 'start' === sanitize_key( $_POST['step'] ?? '' ) ) {
+			update_option( self::IMPORT_ALL, '1', false );
+			// The first emails right away. The page and the scheduled checks do the rest.
+			self::run( self::PAGE_SECONDS );
 		} else {
-			$state = self::state();
-			if ( 'start' === $step && '' !== $state['found'] ) {
-				$state['older'] = $state['found'];
-				update_option( self::STOP, '0', false );
-				// Start now instead of at the next round.
-				self::unschedule();
-				wp_schedule_single_event( time(), self::CRON );
-			} elseif ( 'stop' === $step ) {
-				$state['older'] = '';
-				$result         = 'stopped';
-			}
-			$state['found'] = '';
-			self::save_state( $state );
+			update_option( self::IMPORT_ALL, '0', false );
 		}
-
-		wp_safe_redirect( add_query_arg( 'uf_older', $result, self::page_url() ) );
+		wp_safe_redirect( self::page_url() );
 		exit;
-	}
-
-	private static function count_older() {
-		$settings = self::settings();
-		$state    = self::state();
-		if ( ! $settings['enabled'] || $state['login_refused'] ) {
-			return 'failed';
-		}
-
-		set_transient( self::LOCK, 1, 5 * MINUTE_IN_SECONDS );
-		$imap = new UF_Editorial_IMAP();
-		try {
-			self::open( $imap, $settings, $state );
-			$found = array_filter( array_diff( $imap->all_uids(), self::unpack( $state['read'] ) ), static function ( $uid ) use ( $state ) {
-				return $uid <= $state['last_uid'];
-			} );
-
-			$state['found'] = self::pack( $found );
-			self::save_state( $state );
-			return $found ? '' : 'none';
-		} catch ( UF_Editorial_IMAP_Exception $e ) {
-			return 'failed';
-		} finally {
-			$imap->close();
-			delete_transient( self::LOCK );
-		}
 	}
 
 	// Nobody opens the settings page every day, so tell admins when it stops working.
@@ -618,18 +587,22 @@ class UF_Editorial_Email {
 			$next  = wp_next_scheduled( self::CRON );
 			/* translators: 1: date and time of the last check, 2: of the next one. */
 			$text = sprintf( __( 'Connected. Last check: %1$s. Next one: %2$s.', 'underfloripa-editorial' ), wp_date( 'd/m/Y H:i', $state['checked'] ), $next ? wp_date( 'd/m/Y H:i', $next ) : '-' );
-			if ( $state['more'] ) {
-				$text .= ' ' . __( 'There are still emails to read.', 'underfloripa-editorial' );
+			if ( null !== $state['total'] ) {
+				/* translators: %s: number of emails. */
+				$text .= ' ' . sprintf( __( 'Emails in the inbox: %s.', 'underfloripa-editorial' ), number_format_i18n( $state['total'] ) );
 			}
 		} else {
 			return;
 		}
 		?>
 		<div class="notice <?php echo esc_attr( $class ); ?> inline"><p><?php echo esc_html( $text ); ?></p></div>
-		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
+		<?php if ( isset( $_GET['uf_busy'] ) ) : // phpcs:ignore WordPress.Security.NonceVerification -- only shows a message. ?>
+			<div class="notice notice-info inline"><p><?php esc_html_e( 'The inbox is being checked right now. Try again in a minute.', 'underfloripa-editorial' ); ?></p></div>
+		<?php endif; ?>
+		<form method="post" id="uf-ed-check" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="uf_editorial_email_check">
 			<?php wp_nonce_field( 'uf_editorial_email_check' ); ?>
-			<button class="button"><?php esc_html_e( 'Check now', 'underfloripa-editorial' ); ?></button>
+			<button class="button"><?php esc_html_e( 'Check for new emails now', 'underfloripa-editorial' ); ?></button>
 		</form>
 		<?php
 		if ( ! $state['login_refused'] ) {
@@ -638,41 +611,37 @@ class UF_Editorial_Email {
 	}
 
 	private static function older_form( array $state ) {
-		$messages = [
-			'busy'    => __( 'The inbox is being checked right now. Try again in a minute.', 'underfloripa-editorial' ),
-			'failed'  => __( 'Could not read the inbox. Try again in a minute.', 'underfloripa-editorial' ),
-			'none'    => __( 'There are no other emails in the inbox.', 'underfloripa-editorial' ),
-			'stopped' => __( 'Stopped. The stories already imported stay on the desk.', 'underfloripa-editorial' ),
-		];
-		$result  = isset( $_GET['uf_older'] ) ? sanitize_key( $_GET['uf_older'] ) : ''; // phpcs:ignore WordPress.Security.NonceVerification -- only picks a message.
-		$waiting = self::older_stopped() ? 0 : count( self::unpack( $state['older'] ) );
-		$found   = count( self::unpack( $state['found'] ) );
+		$importing = self::importing_all();
+		if ( ! $importing && null !== $state['total'] && ! $state['unread'] ) {
+			return; // Everything has been read.
+		}
 		?>
 		<h2><?php esc_html_e( 'Emails already in the inbox', 'underfloripa-editorial' ); ?></h2>
-		<?php if ( isset( $messages[ $result ] ) ) : ?>
-			<div class="notice notice-info inline"><p><?php echo esc_html( $messages[ $result ] ); ?></p></div>
-		<?php endif; ?>
 		<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>">
 			<input type="hidden" name="action" value="uf_editorial_email_older">
 			<?php wp_nonce_field( 'uf_editorial_email_older' ); ?>
-			<?php if ( $waiting ) : ?>
+			<?php if ( null !== $state['total'] ) : ?>
 				<?php /* translators: %s: number of emails. */ ?>
-				<p><strong><?php echo esc_html( sprintf( _n( '%s older email still to read.', '%s older emails still to read.', $waiting, 'underfloripa-editorial' ), number_format_i18n( $waiting ) ) ); ?></strong> <?php esc_html_e( 'This continues on its own every 5 minutes, from the most recent back. You can close this page.', 'underfloripa-editorial' ); ?></p>
+				<p><strong><?php echo esc_html( sprintf( _n( '%s older email still to read.', '%s older emails still to read.', $state['unread'], 'underfloripa-editorial' ), number_format_i18n( $state['unread'] ) ) ); ?></strong></p>
+			<?php endif; ?>
+			<?php if ( $importing ) : ?>
+				<p><?php esc_html_e( 'Importing, from the most recent back. This page keeps going by itself and is the fastest way. If you close it, the import continues in batches every 5 minutes.', 'underfloripa-editorial' ); ?></p>
 				<p><button class="button" name="step" value="stop"><?php esc_html_e( 'Stop', 'underfloripa-editorial' ); ?></button></p>
-			<?php elseif ( $found ) : ?>
-				<?php /* translators: %s: number of emails. */ ?>
-				<p><strong><?php echo esc_html( sprintf( _n( '%s email found.', '%s emails found.', $found, 'underfloripa-editorial' ), number_format_i18n( $found ) ) ); ?></strong> <?php esc_html_e( 'The filter reads up to 40 every 5 minutes. You can stop it at any time.', 'underfloripa-editorial' ); ?></p>
-				<p>
-					<button class="button button-primary" name="step" value="start"><?php esc_html_e( 'Start import', 'underfloripa-editorial' ); ?></button>
-					<button class="button" name="step" value="cancel"><?php esc_html_e( 'Cancel', 'underfloripa-editorial' ); ?></button>
-				</p>
 			<?php else : ?>
-				<p>
-					<button class="button" name="step" value="count"><?php esc_html_e( 'Find older emails', 'underfloripa-editorial' ); ?></button>
-				</p>
-				<p class="description"><?php esc_html_e( 'You see how many there are before anything is imported. They go through the same filter, and emails already checked are skipped. Stories from emails more than 30 days old get priority 5.', 'underfloripa-editorial' ); ?></p>
+				<p><button class="button button-primary" name="step" value="start"><?php esc_html_e( 'Import all emails', 'underfloripa-editorial' ); ?></button></p>
+				<p class="description"><?php esc_html_e( 'They go through the same filter, and you can stop at any time. Stories from emails more than 30 days old get priority 5.', 'underfloripa-editorial' ); ?></p>
 			<?php endif; ?>
 		</form>
+		<?php if ( $importing && '' === $state['error'] ) : ?>
+			<script>
+				// Read the next batch, unless someone is typing in the settings below.
+				setTimeout( function () {
+					if ( ! document.activeElement || 'INPUT' !== document.activeElement.tagName ) {
+						document.getElementById( 'uf-ed-check' ).submit();
+					}
+				}, <?php echo isset( $_GET['uf_busy'] ) ? 20000 : 3000; // phpcs:ignore WordPress.Security.NonceVerification ?> );
+			</script>
+		<?php endif; ?>
 		<h2><?php esc_html_e( 'Settings', 'underfloripa-editorial' ); ?></h2>
 		<?php
 	}
