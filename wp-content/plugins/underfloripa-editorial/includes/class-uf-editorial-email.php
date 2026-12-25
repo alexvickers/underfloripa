@@ -330,7 +330,7 @@ class UF_Editorial_Email {
 	/** @return array|WP_Error The line for the log. */
 	private static function process( array $email, $model, $is_older ) {
 		$existing = get_posts( [
-			'post_type'      => UF_Editorial_Desk::STORY,
+			'post_type'      => UF_Editorial_Desk::TYPES, // It may have been moved to another tab.
 			'post_status'    => array_merge( UF_Editorial_Desk::STATUSES, [ 'trash' ] ),
 			'posts_per_page' => 1,
 			'fields'         => 'ids',
@@ -356,7 +356,8 @@ class UF_Editorial_Email {
 			];
 		}
 
-		$post_id = self::create_story( $email, $is_older );
+		$types   = [ 'single' => UF_Editorial_Desk::SINGLE, 'album' => UF_Editorial_Desk::ALBUM ];
+		$post_id = self::create_item( $email, $types[ $verdict['release'] ] ?? UF_Editorial_Desk::STORY, $is_older );
 		if ( is_wp_error( $post_id ) ) {
 			return $post_id;
 		}
@@ -368,7 +369,7 @@ class UF_Editorial_Email {
 		];
 	}
 
-	private static function create_story( array $email, $is_older ) {
+	private static function create_item( array $email, $type, $is_older ) {
 		// "Check now" runs in the language of whoever pressed it; stories use the site's.
 		$switched = switch_to_locale( get_locale() );
 
@@ -393,18 +394,30 @@ class UF_Editorial_Email {
 		// A whole inbox can bring in years of email: keep it below the current stories.
 		$priority = $date < time() - 30 * DAY_IN_SECONDS ? '5' : '3';
 
+		$content = $html . "\n" . $email['html'];
+		$meta    = [ self::MAIL_ID => $email['id'] ];
+		if ( UF_Editorial_Desk::STORY === $type ) {
+			$meta += [
+				'ed_priority'  => $priority,
+				'_ed_priority' => 'field_ed_priority',
+			];
+		} else {
+			// Albums and singles have a notes field instead of the text box.
+			$meta   += [
+				'ed_notes' => wp_kses_post( $content ),
+				'ed_link'  => UF_Editorial_Desk::find_music_link( $content ),
+			];
+			$content = '';
+		}
+
 		return wp_insert_post( wp_slash( [
 			'post_date'    => wp_date( 'Y-m-d H:i:s', $date ),
-			'post_type'    => UF_Editorial_Desk::STORY,
+			'post_type'    => $type,
 			'post_status'  => 'publish', // On the desk; nothing here is public.
 			'post_author'  => 0,
 			'post_title'   => $title,
-			'post_content' => $html . "\n" . $email['html'],
-			'meta_input'   => [
-				'ed_priority'  => $priority,
-				'_ed_priority' => 'field_ed_priority',
-				self::MAIL_ID  => $email['id'],
-			],
+			'post_content' => $content,
+			'meta_input'   => $meta,
 		] ), true );
 	}
 
@@ -495,7 +508,7 @@ class UF_Editorial_Email {
 	// Nobody opens the settings page every day, so tell admins when it stops working.
 	public static function failure_notice() {
 		$screen = get_current_screen();
-		if ( ! $screen || ! current_user_can( 'manage_options' ) || ! ( 'dashboard' === $screen->base || 'edit' === $screen->base && in_array( $screen->post_type, [ UF_Editorial_Desk::ALBUM, UF_Editorial_Desk::STORY ], true ) ) ) {
+		if ( ! $screen || ! current_user_can( 'manage_options' ) || ! ( 'dashboard' === $screen->base || 'edit' === $screen->base && in_array( $screen->post_type, UF_Editorial_Desk::TYPES, true ) ) ) {
 			return;
 		}
 		$state = self::state();
@@ -520,7 +533,7 @@ class UF_Editorial_Email {
 		?>
 		<div class="wrap">
 			<h1><?php esc_html_e( 'Stories from email', 'underfloripa-editorial' ); ?></h1>
-			<p style="max-width:680px"><?php esc_html_e( 'Once a week, new emails become unassigned story ideas. Between checks, use the button below. An AI filter first leaves out spam, business and private messages. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below.', 'underfloripa-editorial' ); ?></p>
+			<p style="max-width:680px"><?php esc_html_e( 'Once a week, new emails join the desk, unassigned. Between checks, use the button below. An AI filter first leaves out spam, business and private messages, and puts singles in Singles, albums in Reviews and everything else in Stories. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below.', 'underfloripa-editorial' ); ?></p>
 
 			<?php self::status( $settings, $state ); ?>
 
@@ -648,10 +661,12 @@ class UF_Editorial_Email {
 
 	private static function log_table( array $log ) {
 		$results    = [
-			'added'   => __( 'Became a story idea', 'underfloripa-editorial' ),
+			/* translators: %s: tab name. */
+			'added'   => __( 'Added to %s', 'underfloripa-editorial' ),
 			'ignored' => __( 'Left out', 'underfloripa-editorial' ),
 			'failed'  => __( 'Not read', 'underfloripa-editorial' ),
 		];
+		$tabs       = UF_Editorial_Desk::tab_labels(); // Where the item is now.
 		$categories = [
 			'press_release'         => __( 'Press release', 'underfloripa-editorial' ),
 			'music_submission'      => __( 'Music submission', 'underfloripa-editorial' ),
@@ -682,6 +697,7 @@ class UF_Editorial_Email {
 				$subject  = '' !== $line['subject'] ? $line['subject'] : __( 'Email without a subject', 'underfloripa-editorial' );
 				$link     = ! empty( $line['post'] ) ? get_edit_post_link( $line['post'] ) : '';
 				$category = $categories[ $line['category'] ?? '' ] ?? '';
+				$tab      = $tabs[ empty( $line['post'] ) ? '' : get_post_type( $line['post'] ) ] ?? $tabs[ UF_Editorial_Desk::STORY ];
 				?>
 				<tr>
 					<td>
@@ -692,7 +708,7 @@ class UF_Editorial_Email {
 						<?php endif; ?>
 					</td>
 					<td><?php echo esc_html( $line['from'] ); ?></td>
-					<td><strong><?php echo esc_html( $results[ $line['result'] ] ?? '' ); ?></strong></td>
+					<td><strong><?php echo esc_html( sprintf( $results[ $line['result'] ] ?? '', $tab ) ); ?></strong></td>
 					<td><?php echo esc_html( implode( ': ', array_filter( [ $category, $line['reason'] ] ) ) ); ?></td>
 					<td><?php echo esc_html( wp_date( 'd/m H:i', $line['time'] ) ); ?></td>
 				</tr>

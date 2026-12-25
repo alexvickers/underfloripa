@@ -9,8 +9,8 @@ msgstr ""
 "Content-Transfer-Encoding: 8bit\n"
 "Plural-Forms: nplurals=2; plural=(n > 1);\n"
 
-msgid "Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs."
-msgstr "Fila de álbuns para resenhar e pautas por prioridade (com anexos) para a equipe editorial, em duas abas."
+msgid "Album review queue, ranked story ideas and singles for the weekly column, in three tabs."
+msgstr "Fila de álbuns para resenhar, pautas por prioridade e singles para a coluna semanal, em três abas."
 
 msgid "Albums to review"
 msgstr "Álbuns para resenhar"
@@ -81,8 +81,6 @@ msgstr "Informações do lançamento"
 msgid "Optional. Paste the press release or any notes."
 msgstr "Opcional. Cole o release ou qualquer anotação."
 
-msgid "Priority and attachments"
-msgstr "Prioridade e anexos"
 
 msgid "Priority"
 msgstr "Prioridade"
@@ -270,8 +268,8 @@ msgstr "Os e-mails não estão chegando à Redação."
 msgid "Open the email settings"
 msgstr "Abrir as configurações de e-mail"
 
-msgid "Once a week, new emails become unassigned story ideas. Between checks, use the button below. An AI filter first leaves out spam, business and private messages. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below."
-msgstr "Uma vez por semana, e-mails novos viram pautas sem responsável. Entre uma verificação e outra, use o botão abaixo. Antes, um filtro de IA deixa de fora spam, mensagens comerciais e particulares. A caixa de entrada é apenas lida: nada é apagado, movido ou marcado como lido, e os e-mails de antes da ativação só entram se você pedir abaixo."
+msgid "Once a week, new emails join the desk, unassigned. Between checks, use the button below. An AI filter first leaves out spam, business and private messages, and puts singles in Singles, albums in Reviews and everything else in Stories. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below."
+msgstr "Uma vez por semana, e-mails novos entram na Redação sem responsável. Entre uma verificação e outra, use o botão abaixo. Antes, um filtro de IA deixa de fora spam, mensagens comerciais e particulares, e coloca singles em Singles, álbuns em Resenhas e o resto em Pautas. A caixa de entrada é apenas lida: nada é apagado, movido ou marcado como lido, e os e-mails de antes da ativação só entram se você pedir abaixo."
 
 msgid "Import"
 msgstr "Importação"
@@ -372,8 +370,8 @@ msgstr "Verificado"
 msgid "No new emails yet."
 msgstr "Nenhum e-mail novo ainda."
 
-msgid "Became a story idea"
-msgstr "Virou pauta"
+msgid "Added to %s"
+msgstr "Entrou em %s"
 
 msgid "%1$s already has %2$d unfinished albums. Mark one as done or choose someone else."
 msgstr "%1$s já tem %2$d álbuns não concluídos. Marque um como concluído ou escolha outra pessoa."
@@ -412,3 +410,63 @@ msgstr "Importar todos os e-mails"
 
 msgid "They go through the same filter, and you can stop at any time. Stories from emails more than 30 days old get priority 5."
 msgstr "Eles passam pelo mesmo filtro, e você pode parar a qualquer momento. Pautas de e-mails com mais de 30 dias ficam com prioridade 5."
+
+msgid "Release"
+msgstr "Lançamento"
+
+msgid "Suggestions for Singles Singulares"
+msgstr "Sugestões para a Singles Singulares"
+
+msgid "Single"
+msgstr "Single"
+
+msgid "Singles"
+msgstr "Singles"
+
+msgid "Add single"
+msgstr "Adicionar single"
+
+msgid "Edit single"
+msgstr "Editar single"
+
+msgid "Search singles"
+msgstr "Buscar singles"
+
+msgid "No singles yet."
+msgstr "Nenhum single ainda."
+
+msgid "Song name"
+msgstr "Nome da música"
+
+msgid "Artist – Song"
+msgstr "Artista – Música"
+
+msgid "Move to Singles"
+msgstr "Mover para Singles"
+
+msgid "Move to Reviews"
+msgstr "Mover para Resenhas"
+
+msgid "Move to Stories"
+msgstr "Mover para Pautas"
+
+msgid "Open %s"
+msgstr "Abrir %s"
+
+msgid "Title it came with:"
+msgstr "Título original:"
+
+msgid "%1$d item moved to %2$s."
+msgid_plural "%1$d items moved to %2$s."
+msgstr[0] "%1$d item movido para %2$s."
+msgstr[1] "%1$d itens movidos para %2$s."
+
+msgid "%1$d of them is now unassigned, because its writer already has %2$d unfinished albums."
+msgid_plural "%1$d of them are now unassigned, because their writers already have %2$d unfinished albums."
+msgstr[0] "%1$d ficou sem responsável, porque a pessoa já tem %2$d álbuns não concluídos."
+msgstr[1] "%1$d ficaram sem responsável, porque as pessoas já têm %2$d álbuns não concluídos."
+
+msgid "%d item was not moved: someone else has it open, or you can't edit it."
+msgid_plural "%d items were not moved: someone else has them open, or you can't edit them."
+msgstr[0] "%d item não foi movido: outra pessoa está com ele aberto ou você não pode editá-lo."
+msgstr[1] "%d itens não foram movidos: outra pessoa está com eles abertos ou você não pode editá-los."
