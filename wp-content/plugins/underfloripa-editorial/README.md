@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.7.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with three tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.8.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with three tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -38,6 +38,7 @@ The password is stored encrypted with the site's secret keys and never shown aga
 - The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, only come in through the option below.
 - **Importar todos os e-mails** on the settings page is for the emails that were already in the inbox, from the most recent back. The first batch is read right away and the open page keeps going by itself, so it works even where WP-Cron doesn't run; with the page closed, the scheduled checks continue it. It can be stopped and resumed. The emails go through the same filter, those already checked are skipped, and their stories keep the email's own date. Stories from emails more than 30 days old get priority 5, below the current ones.
 - Claude decides whether each email is a story idea (press release, music submission, invitation or interview, tip) or not (spam, business, private, other). It sees the sender, subject, attachment names and the first 6,000 characters of text. It also says whether the story is about a single, an album or neither, which picks the tab. It does not rewrite or summarize anything. Artist and name are left for whoever opens the item.
+- **E-mails para ignorar** on the settings page adds the administrators' own instructions to the filter. They are kept in the site's database only.
 - The email is untrusted: the model gets it as data, has no tools and can only answer yes or no with a category, a kind of release and a reason. Only simple text formatting and links are kept in the story; images (and tracking pixels) are dropped.
 - Attachments are not imported. The story lists their names and the files stay in the webmail.
 - The same email never comes in twice, even if its item was moved to another tab or is in the trash.

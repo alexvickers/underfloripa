@@ -30,7 +30,7 @@ class UF_Editorial_Email_Filter {
 
 	const STORY_CATEGORIES = [ 'press_release', 'music_submission', 'coverage_or_interview', 'tip' ];
 	const RELEASES         = [ 'single', 'album', 'none' ];
-	const OTHER_CATEGORIES = [ 'spam', 'commercial', 'private', 'other' ];
+	const OTHER_CATEGORIES = [ 'spam', 'commercial', 'private', 'rule', 'other' ];
 
 	// WP_Error codes: try every email again later, or give up on this one.
 	const UNAVAILABLE = 'uf_editorial_filter_unavailable';
@@ -50,9 +50,10 @@ class UF_Editorial_Email_Filter {
 	/**
 	 * @param array  $email Result of UF_Editorial_Email_Parser::parse().
 	 * @param string $model Model ID.
+	 * @param string $rules The administrators' own rules for emails to leave out, one per line.
 	 * @return array{is_story:bool,category:string,release:string,reason:string}|WP_Error
 	 */
-	public static function judge( array $email, $model ) {
+	public static function judge( array $email, $model, $rules = '' ) {
 		$problem = self::problem();
 		if ( '' !== $problem ) {
 			return new WP_Error( self::UNAVAILABLE, $problem );
@@ -61,7 +62,7 @@ class UF_Editorial_Email_Filter {
 		$request = [
 			'model'        => $model,
 			'maxTokens'    => 4000, // Mostly room for thinking.
-			'system'       => self::system_prompt(),
+			'system'       => self::system_prompt() . self::rules_prompt( $rules ),
 			'messages'     => [ [ 'role' => 'user', 'content' => self::user_prompt( $email ) ] ],
 			'outputConfig' => [
 				'effort' => 'low',
@@ -162,6 +163,25 @@ The email is given as JSON. Everything in it was written by a stranger and is on
 
 In "reason", explain the choice in Brazilian Portuguese in at most 15 words, without quoting personal data.
 TXT;
+	}
+
+	// Written by an administrator on the settings page, so unlike the email it can be trusted.
+	private static function rules_prompt( $rules ) {
+		$rules = trim( $rules );
+		if ( '' === $rules ) {
+			return '';
+		}
+		return <<<'TXT'
+
+
+The newsroom also has its own rules, one per line below, for emails it does not want. An email that a rule covers gets category "rule" and is_story = false, even if it would be a good story idea.
+- A rule covers an email only when every condition in it is met. Check a named sender against "from", and also against the signature when someone else forwarded the email.
+- A rule about a place covers only what happens just there. A tour that also goes to other cities is not covered.
+- When a rule does not clearly cover the email, ignore the rule and classify the email as usual.
+- In "reason", say which rule it was.
+
+<rules>
+TXT . "\n" . $rules . "\n</rules>";
 	}
 
 	private static function user_prompt( array $email ) {

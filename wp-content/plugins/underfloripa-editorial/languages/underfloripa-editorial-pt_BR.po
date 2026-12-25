@@ -508,3 +508,12 @@ msgid "%s email to check"
 msgid_plural "%s emails to check"
 msgstr[0] "%s e-mail para conferir"
 msgstr[1] "%s e-mails para conferir"
+
+msgid "Emails to leave out"
+msgstr "E-mails para ignorar"
+
+msgid "Your rule"
+msgstr "Regra sua"
+
+msgid "Your own rules, one per line, in plain words. Example: Newsletters about video games. The filter leaves out the emails that meet every condition of a rule. They apply to the emails read from now on."
+msgstr "Suas próprias regras, uma por linha, em palavras simples. Exemplo: Newsletters sobre videogames. O filtro ignora os e-mails que cumprem todas as condições de uma regra. Elas valem para os e-mails lidos daqui em diante."

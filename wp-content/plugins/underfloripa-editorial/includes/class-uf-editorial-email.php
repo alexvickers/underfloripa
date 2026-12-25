@@ -28,6 +28,7 @@ class UF_Editorial_Email {
 	const PAGE_SECONDS = 20; // The same while someone waits for the page.
 	const MAX_BYTES    = 3145728; // Read of each email: the text comes before the attachments.
 	const MAX_ATTEMPTS = 3;
+	const MAX_RULES    = 3000; // Characters. They are sent with every email.
 	const LOG_SIZE     = 2000; // Kept until checked; past this, the oldest are dropped.
 	const LOG_ROWS     = 200;  // Shown at a time.
 
@@ -56,6 +57,7 @@ class UF_Editorial_Email {
 			'user'     => 'falecom@underfloripa.com.br',
 			'password' => '', // Encrypted.
 			'model'    => UF_Editorial_Email_Filter::DEFAULT_MODEL,
+			'rules'    => '', // Emails to leave out, in the administrators' own words.
 		] );
 	}
 
@@ -290,7 +292,7 @@ class UF_Editorial_Email {
 				return ''; // Stopped.
 			}
 			set_transient( self::LOCK, 1, self::LOCK_TIME );
-			$error = self::read_email( $imap, $uid, ! $is_new, $settings['model'], $state );
+			$error = self::read_email( $imap, $uid, ! $is_new, $settings, $state );
 			if ( '' !== $error ) {
 				return $error;
 			}
@@ -310,7 +312,7 @@ class UF_Editorial_Email {
 	}
 
 	/** @return string An error when the email has to be tried again, or ''. */
-	private static function read_email( UF_Editorial_IMAP $imap, $uid, $is_older, $model, array &$state ) {
+	private static function read_email( UF_Editorial_IMAP $imap, $uid, $is_older, array $settings, array &$state ) {
 		$raw = $imap->fetch( $uid, self::MAX_BYTES );
 		if ( null === $raw ) { // Deleted in the meantime.
 			return '';
@@ -319,7 +321,7 @@ class UF_Editorial_Email {
 		$email  = UF_Editorial_Email_Parser::parse( $raw );
 		$result = '' === $raw
 			? new WP_Error( UF_Editorial_Email_Filter::UNREADABLE, __( 'The email server sent an empty message.', 'underfloripa-editorial' ) )
-			: self::process( $email, $model, $is_older );
+			: self::process( $email, $settings, $is_older );
 		if ( is_wp_error( $result ) ) {
 			if ( UF_Editorial_Email_Filter::UNAVAILABLE === $result->get_error_code() ) {
 				return $result->get_error_message();
@@ -350,7 +352,7 @@ class UF_Editorial_Email {
 	}
 
 	/** @return array|WP_Error The line for the log. */
-	private static function process( array $email, $model, $is_older ) {
+	private static function process( array $email, array $settings, $is_older ) {
 		$existing = get_posts( [
 			'post_type'      => UF_Editorial_Desk::TYPES, // It may have been moved to another tab.
 			'post_status'    => array_merge( UF_Editorial_Desk::STATUSES, [ 'trash' ] ),
@@ -366,7 +368,7 @@ class UF_Editorial_Email {
 			];
 		}
 
-		$verdict = UF_Editorial_Email_Filter::judge( $email, $model );
+		$verdict = UF_Editorial_Email_Filter::judge( $email, $settings['model'], $settings['rules'] );
 		if ( is_wp_error( $verdict ) ) {
 			return $verdict;
 		}
@@ -487,6 +489,7 @@ class UF_Editorial_Email {
 			'user'     => sanitize_email( $input['user'] ?? '' ) ?: $old['user'],
 			'password' => '' !== $password ? self::encrypt( $password ) : $old['password'],
 			'model'    => preg_match( '/^[a-z0-9.-]+$/', $model ) ? $model : UF_Editorial_Email_Filter::DEFAULT_MODEL,
+			'rules'    => mb_substr( sanitize_textarea_field( $input['rules'] ?? '' ), 0, self::MAX_RULES ),
 		];
 		update_option( self::SETTINGS, $new, false );
 
@@ -639,6 +642,13 @@ class UF_Editorial_Email {
 						</td>
 					</tr>
 					<tr>
+						<th scope="row"><label for="uf-ed-rules"><?php esc_html_e( 'Emails to leave out', 'underfloripa-editorial' ); ?></label></th>
+						<td>
+							<textarea class="large-text" rows="4" id="uf-ed-rules" name="rules" maxlength="<?php echo esc_attr( self::MAX_RULES ); ?>"><?php echo esc_textarea( $settings['rules'] ); ?></textarea>
+							<p class="description"><?php esc_html_e( 'Your own rules, one per line, in plain words. Example: Newsletters about video games. The filter leaves out the emails that meet every condition of a rule. They apply to the emails read from now on.', 'underfloripa-editorial' ); ?></p>
+						</td>
+					</tr>
+					<tr>
 						<th scope="row"><label for="uf-ed-model"><?php esc_html_e( 'AI model', 'underfloripa-editorial' ); ?></label></th>
 						<td>
 							<input type="text" class="regular-text code" id="uf-ed-model" name="model" value="<?php echo esc_attr( $settings['model'] ); ?>">
@@ -718,7 +728,7 @@ class UF_Editorial_Email {
 			<script>
 				// Read the next batch, unless someone is typing in the settings below.
 				setTimeout( function () {
-					if ( ! document.activeElement || 'INPUT' !== document.activeElement.tagName ) {
+					if ( ! document.activeElement || ! /^(INPUT|TEXTAREA)$/.test( document.activeElement.tagName ) ) {
 						document.getElementById( 'uf-ed-check' ).submit();
 					}
 				}, <?php echo isset( $_GET['uf_busy'] ) ? 20000 : 3000; // phpcs:ignore WordPress.Security.NonceVerification ?> );
@@ -752,6 +762,7 @@ class UF_Editorial_Email {
 			'spam'                  => __( 'Spam', 'underfloripa-editorial' ),
 			'commercial'            => __( 'Business', 'underfloripa-editorial' ),
 			'private'               => __( 'Private', 'underfloripa-editorial' ),
+			'rule'                  => __( 'Your rule', 'underfloripa-editorial' ),
 			'other'                 => __( 'Other', 'underfloripa-editorial' ),
 		];
 		?>

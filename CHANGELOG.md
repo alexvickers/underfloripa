@@ -7,16 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Editorial**: email filter improved. Version 1.8.0. (#121)
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Editorial 1.7.0] - 2026-12-25
+
+Includes 1.6.0, which was never uploaded on its own.
+
 ### Added
 
 - **Editorial**: a **Singles** tab with suggestions for the weekly "Singles Singulares" column. Version 1.7.0. (#120)
 - **Editorial**: actions to move items between Pautas, Singles and Resenhas, one by one or several at once, keeping their text, link, attachments and assigned person. (#120)
 - **Editorial**: the email filter puts singles in Singles and albums in Resenhas; everything else, or anything unclear, goes to Pautas. (#120)
 - **Editorial**: every imported email waits in a list to be checked (**Redação › E-mail › E-mails para conferir**). "Manter" keeps the item made from it and "Descartar" sends that item to the trash, one by one or several at once. It replaces "Últimos e-mails", which kept only the last 200. (#120)
-
-### Changed
-
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Editorial 1.5.1] - 2026-12-25
 
