@@ -13,7 +13,7 @@ Merged to `main`, not yet released as a new version.
 - **Editorial**: assignments last 7 days. An album or story not marked as done by then goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The "Responsável" column shows until when each person has the item. Version 1.2.0. (#114)
 - **Editorial**: a "Redação" widget on the WordPress dashboard (Painel) with the priority items and the most recent ones. (#114)
 - **Editorial**: albums have a **Done** ("Concluída") switch and a Status column; done albums go to the bottom of the list. (#114)
-- **Editorial**: new emails to falecom@underfloripa.com.br become unassigned stories, after an AI filter leaves out spam, business and private messages. Set up in **Redação › E-mail**. The inbox is only read, never changed. Needs the Revisor plugin's API key and PHP 8.1+. Version 1.3.0. (#PRNUM)
+- **Editorial**: new emails to falecom@underfloripa.com.br become unassigned stories, after an AI filter leaves out spam, business and private messages. Set up in **Redação › E-mail**. The inbox is only read, never changed. Needs the Revisor plugin's API key and PHP 8.1+. Version 1.3.0. (#115)
 
 ### Changed
 
