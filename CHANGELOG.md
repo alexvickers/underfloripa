@@ -9,7 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). Version 1.4.1. (#PRNUM)
+- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). Version 1.4.1. (#118)
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Editorial 1.4.0] - 2026-12-25
