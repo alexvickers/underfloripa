@@ -1,14 +1,14 @@
 === Revisor Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.4.0
+Stable tag: 1.5.0
 License: GPL-2.0-or-later
 
 Revisão de ortografia, gramática e estilo da casa com o Claude, no editor de blocos. As correções aparecem como sugestões para aceitar ou ignorar.
 
 == Instalação ==
 1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
-2. Configurações › Revisor Under Floripa › cole a chave da API Anthropic › Salvar.
+2. Configurações do site › Claude (IA) › cole a chave da API Anthropic › Atualizar. O modelo, o esforço e o estilo da casa ficam em Configurações › Revisor Under Floripa.
 3. No editor do post, clique no ícone ABC no topo (ou ⋮ › Revisar texto) e em "Revisar texto".
 
 == Observações ==

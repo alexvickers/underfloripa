@@ -17,6 +17,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
+- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#PRNUM)
 - **Editorial**: new items start unassigned instead of belonging to whoever added them. The person who added an item is still shown in its own column ("Criado por"), and the Author box is gone. (#113)
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 

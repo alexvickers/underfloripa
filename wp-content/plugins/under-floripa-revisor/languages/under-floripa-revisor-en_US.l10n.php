@@ -31,6 +31,8 @@ return [
 		'Salva: %s' => 'Saved: %s',
 		'Apagar chave salva' => 'Delete the saved key',
 		'Crie em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Deixe em branco para manter a chave atual.' => 'Create one at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Leave blank to keep the current key.',
+		'Nenhuma chave salva.' => 'No key saved.',
+		'Alterar em Configurações do site' => 'Change it in Site settings',
 		'Modelo' => 'Model',
 		'Padrão: <code>%s</code>. Outras opções: <code>claude-sonnet-5-5</code> (mais barato), <code>claude-haiku-5-5</code> (bem mais barato, menos cuidadoso).' => 'Default: <code>%s</code>. Other options: <code>claude-sonnet-5-5</code> (cheaper), <code>claude-haiku-5-5</code> (much cheaper, less careful).',
 		'Esforço' => 'Effort',
@@ -45,11 +47,16 @@ return [
 		'As sugestões aparecem no painel para você editar e aceitar. Nada é salvo sozinho.' => 'Suggestions show in the panel for you to edit and accept. Nothing is saved on its own.',
 		'Salvar' => 'Save',
 
+		// includes/class-uf-revisor-site-settings.php.
+		'Claude (IA)' => 'Claude (AI)',
+		'Usada em tudo o que usa o Claude no site, como a revisão de textos e a importação de eventos. Crie em <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Deixe em branco para manter a chave atual.' => 'Used by everything on the site that runs on Claude, such as proofreading and the event import. Create one at <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener">platform.claude.com</a>. Leave blank to keep the current key.',
+		'A chave da API começa com "sk-ant-". Deixe o campo em branco para manter a chave atual.' => 'The API key starts with "sk-ant-". Leave the field blank to keep the current key.',
+
 		// includes/class-uf-revisor-rest.php and class-uf-revisor-reviewer.php.
 		'Não há texto para revisar.' => 'There is no text to proofread.',
 		'O texto é longo demais para uma revisão só.' => 'The text is too long for a single review.',
-		'Nenhuma chave da API configurada. Vá em Configurações › Revisor Under Floripa.' => 'No API key set. Go to Settings › Revisor Under Floripa.',
-		'A chave da API foi recusada. Confira a chave nas configurações do plugin.' => 'The API key was refused. Check it in the plugin settings.',
+		'Nenhuma chave da API configurada. Um administrador pode preencher em Configurações do site.' => 'No API key set. An administrator can add it in Site settings.',
+		'A chave da API foi recusada. Um administrador pode conferir em Configurações do site.' => 'The API key was refused. An administrator can check it in Site settings.',
 		'A chave da API não tem permissão para usar este modelo.' => 'The API key is not allowed to use this model.',
 		'Modelo "%s" não encontrado. Confira o nome do modelo nas configurações.' => 'Model "%s" not found. Check the model name in the settings.',
 		'Limite de uso da API atingido. Espere um minuto e tente de novo.' => 'API usage limit reached. Wait a minute and try again.',

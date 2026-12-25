@@ -34,7 +34,7 @@ class UF_Revisor_Reviewer {
 		$site_tags    = $want_tags ? array_values( (array) ( $extras['site_tags'] ?? array() ) ) : array();
 		$api_key = UF_Revisor_Settings::get_api_key();
 		if ( '' === $api_key ) {
-			return new WP_Error( 'uf_revisor_no_key', __( 'Nenhuma chave da API configurada. Vá em Configurações › Revisor Under Floripa.', 'under-floripa-revisor' ), array( 'status' => 400 ) );
+			return new WP_Error( 'uf_revisor_no_key', __( 'Nenhuma chave da API configurada. Um administrador pode preencher em Configurações do site.', 'under-floripa-revisor' ), array( 'status' => 400 ) );
 		}
 
 		if ( function_exists( 'set_time_limit' ) ) {
@@ -73,7 +73,7 @@ class UF_Revisor_Reviewer {
 				betas: array( 'server-side-fallback-2026-07-01' ),
 			);
 		} catch ( AuthenticationException $e ) {
-			return self::error( __( 'A chave da API foi recusada. Confira a chave nas configurações do plugin.', 'under-floripa-revisor' ), 401 );
+			return self::error( __( 'A chave da API foi recusada. Um administrador pode conferir em Configurações do site.', 'under-floripa-revisor' ), 401 );
 		} catch ( PermissionDeniedException $e ) {
 			return self::error( __( 'A chave da API não tem permissão para usar este modelo.', 'under-floripa-revisor' ), 403 );
 		} catch ( NotFoundException $e ) {
