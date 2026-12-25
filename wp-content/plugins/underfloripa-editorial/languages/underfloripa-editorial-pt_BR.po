@@ -141,8 +141,17 @@ msgstr "Ou link"
 msgid "Artist – Album"
 msgstr "Artista – Álbum"
 
-msgid "Picked by"
-msgstr "Escolhido por"
+msgid "Assignment"
+msgstr "Atribuição"
+
+msgid "Assigned to"
+msgstr "Responsável"
+
+msgid "Unassigned"
+msgstr "Sem responsável"
+
+msgid "Leave empty until someone takes it."
+msgstr "Deixe vazio até alguém assumir."
 
 msgid "Added"
 msgstr "Adicionado em"
@@ -160,7 +169,7 @@ msgid "Files"
 msgstr "Arquivos"
 
 msgid "Added by"
-msgstr "Adicionada por"
+msgstr "Criado por"
 
 msgid "0 · Late"
 msgstr "0 · Atrasada"

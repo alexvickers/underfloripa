@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.0.0
+ * Version:           1.1.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Under Floripa
@@ -110,7 +110,9 @@ final class UF_Editorial_Desk {
 			'show_in_rest'    => false, // Classic editor: simpler for the team.
 			'menu_icon'       => 'dashicons-playlist-audio',
 			'menu_position'   => 3,
-			'supports'        => [ 'author' ], // Author = who picked it.
+			// No title box (it is generated) and no Author box: the author is only
+			// who added the item. Who works on it is the "Assigned to" field.
+			'supports'        => false,
 			'capability_type' => 'post',
 		] );
 
@@ -130,7 +132,7 @@ final class UF_Editorial_Desk {
 			'show_ui'         => true,
 			'show_in_menu'    => 'edit.php?post_type=' . self::ALBUM,
 			'show_in_rest'    => false,
-			'supports'        => [ 'title', 'editor', 'author' ],
+			'supports'        => [ 'title', 'editor' ],
 			'taxonomies'      => [ 'category' ],
 			'capability_type' => 'post',
 		] );
@@ -211,6 +213,8 @@ final class UF_Editorial_Desk {
 	}
 
 	public static function fields() {
+		self::assignee_field_group();
+
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_album',
 			'title'    => __( 'Album', 'underfloripa-editorial' ),
@@ -328,6 +332,42 @@ final class UF_Editorial_Desk {
 		] );
 	}
 
+	// Who works on an album or story. Starts empty, whoever adds the item.
+	private static function assignee_field_group() {
+		acf_add_local_field_group( [
+			'key'      => 'group_ed_assignee',
+			'title'    => __( 'Assignment', 'underfloripa-editorial' ),
+			'position' => 'side',
+			'fields'   => [
+				[
+					'key'           => 'field_ed_assignee',
+					'label'         => __( 'Assigned to', 'underfloripa-editorial' ),
+					'name'          => 'ed_assignee',
+					'type'          => 'user',
+					'role'          => [ 'administrator', 'editor', 'author', 'contributor' ],
+					'allow_null'    => 1,
+					'multiple'      => 0,
+					'return_format' => 'id',
+					'instructions'  => __( 'Leave empty until someone takes it.', 'underfloripa-editorial' ),
+				],
+			],
+			'location' => [
+				[ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::ALBUM ] ],
+				[ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::STORY ] ],
+			],
+		] );
+	}
+
+	// "Assigned to" column in both lists.
+	private static function assignee_column( $id ) {
+		$user = get_userdata( (int) get_post_meta( $id, 'ed_assignee', true ) );
+		if ( $user ) {
+			echo '<strong>' . esc_html( $user->display_name ) . '</strong>';
+		} else {
+			echo '<span style="color:#646970">' . esc_html__( 'Unassigned', 'underfloripa-editorial' ) . '</span>';
+		}
+	}
+
 	public static function editors_only( $field ) {
 		return current_user_can( 'edit_others_posts' ) ? $field : false;
 	}
@@ -372,16 +412,19 @@ final class UF_Editorial_Desk {
 
 	public static function album_columns( $c ) {
 		return [
-			'cb'      => $c['cb'],
-			'title'   => __( 'Artist – Album', 'underfloripa-editorial' ),
-			'ed_link' => __( 'Link', 'underfloripa-editorial' ),
-			'author'  => __( 'Picked by', 'underfloripa-editorial' ),
-			'date'    => __( 'Added', 'underfloripa-editorial' ),
+			'cb'          => $c['cb'],
+			'title'       => __( 'Artist – Album', 'underfloripa-editorial' ),
+			'ed_link'     => __( 'Link', 'underfloripa-editorial' ),
+			'ed_assignee' => __( 'Assigned to', 'underfloripa-editorial' ),
+			'author'      => __( 'Added by', 'underfloripa-editorial' ),
+			'date'        => __( 'Added', 'underfloripa-editorial' ),
 		];
 	}
 
 	public static function album_column_content( $col, $id ) {
-		if ( 'ed_link' === $col ) {
+		if ( 'ed_assignee' === $col ) {
+			self::assignee_column( $id );
+		} elseif ( 'ed_link' === $col ) {
 			$url = get_post_meta( $id, 'ed_link', true );
 			if ( $url ) {
 				printf( '<a href="%s" target="_blank" rel="noopener">%s</a>', esc_url( $url ), esc_html__( 'Open', 'underfloripa-editorial' ) );
@@ -443,6 +486,7 @@ final class UF_Editorial_Desk {
 			// anything placed before the title overlaps it.
 			'title'             => __( 'Suggested title', 'underfloripa-editorial' ),
 			'ed_rank'           => __( 'Priority', 'underfloripa-editorial' ),
+			'ed_assignee'       => __( 'Assigned to', 'underfloripa-editorial' ),
 			'taxonomy-category' => __( 'Category', 'underfloripa-editorial' ),
 			'ed_deadline'       => __( 'Deadline', 'underfloripa-editorial' ),
 			'ed_files'          => __( 'Files', 'underfloripa-editorial' ),
@@ -472,6 +516,9 @@ final class UF_Editorial_Desk {
 				} else {
 					echo self::badge( (string) $r, '#2271b1' ); // phpcs:ignore WordPress.Security.EscapeOutput
 				}
+				break;
+			case 'ed_assignee':
+				self::assignee_column( $id );
 				break;
 			case 'ed_deadline':
 				$d = get_post_meta( $id, 'ed_deadline', true );
