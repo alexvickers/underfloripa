@@ -4,7 +4,8 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /**
- * Settings page: API key, model, effort, house style rules and excerpt/tag suggestions.
+ * Settings page: model, effort, house style rules and excerpt/tag suggestions. The API key
+ * field is on "Configurações do site" (see UF_Revisor_Site_Settings) but stored here.
  */
 class UF_Revisor_Settings {
 
@@ -55,12 +56,37 @@ TXT;
 		return $opts[ $key ] ?? null;
 	}
 
-	/** The wp-config.php constant takes priority over the settings field. */
+	public static function has_constant_key() {
+		return defined( 'UNDER_FLORIPA_REVISOR_API_KEY' ) && UNDER_FLORIPA_REVISOR_API_KEY;
+	}
+
+	/**
+	 * The Claude API key, shared by every plugin that calls Claude (Revisor, event import).
+	 * The wp-config.php constant takes priority over the settings field.
+	 */
 	public static function get_api_key() {
-		if ( defined( 'UNDER_FLORIPA_REVISOR_API_KEY' ) && UNDER_FLORIPA_REVISOR_API_KEY ) {
+		if ( self::has_constant_key() ) {
 			return (string) UNDER_FLORIPA_REVISOR_API_KEY;
 		}
 		return trim( (string) self::get( 'api_key' ) );
+	}
+
+	/** The saved key with its middle hidden, or an empty string. */
+	public static function masked_key() {
+		$stored = trim( (string) self::get( 'api_key' ) );
+		return '' !== $stored ? substr( $stored, 0, 10 ) . '…' . substr( $stored, -4 ) : '';
+	}
+
+	/** Saves the key, or deletes it when empty, leaving the other settings as they are. */
+	public static function save_api_key( $key ) {
+		$opts            = wp_parse_args( (array) get_option( self::OPTION, array() ), self::defaults() );
+		$opts['api_key'] = sanitize_text_field( $key );
+		// In the admin, update_option() runs sanitize(), which reads an empty key as "keep the
+		// current one" unless clear_key is set, and drops clear_key from what is saved.
+		if ( '' === $opts['api_key'] && has_filter( 'sanitize_option_' . self::OPTION ) ) {
+			$opts['clear_key'] = 1;
+		}
+		update_option( self::OPTION, $opts );
 	}
 
 	public static function menu() {
@@ -110,10 +136,11 @@ TXT;
 		if ( ! current_user_can( 'manage_options' ) ) {
 			return;
 		}
-		$const   = defined( 'UNDER_FLORIPA_REVISOR_API_KEY' ) && UNDER_FLORIPA_REVISOR_API_KEY;
-		$stored  = trim( (string) self::get( 'api_key' ) );
-		$name    = self::OPTION;
-		$masked  = $stored ? substr( $stored, 0, 10 ) . '…' . substr( $stored, -4 ) : '';
+		$const  = self::has_constant_key();
+		$masked = self::masked_key();
+		$stored = '' !== $masked;
+		$name   = self::OPTION;
+		$moved  = UF_Revisor_Site_Settings::is_available();
 		?>
 		<div class="wrap">
 			<h1>Revisor Under Floripa</h1>
@@ -122,10 +149,15 @@ TXT;
 				<?php settings_fields( 'uf_revisor_settings_group' ); ?>
 				<table class="form-table" role="presentation">
 					<tr>
-						<th scope="row"><label for="uf_revisor_api_key"><?php esc_html_e( 'Chave da API Anthropic', 'under-floripa-revisor' ); ?></label></th>
+						<th scope="row"><?php if ( $const || $moved ) : ?><?php esc_html_e( 'Chave da API Anthropic', 'under-floripa-revisor' ); ?><?php else : ?><label for="uf_revisor_api_key"><?php esc_html_e( 'Chave da API Anthropic', 'under-floripa-revisor' ); ?></label><?php endif; ?></th>
 						<td>
 							<?php if ( $const ) : ?>
 								<p><?php echo wp_kses_post( __( '<strong>Usando a chave definida no wp-config.php</strong> (UNDER_FLORIPA_REVISOR_API_KEY).', 'under-floripa-revisor' ) ); ?></p>
+							<?php elseif ( $moved ) : ?>
+								<p>
+									<?php echo esc_html( $stored ? sprintf( __( 'Salva: %s', 'under-floripa-revisor' ), $masked ) : __( 'Nenhuma chave salva.', 'under-floripa-revisor' ) ); ?>
+									<a href="<?php echo esc_url( UF_Revisor_Site_Settings::key_url() ); ?>"><?php esc_html_e( 'Alterar em Configurações do site', 'under-floripa-revisor' ); ?></a>
+								</p>
 							<?php else : ?>
 								<input type="password" id="uf_revisor_api_key" name="<?php echo esc_attr( $name ); ?>[api_key]" value="" class="regular-text" autocomplete="off" placeholder="<?php echo $stored ? esc_attr( sprintf( __( 'Salva: %s', 'under-floripa-revisor' ), $masked ) ) : 'sk-ant-…'; ?>" />
 								<?php if ( $stored ) : ?>

@@ -41,6 +41,7 @@ Includes 1.1.0, 1.2.0 and 1.3.0, which were never uploaded on their own.
 
 ### Changed
 
+- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
 - **Editorial**: new items start unassigned instead of belonging to whoever added them. The person who added an item is still shown in its own column ("Criado por"), and the Author box is gone. (#113)
 
 ## [Theme 1.24.1] - 2026-12-24
