@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.1.0
+ * Version:           1.2.0
  * Requires at least: 6.3
  * Requires PHP:      7.4
  * Author:            Under Floripa
@@ -21,8 +21,25 @@ final class UF_Editorial_Desk {
 
 	const ALBUM = 'ed_album';
 	const STORY = 'ed_story';
-	const RANK  = '_ed_rank'; // Stored sort value: 0 = late, 1-5 = priority, 99 = done.
 	const CRON  = 'uf_editorial_refresh_priorities';
+
+	// Stored sort value: -1 = back in the queue, 0 = late, 1-5 = priority,
+	// 50 = album waiting (albums have no priority), 99 = done.
+	const RANK          = '_ed_rank';
+	const RANK_RETURNED = -1;
+	const RANK_ALBUM    = 50;
+	const RANK_DONE     = 99;
+
+	// Days an item stays with a writer before it goes back to the queue.
+	const ASSIGNMENT_DAYS = 7;
+	const ASSIGNED_TO     = '_ed_assigned_to'; // Who the clock below is for.
+	const ASSIGNED_AT     = '_ed_assigned_at'; // Timestamp.
+	const RETURNED        = '_ed_returned';    // Timestamp, until someone else takes it.
+
+	const STATUSES = [ 'publish', 'future', 'draft', 'pending', 'private' ];
+
+	// Bump when saved items need their sort value recalculated.
+	const DATA_VERSION = '2';
 
 	public static function init() {
 		// Priority 0: before the post types, and before ACF loads the fields (init, 5).
@@ -37,12 +54,13 @@ final class UF_Editorial_Desk {
 		add_filter( 'wp_insert_post_empty_content', [ __CLASS__, 'allow_empty_album' ], 10, 2 );
 		add_filter( 'wp_insert_post_data', [ __CLASS__, 'album_title' ], 10, 2 );
 
-		// Stories: keep the sort value fresh. ACF saves its fields on save_post
-		// at priority 10 (after save_post_ed_story, which is too early here).
-		// Every way of saving a story passes here, so each one has a sort
-		// value, which the default order of the list needs.
-		add_action( 'save_post', [ __CLASS__, 'story_saved' ], 20, 2 );
+		// Keep the sort value and the assignment clock fresh. ACF saves its fields
+		// on save_post at priority 10 (after save_post_ed_story, which is too early
+		// here). Every way of saving an item passes here, so each one has a sort
+		// value, which the default order of the lists needs.
+		add_action( 'save_post', [ __CLASS__, 'item_saved' ], 20, 2 );
 		add_action( self::CRON, [ __CLASS__, 'refresh_all' ] );
+		add_action( 'admin_init', [ __CLASS__, 'maybe_upgrade' ] );
 
 		// Only editors/admins can see and set priority and deadline.
 		foreach ( [ 'field_ed_priority', 'field_ed_deadline' ] as $key ) {
@@ -56,7 +74,10 @@ final class UF_Editorial_Desk {
 		add_filter( 'manage_' . self::STORY . '_posts_columns', [ __CLASS__, 'story_columns' ] );
 		add_action( 'manage_' . self::STORY . '_posts_custom_column', [ __CLASS__, 'story_column_content' ], 10, 2 );
 		add_filter( 'manage_edit-' . self::STORY . '_sortable_columns', [ __CLASS__, 'story_sortable' ] );
-		add_action( 'pre_get_posts', [ __CLASS__, 'story_order' ] );
+		add_action( 'pre_get_posts', [ __CLASS__, 'default_order' ] );
+		add_filter( 'post_class', [ __CLASS__, 'returned_row_class' ], 10, 3 );
+		add_action( 'admin_head', [ __CLASS__, 'styles' ] );
+		add_action( 'wp_dashboard_setup', [ __CLASS__, 'add_dashboard_widget' ] );
 		add_filter( 'manage_' . self::ALBUM . '_posts_columns', [ __CLASS__, 'album_columns' ] );
 		add_action( 'manage_' . self::ALBUM . '_posts_custom_column', [ __CLASS__, 'album_column_content' ], 10, 2 );
 	}
@@ -72,15 +93,28 @@ final class UF_Editorial_Desk {
 	 * ------------------------------------------------------------- */
 
 	public static function activate() {
+		// 'init' has already run when a plugin is activated, so register the
+		// post types here before giving existing items a sort value.
+		self::register();
+		self::set_up();
+	}
+
+	// Updating a plugin does not run its activation hook, so do the same work
+	// once on the first admin page after an update that needs it.
+	public static function maybe_upgrade() {
+		if ( self::DATA_VERSION !== get_option( 'uf_editorial_data_version' ) ) {
+			self::set_up();
+		}
+	}
+
+	private static function set_up() {
 		if ( ! wp_next_scheduled( self::CRON ) ) {
 			$next = new DateTime( 'tomorrow 00:05', wp_timezone() );
 			wp_schedule_event( $next->getTimestamp(), 'daily', self::CRON );
 		}
 
-		// 'init' has already run when a plugin is activated, so register the
-		// post types here before giving existing stories a sort value.
-		self::register();
 		self::refresh_all();
+		update_option( 'uf_editorial_data_version', self::DATA_VERSION );
 	}
 
 	public static function deactivate() {
@@ -251,6 +285,14 @@ final class UF_Editorial_Desk {
 					'media_upload' => 0,
 					'instructions' => __( 'Optional. Paste the press release or any notes.', 'underfloripa-editorial' ),
 				],
+				[
+					'key'     => 'field_ed_album_done',
+					'label'   => __( 'Done', 'underfloripa-editorial' ),
+					'name'    => 'ed_done',
+					'type'    => 'true_false',
+					'ui'      => 1,
+					'message' => __( 'Published or no longer needed', 'underfloripa-editorial' ),
+				],
 			],
 			'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::ALBUM ] ] ],
 		] );
@@ -348,7 +390,7 @@ final class UF_Editorial_Desk {
 					'allow_null'    => 1,
 					'multiple'      => 0,
 					'return_format' => 'id',
-					'instructions'  => __( 'Leave empty until someone takes it.', 'underfloripa-editorial' ),
+					'instructions'  => __( 'Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list.', 'underfloripa-editorial' ),
 				],
 			],
 			'location' => [
@@ -363,6 +405,12 @@ final class UF_Editorial_Desk {
 		$user = get_userdata( (int) get_post_meta( $id, 'ed_assignee', true ) );
 		if ( $user ) {
 			echo '<strong>' . esc_html( $user->display_name ) . '</strong>';
+			$since = (int) get_post_meta( $id, self::ASSIGNED_AT, true );
+			if ( $since && ! get_post_meta( $id, 'ed_done', true ) ) {
+				/* translators: %s: day and month, for example 31/12. */
+				$until = sprintf( __( 'until %s', 'underfloripa-editorial' ), wp_date( 'd/m', $since + self::ASSIGNMENT_DAYS * DAY_IN_SECONDS ) );
+				echo '<br><span style="color:#646970">' . esc_html( $until ) . '</span>';
+			}
 		} else {
 			echo '<span style="color:#646970">' . esc_html__( 'Unassigned', 'underfloripa-editorial' ) . '</span>';
 		}
@@ -414,6 +462,7 @@ final class UF_Editorial_Desk {
 		return [
 			'cb'          => $c['cb'],
 			'title'       => __( 'Artist – Album', 'underfloripa-editorial' ),
+			'ed_rank'     => __( 'Status', 'underfloripa-editorial' ),
 			'ed_link'     => __( 'Link', 'underfloripa-editorial' ),
 			'ed_assignee' => __( 'Assigned to', 'underfloripa-editorial' ),
 			'author'      => __( 'Added by', 'underfloripa-editorial' ),
@@ -422,7 +471,9 @@ final class UF_Editorial_Desk {
 	}
 
 	public static function album_column_content( $col, $id ) {
-		if ( 'ed_assignee' === $col ) {
+		if ( 'ed_rank' === $col ) {
+			echo self::rank_badge( self::calc( $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput
+		} elseif ( 'ed_assignee' === $col ) {
 			self::assignee_column( $id );
 		} elseif ( 'ed_link' === $col ) {
 			$url = get_post_meta( $id, 'ed_link', true );
@@ -433,25 +484,80 @@ final class UF_Editorial_Desk {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Stories: priority logic
+	 * Priority logic and the 7-day assignment
 	 * ------------------------------------------------------------- */
 
-	// 0 = late, 1-5 = chosen priority, 99 = done (sinks to the bottom).
+	// The sort value (see RANK): back in the queue first, done last.
 	public static function calc( $post_id ) {
 		if ( get_post_meta( $post_id, 'ed_done', true ) ) {
-			return 99;
+			return self::RANK_DONE;
 		}
+
+		// Back in the queue: until someone takes it, or an editor lowers the priority.
+		$is_album = self::ALBUM === get_post_type( $post_id );
+		$p        = (int) get_post_meta( $post_id, 'ed_priority', true );
+		if (
+			get_post_meta( $post_id, self::RETURNED, true )
+			&& ! get_post_meta( $post_id, 'ed_assignee', true )
+			&& ( $is_album || 1 === $p )
+		) {
+			return self::RANK_RETURNED;
+		}
+		if ( $is_album ) {
+			return self::RANK_ALBUM;
+		}
+
 		$deadline = get_post_meta( $post_id, 'ed_deadline', true ); // Ymd
 		if ( $deadline && (int) $deadline < (int) current_time( 'Ymd' ) ) {
 			return 0;
 		}
-		$p = (int) get_post_meta( $post_id, 'ed_priority', true );
 		return ( $p >= 1 && $p <= 5 ) ? $p : 3;
 	}
 
-	public static function story_saved( $post_id, $post ) {
-		if ( self::STORY === $post->post_type ) {
+	public static function item_saved( $post_id, $post ) {
+		if ( in_array( $post->post_type, [ self::ALBUM, self::STORY ], true ) ) {
+			self::track_assignment( $post_id );
 			self::update_rank( $post_id );
+		}
+	}
+
+	// Start the clock when the assigned person changes. Saving the item again
+	// with the same person does not restart it.
+	private static function track_assignment( $post_id ) {
+		$assignee = (int) get_post_meta( $post_id, 'ed_assignee', true );
+		if ( ! $assignee ) {
+			delete_post_meta( $post_id, self::ASSIGNED_TO );
+			delete_post_meta( $post_id, self::ASSIGNED_AT );
+			return;
+		}
+
+		delete_post_meta( $post_id, self::RETURNED );
+		if (
+			(int) get_post_meta( $post_id, self::ASSIGNED_TO, true ) !== $assignee
+			|| ! get_post_meta( $post_id, self::ASSIGNED_AT, true )
+		) {
+			update_post_meta( $post_id, self::ASSIGNED_TO, $assignee );
+			update_post_meta( $post_id, self::ASSIGNED_AT, time() );
+		}
+	}
+
+	// Not done in 7 days: unassign the item and send it to the top of the list.
+	private static function maybe_return_to_queue( $post_id ) {
+		$since = (int) get_post_meta( $post_id, self::ASSIGNED_AT, true );
+		if (
+			! $since
+			|| time() - $since < self::ASSIGNMENT_DAYS * DAY_IN_SECONDS
+			|| get_post_meta( $post_id, 'ed_done', true )
+		) {
+			return;
+		}
+
+		update_post_meta( $post_id, 'ed_assignee', '' );
+		delete_post_meta( $post_id, self::ASSIGNED_TO );
+		delete_post_meta( $post_id, self::ASSIGNED_AT );
+		update_post_meta( $post_id, self::RETURNED, time() );
+		if ( self::STORY === get_post_type( $post_id ) ) {
+			update_post_meta( $post_id, 'ed_priority', '1' );
 		}
 	}
 
@@ -459,14 +565,19 @@ final class UF_Editorial_Desk {
 		update_post_meta( $post_id, self::RANK, self::calc( $post_id ) );
 	}
 
+	// Runs every night: assignments that ran out, then every sort value.
 	public static function refresh_all() {
 		$ids = get_posts( [
-			'post_type'      => self::STORY,
-			'post_status'    => [ 'publish', 'future', 'draft', 'pending', 'private', 'trash' ],
+			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_status'    => array_merge( self::STATUSES, [ 'trash' ] ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
 		] );
 		foreach ( $ids as $id ) {
+			self::track_assignment( $id ); // Starts the clock for items assigned before 1.2.0.
+			if ( 'trash' !== get_post_status( $id ) ) {
+				self::maybe_return_to_queue( $id );
+			}
 			self::update_rank( $id );
 		}
 	}
@@ -503,19 +614,57 @@ final class UF_Editorial_Desk {
 		);
 	}
 
+	// Escaped HTML for a sort value.
+	private static function rank_badge( $rank ) {
+		if ( self::RANK_DONE === $rank ) {
+			return self::badge( __( 'Done', 'underfloripa-editorial' ), '#646970' );
+		}
+		if ( self::RANK_ALBUM === $rank ) {
+			return '—';
+		}
+		if ( self::RANK_RETURNED === $rank ) {
+			return '<span class="uf-ed-returned-badge">' . esc_html__( 'Back in the queue', 'underfloripa-editorial' ) . '</span>';
+		}
+		if ( 0 === $rank ) {
+			return self::badge( __( '0 · Late', 'underfloripa-editorial' ), '#d63638' );
+		}
+		return $rank <= 2 ? self::badge( (string) $rank, '#dba617', '#1d2327' ) : self::badge( (string) $rank, '#2271b1' );
+	}
+
+	// Colour the whole row of an item that came back to the queue.
+	public static function returned_row_class( $classes, $class, $post_id ) {
+		if (
+			is_admin()
+			&& in_array( get_post_type( $post_id ), [ self::ALBUM, self::STORY ], true )
+			&& self::RANK_RETURNED === self::calc( $post_id )
+		) {
+			$classes[] = 'uf-ed-returned';
+		}
+		return $classes;
+	}
+
+	public static function styles() {
+		$screen = get_current_screen();
+		if ( ! $screen || ! ( 'dashboard' === $screen->base || in_array( $screen->post_type, [ self::ALBUM, self::STORY ], true ) ) ) {
+			return;
+		}
+		?>
+		<style>
+			.uf-ed-returned-badge { display: inline-block; padding: 3px 10px; border-radius: 3px; background: #e60073; color: #fff; font-weight: 700; text-transform: uppercase; }
+			.wp-list-table tr.uf-ed-returned, .uf-ed-list li.uf-ed-returned { background: #ffe3f0; box-shadow: inset 5px 0 0 #e60073; }
+			#uf_editorial_desk h3 { margin: 0 0 4px; font-weight: 600; }
+			.uf-ed-list { margin: 0 0 16px; }
+			.uf-ed-list li { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px; margin: 0; padding: 8px 10px; border-bottom: 1px solid #f0f0f1; }
+			.uf-ed-list .uf-ed-title { flex: 1 1 180px; font-weight: 600; }
+			.uf-ed-list .uf-ed-meta { flex-basis: 100%; color: #646970; }
+		</style>
+		<?php
+	}
+
 	public static function story_column_content( $col, $id ) {
 		switch ( $col ) {
 			case 'ed_rank':
-				$r = self::calc( $id );
-				if ( 99 === $r ) {
-					echo self::badge( __( 'Done', 'underfloripa-editorial' ), '#646970' ); // phpcs:ignore WordPress.Security.EscapeOutput
-				} elseif ( 0 === $r ) {
-					echo self::badge( __( '0 · Late', 'underfloripa-editorial' ), '#d63638' ); // phpcs:ignore WordPress.Security.EscapeOutput
-				} elseif ( $r <= 2 ) {
-					echo self::badge( (string) $r, '#dba617', '#1d2327' ); // phpcs:ignore WordPress.Security.EscapeOutput
-				} else {
-					echo self::badge( (string) $r, '#2271b1' ); // phpcs:ignore WordPress.Security.EscapeOutput
-				}
+				echo self::rank_badge( self::calc( $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 				break;
 			case 'ed_assignee':
 				self::assignee_column( $id );
@@ -538,16 +687,98 @@ final class UF_Editorial_Desk {
 		return $c;
 	}
 
-	// Default order: most urgent first (0, then 1-5, done last), oldest first within a level.
-	public static function story_order( $q ) {
-		if ( ! is_admin() || ! $q->is_main_query() || self::STORY !== $q->get( 'post_type' ) ) {
+	// Default order: most urgent first, done last. Within a level, stories go
+	// oldest first and albums newest first.
+	public static function default_order( $q ) {
+		$type = $q->get( 'post_type' );
+		if ( ! is_admin() || ! $q->is_main_query() || ! in_array( $type, [ self::ALBUM, self::STORY ], true ) ) {
 			return;
 		}
 		$orderby = $q->get( 'orderby' );
 		if ( ! $orderby || 'ed_rank' === $orderby ) {
 			$q->set( 'meta_key', self::RANK );
-			$q->set( 'orderby', [ 'meta_value_num' => $q->get( 'order' ) ?: 'ASC', 'date' => 'ASC' ] );
+			$q->set( 'orderby', [ 'meta_value_num' => $q->get( 'order' ) ?: 'ASC', 'date' => self::ALBUM === $type ? 'DESC' : 'ASC' ] );
 		}
+	}
+
+	/* ---------------------------------------------------------------
+	 * Dashboard widget
+	 * ------------------------------------------------------------- */
+
+	public static function add_dashboard_widget() {
+		if ( current_user_can( 'edit_posts' ) ) {
+			wp_add_dashboard_widget( 'uf_editorial_desk', __( 'Editorial Desk', 'underfloripa-editorial' ), [ __CLASS__, 'dashboard_widget' ], null, null, 'normal', 'high' );
+		}
+	}
+
+	public static function dashboard_widget() {
+		// Back in the queue, late, and priorities 1 and 2.
+		$urgent = get_posts( [
+			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_status'    => self::STATUSES,
+			'posts_per_page' => 8,
+			'meta_key'       => self::RANK,
+			'meta_value'     => 2,
+			'meta_compare'   => '<=',
+			'meta_type'      => 'SIGNED',
+			'orderby'        => [ 'meta_value_num' => 'ASC', 'date' => 'ASC' ],
+		] );
+		$recent = get_posts( [
+			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_status'    => self::STATUSES,
+			'posts_per_page' => 5,
+			'meta_key'       => self::RANK,
+			'meta_value'     => self::RANK_DONE,
+			'meta_compare'   => '<',
+			'meta_type'      => 'SIGNED',
+			'orderby'        => 'date',
+			'order'          => 'DESC',
+		] );
+
+		self::widget_list( __( 'Priorities', 'underfloripa-editorial' ), $urgent, __( 'Nothing urgent.', 'underfloripa-editorial' ) );
+		self::widget_list( __( 'Most recent', 'underfloripa-editorial' ), $recent, __( 'Nothing on the desk yet.', 'underfloripa-editorial' ) );
+
+		printf(
+			'<p><a class="button" href="%s">%s</a> <a class="button" href="%s">%s</a></p>',
+			esc_url( admin_url( 'edit.php?post_type=' . self::ALBUM ) ),
+			esc_html__( 'Reviews', 'underfloripa-editorial' ),
+			esc_url( admin_url( 'edit.php?post_type=' . self::STORY ) ),
+			esc_html__( 'Stories', 'underfloripa-editorial' )
+		);
+	}
+
+	private static function widget_list( $heading, $posts, $empty ) {
+		echo '<h3>' . esc_html( $heading ) . '</h3>';
+		if ( ! $posts ) {
+			echo '<p>' . esc_html( $empty ) . '</p>';
+			return;
+		}
+
+		echo '<ul class="uf-ed-list">';
+		foreach ( $posts as $post ) {
+			$rank  = self::calc( $post->ID );
+			$title = '' !== $post->post_title ? $post->post_title : __( '(no title)', 'underfloripa-editorial' );
+			$link  = get_edit_post_link( $post ); // Empty for people who can't open the item.
+			$user  = get_userdata( (int) get_post_meta( $post->ID, 'ed_assignee', true ) );
+			$type  = self::ALBUM === $post->post_type ? __( 'Review', 'underfloripa-editorial' ) : __( 'Story idea', 'underfloripa-editorial' );
+
+			printf( '<li class="%s"><span class="uf-ed-title">', esc_attr( self::RANK_RETURNED === $rank ? 'uf-ed-returned' : '' ) );
+			if ( $link ) {
+				printf( '<a href="%s">%s</a>', esc_url( $link ), esc_html( $title ) );
+			} else {
+				echo esc_html( $title );
+			}
+			echo '</span>';
+			if ( self::RANK_ALBUM !== $rank ) {
+				echo self::rank_badge( $rank ); // phpcs:ignore WordPress.Security.EscapeOutput
+			}
+			printf(
+				'<span class="uf-ed-meta">%s · %s</span></li>',
+				esc_html( $type ),
+				esc_html( $user ? $user->display_name : __( 'Unassigned', 'underfloripa-editorial' ) )
+			);
+		}
+		echo '</ul>';
 	}
 }
 

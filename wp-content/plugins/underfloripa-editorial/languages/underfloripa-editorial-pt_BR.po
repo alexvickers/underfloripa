@@ -150,8 +150,8 @@ msgstr "Responsável"
 msgid "Unassigned"
 msgstr "Sem responsável"
 
-msgid "Leave empty until someone takes it."
-msgstr "Deixe vazio até alguém assumir."
+msgid "Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list."
+msgstr "Deixe vazio até alguém assumir. Se não for concluído em 7 dias, o item volta a ficar sem responsável, no topo da lista."
 
 msgid "Added"
 msgstr "Adicionado em"
@@ -176,3 +176,30 @@ msgstr "0 · Atrasada"
 
 msgid "Table ordered by priority."
 msgstr "Tabela ordenada por prioridade."
+
+msgid "until %s"
+msgstr "até %s"
+
+msgid "Status"
+msgstr "Status"
+
+msgid "Back in the queue"
+msgstr "Voltou para a fila"
+
+msgid "Priorities"
+msgstr "Prioridades"
+
+msgid "Most recent"
+msgstr "Mais recentes"
+
+msgid "Nothing urgent."
+msgstr "Nada urgente."
+
+msgid "Nothing on the desk yet."
+msgstr "Nada na redação ainda."
+
+msgid "(no title)"
+msgstr "(sem título)"
+
+msgid "Review"
+msgstr "Resenha"
