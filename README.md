@@ -10,7 +10,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.4.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
-| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.4.0 |
+| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.4.1 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
 
@@ -142,7 +142,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.4.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.4.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.4.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.4.1. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 

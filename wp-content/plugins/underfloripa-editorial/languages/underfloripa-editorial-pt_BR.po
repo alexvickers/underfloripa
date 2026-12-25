@@ -300,8 +300,8 @@ msgstr "Servidor (IMAP)"
 msgid "Port"
 msgstr "Porta"
 
-msgid "If it does not connect, copy the incoming server from cPanel › Email Accounts › Connect Devices. The port with SSL is 993."
-msgstr "Se não conectar, copie o servidor de entrada em cPanel › Contas de e-mail › Conectar dispositivos. A porta com SSL é 993."
+msgid "For Titan (HostGator): imap.titan.email, port 993. First allow access from other email apps in the Titan webmail settings. If two-step login is on, use an app password here."
+msgstr "No Titan (HostGator): imap.titan.email, porta 993. Antes, libere o acesso de outros aplicativos de e-mail nas configurações do webmail do Titan. Se a verificação em duas etapas estiver ativa, use aqui uma senha de aplicativo."
 
 msgid "AI model"
 msgstr "Modelo de IA"

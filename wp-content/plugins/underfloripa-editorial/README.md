@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.4.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.4.1. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -26,7 +26,7 @@ New emails in the newsroom's inbox (falecom@underfloripa.com.br) become unassign
 **Setup**
 
 1. Tick "Verificar a caixa de entrada a cada 5 minutos", type the mailbox password and save. The page says right away whether it connected.
-2. If it does not connect, copy the incoming (IMAP) server from cPanel › Email Accounts › Connect Devices. The default, `mail.underfloripa.com.br`, is a guess based on cPanel's usual setup.
+2. The mailbox is on Titan, HostGator's email service: server `imap.titan.email`, port 993 (the defaults). Access from other email apps must first be allowed in the Titan webmail settings, and with two-step login the import needs an app password.
 
 The password is stored encrypted with the site's secret keys and never shown again. To keep it out of the database, define `UF_EDITORIAL_EMAIL_PASSWORD` in `wp-config.php` instead. Never put it in this repository.
 

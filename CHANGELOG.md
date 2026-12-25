@@ -7,6 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). Version 1.4.1. (#PRNUM)
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Editorial 1.4.0] - 2026-12-25
+
+Includes 1.1.0, 1.2.0 and 1.3.0, which were never uploaded on their own.
+
 ### Added
 
 - **Editorial**: an **Assigned to** ("Responsável") field and column for albums and story ideas. Version 1.1.0. (#113)
@@ -19,7 +28,6 @@ Merged to `main`, not yet released as a new version.
 ### Changed
 
 - **Editorial**: new items start unassigned instead of belonging to whoever added them. The person who added an item is still shown in its own column ("Criado por"), and the Author box is gone. (#113)
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Theme 1.24.1] - 2026-12-24
 

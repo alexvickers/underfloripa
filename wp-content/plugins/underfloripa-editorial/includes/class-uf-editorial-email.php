@@ -45,7 +45,7 @@ class UF_Editorial_Email {
 	private static function settings() {
 		return wp_parse_args( (array) get_option( self::SETTINGS, [] ), [
 			'enabled'  => 0,
-			'host'     => 'mail.underfloripa.com.br',
+			'host'     => 'imap.titan.email',
 			'port'     => 993,
 			'user'     => 'falecom@underfloripa.com.br',
 			'password' => '', // Encrypted.
@@ -426,7 +426,7 @@ class UF_Editorial_Email {
 							<input type="text" class="regular-text" id="uf-ed-host" name="host" value="<?php echo esc_attr( $settings['host'] ); ?>" required>
 							<label for="uf-ed-port"><?php esc_html_e( 'Port', 'underfloripa-editorial' ); ?></label>
 							<input type="number" class="small-text" id="uf-ed-port" name="port" min="1" max="65535" value="<?php echo esc_attr( $settings['port'] ); ?>" required>
-							<p class="description"><?php esc_html_e( 'If it does not connect, copy the incoming server from cPanel › Email Accounts › Connect Devices. The port with SSL is 993.', 'underfloripa-editorial' ); ?></p>
+							<p class="description"><?php esc_html_e( 'For Titan (HostGator): imap.titan.email, port 993. First allow access from other email apps in the Titan webmail settings. If two-step login is on, use an app password here.', 'underfloripa-editorial' ); ?></p>
 						</td>
 					</tr>
 					<tr>
