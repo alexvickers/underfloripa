@@ -7,6 +7,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+### Fixed
+
+- **Editorial**: importing the emails already in the inbox starts right away with one button and continues while the page is open, instead of waiting for WordPress's background tasks. The page shows how many emails are in the inbox and how many are still to be read, and a check the host cuts off blocks the next one for 3 minutes instead of 10. Version 1.5.1. (#PRNUM)
+
+## [Editorial 1.5.0] - 2026-12-25
+
 ### Added
 
 - **Editorial**: import all the emails already in the inbox, through the same AI filter (**Redação › E-mail › Buscar e-mails antigos**). It shows how many there are before starting, runs in batches and can be stopped. Stories from emails more than 30 days old get priority 5. The list of filter decisions keeps the last 200 instead of 50. Version 1.5.0. (#118)
@@ -15,7 +25,6 @@ Merged to `main`, not yet released as a new version.
 
 - **Editorial**: the inbox is checked once a week instead of every 5 minutes, and reads everything that arrived since. "Verificar agora" checks it in between. (#118)
 - **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). (#118)
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Editorial 1.4.0] - 2026-12-25
 

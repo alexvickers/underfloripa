@@ -318,9 +318,6 @@ msgstr "As verificações ficam pausadas até você salvar esta página de novo.
 msgid "Connected. Last check: %1$s. Next one: %2$s."
 msgstr "Conectado. Última verificação: %1$s. Próxima: %2$s."
 
-msgid "Check now"
-msgstr "Verificar agora"
-
 msgid "Left out"
 msgstr "Ignorado"
 
@@ -384,51 +381,34 @@ msgstr "%1$s já tem %2$d álbuns não concluídos. Marque um como concluído ou
 msgid "The inbox is being checked right now. Try again in a minute."
 msgstr "A caixa de entrada está sendo verificada agora. Tente de novo em um minuto."
 
-msgid "Could not read the inbox. Try again in a minute."
-msgstr "Não foi possível ler a caixa de entrada. Tente de novo em um minuto."
-
-msgid "There are no other emails in the inbox."
-msgstr "Não há outros e-mails na caixa de entrada."
-
 msgid "Emails already in the inbox"
 msgstr "E-mails que já estão na caixa de entrada"
 
 msgid "Settings"
 msgstr "Configurações"
 
-msgid "Stopped. The stories already imported stay on the desk."
-msgstr "Parado. As pautas já importadas continuam na Redação."
-
-msgid "This continues on its own every 5 minutes, from the most recent back. You can close this page."
-msgstr "Isso continua sozinho a cada 5 minutos, do mais recente para o mais antigo. Você pode fechar esta página."
-
 msgid "Stop"
 msgstr "Parar"
-
-msgid "The filter reads up to 40 every 5 minutes. You can stop it at any time."
-msgstr "O filtro lê até 40 a cada 5 minutos. Você pode parar a qualquer momento."
-
-msgid "Start import"
-msgstr "Começar importação"
-
-msgid "Cancel"
-msgstr "Cancelar"
-
-msgid "Find older emails"
-msgstr "Buscar e-mails antigos"
-
-msgid "You see how many there are before anything is imported. They go through the same filter, and emails already checked are skipped. Stories from emails more than 30 days old get priority 5."
-msgstr "Você vê quantos são antes de importar. Eles passam pelo mesmo filtro, e os e-mails já verificados são pulados. Pautas de e-mails com mais de 30 dias ficam com prioridade 5."
 
 msgid "%s older email still to read."
 msgid_plural "%s older emails still to read."
 msgstr[0] "%s e-mail antigo ainda para ler."
 msgstr[1] "%s e-mails antigos ainda para ler."
 
-msgid "%s email found."
-msgid_plural "%s emails found."
-msgstr[0] "%s e-mail encontrado."
-msgstr[1] "%s e-mails encontrados."
+msgid "The email server sent an empty message."
+msgstr "O servidor de e-mail enviou uma mensagem vazia."
 
-msgid "There are still emails to read."
-msgstr "Ainda há e-mails para ler."
+msgid "Emails in the inbox: %s."
+msgstr "E-mails na caixa de entrada: %s."
+
+msgid "Check for new emails now"
+msgstr "Verificar e-mails novos agora"
+
+msgid "Importing, from the most recent back. This page keeps going by itself and is the fastest way. If you close it, the import continues in batches every 5 minutes."
+msgstr "Importando, do mais recente para o mais antigo. Esta página continua sozinha e é o jeito mais rápido. Se você fechar, a importação segue em lotes a cada 5 minutos."
+
+msgid "Import all emails"
+msgstr "Importar todos os e-mails"
+
+msgid "They go through the same filter, and you can stop at any time. Stories from emails more than 30 days old get priority 5."
+msgstr "Eles passam pelo mesmo filtro, e você pode parar a qualquer momento. Pautas de e-mails com mais de 30 dias ficam com prioridade 5."
