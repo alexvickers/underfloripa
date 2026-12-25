@@ -1,8 +1,8 @@
 <?php
 /**
  * Plugin Name:       Editorial Desk
- * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.5.1
+ * Description:       Album review queue, ranked story ideas and singles for the weekly column, in three tabs.
+ * Version:           1.7.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -24,15 +24,17 @@ require_once __DIR__ . '/includes/class-uf-editorial-email.php';
 
 final class UF_Editorial_Desk {
 
-	const ALBUM = 'ed_album';
-	const STORY = 'ed_story';
-	const CRON  = 'uf_editorial_refresh_priorities';
+	const ALBUM  = 'ed_album';
+	const STORY  = 'ed_story';
+	const SINGLE = 'ed_single'; // Suggestions for the weekly "Singles Singulares" column.
+	const TYPES  = [ self::ALBUM, self::STORY, self::SINGLE ];
+	const CRON   = 'uf_editorial_refresh_priorities';
 
 	// Stored sort value: -1 = back in the queue, 0 = late, 1-5 = priority,
-	// 50 = album waiting (albums have no priority), 99 = done.
+	// 50 = album or single waiting (they have no priority), 99 = done.
 	const RANK          = '_ed_rank';
 	const RANK_RETURNED = -1;
-	const RANK_ALBUM    = 50;
+	const RANK_WAITING  = 50;
 	const RANK_DONE     = 99;
 
 	// Days an item stays with a writer before it goes back to the queue.
@@ -94,6 +96,24 @@ final class UF_Editorial_Desk {
 		add_action( 'wp_dashboard_setup', [ __CLASS__, 'add_dashboard_widget' ] );
 		add_filter( 'manage_' . self::ALBUM . '_posts_columns', [ __CLASS__, 'album_columns' ] );
 		add_action( 'manage_' . self::ALBUM . '_posts_custom_column', [ __CLASS__, 'album_column_content' ], 10, 2 );
+		add_filter( 'manage_' . self::SINGLE . '_posts_columns', [ __CLASS__, 'single_columns' ] );
+		add_action( 'manage_' . self::SINGLE . '_posts_custom_column', [ __CLASS__, 'album_column_content' ], 10, 2 );
+
+		// Albums and singles share their fields.
+		add_filter( 'acf/load_field/key=field_ed_album', [ __CLASS__, 'song_label' ] );
+		add_action( 'add_meta_boxes', [ __CLASS__, 'hide_empty_attachments' ], 20, 2 ); // After ACF adds its boxes.
+		add_action( 'edit_form_top', [ __CLASS__, 'show_moved_title' ] );
+
+		// Moving items between the tabs.
+		add_filter( 'post_row_actions', [ __CLASS__, 'move_row_actions' ], 10, 2 );
+		add_action( 'post_submitbox_misc_actions', [ __CLASS__, 'move_links_in_form' ] );
+		add_action( 'admin_post_uf_editorial_move', [ __CLASS__, 'handle_move' ] );
+		foreach ( self::TYPES as $type ) {
+			add_filter( 'bulk_actions-edit-' . $type, [ __CLASS__, 'move_bulk_actions' ] );
+			add_filter( 'handle_bulk_actions-edit-' . $type, [ __CLASS__, 'handle_bulk_move' ], 10, 3 );
+		}
+		add_action( 'admin_notices', [ __CLASS__, 'move_notice' ] );
+		add_filter( 'removable_query_args', [ __CLASS__, 'move_query_args' ] );
 	}
 
 	// Labels are English in the code, with Brazilian Portuguese in languages/.
@@ -185,6 +205,26 @@ final class UF_Editorial_Desk {
 			'taxonomies'      => [ 'category' ],
 			'capability_type' => 'post',
 		] );
+
+		register_post_type( self::SINGLE, [
+			'labels'          => [
+				'name'               => __( 'Suggestions for Singles Singulares', 'underfloripa-editorial' ),
+				'singular_name'      => __( 'Single', 'underfloripa-editorial' ),
+				'all_items'          => __( 'Singles', 'underfloripa-editorial' ),
+				'add_new'            => __( 'Add single', 'underfloripa-editorial' ),
+				'add_new_item'       => __( 'Add single', 'underfloripa-editorial' ),
+				'edit_item'          => __( 'Edit single', 'underfloripa-editorial' ),
+				'search_items'       => __( 'Search singles', 'underfloripa-editorial' ),
+				'not_found'          => __( 'No singles yet.', 'underfloripa-editorial' ),
+				'not_found_in_trash' => __( 'Nothing in the trash.', 'underfloripa-editorial' ),
+			],
+			'public'          => false,
+			'show_ui'         => true,
+			'show_in_menu'    => 'edit.php?post_type=' . self::ALBUM,
+			'show_in_rest'    => false,
+			'supports'        => false, // As with albums, the title is generated.
+			'capability_type' => 'post',
+		] );
 	}
 
 	/**
@@ -208,13 +248,18 @@ final class UF_Editorial_Desk {
 	 * Tabs
 	 * ------------------------------------------------------------- */
 
-	// Reviews | Stories, above both lists and their edit screens.
+	public static function tab_labels() {
+		return [
+			self::ALBUM  => __( 'Reviews', 'underfloripa-editorial' ),
+			self::STORY  => __( 'Stories', 'underfloripa-editorial' ),
+			self::SINGLE => __( 'Singles', 'underfloripa-editorial' ),
+		];
+	}
+
+	// Reviews | Stories | Singles, above the lists and their edit screens.
 	public static function tabs() {
 		$screen = get_current_screen();
-		$tabs   = [
-			self::ALBUM => __( 'Reviews', 'underfloripa-editorial' ),
-			self::STORY => __( 'Stories', 'underfloripa-editorial' ),
-		];
+		$tabs   = self::tab_labels();
 		if ( ! $screen || ! in_array( $screen->base, [ 'edit', 'post' ], true ) || ! isset( $tabs[ $screen->post_type ] ) ) {
 			return;
 		}
@@ -237,7 +282,7 @@ final class UF_Editorial_Desk {
 	// The desk is shared, so open on "All" ("Mine" is still one click away).
 	public static function show_everyones_items() {
 		$type = isset( $_GET['post_type'] ) ? sanitize_key( $_GET['post_type'] ) : '';
-		if ( in_array( $type, [ self::ALBUM, self::STORY ], true ) ) {
+		if ( in_array( $type, self::TYPES, true ) ) {
 			$_REQUEST['all_posts'] = '1';
 		}
 	}
@@ -266,7 +311,7 @@ final class UF_Editorial_Desk {
 
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_album',
-			'title'    => __( 'Album', 'underfloripa-editorial' ),
+			'title'    => __( 'Release', 'underfloripa-editorial' ),
 			'position' => 'acf_after_title',
 			'fields'   => [
 				[
@@ -309,12 +354,12 @@ final class UF_Editorial_Desk {
 					'message' => __( 'Published or no longer needed', 'underfloripa-editorial' ),
 				],
 			],
-			'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::ALBUM ] ] ],
+			'location' => self::location( self::ALBUM, self::SINGLE ),
 		] );
 
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_story',
-			'title'    => __( 'Priority and attachments', 'underfloripa-editorial' ),
+			'title'    => __( 'Priority', 'underfloripa-editorial' ),
 			'position' => 'normal',
 			'fields'   => [
 				[
@@ -351,6 +396,17 @@ final class UF_Editorial_Desk {
 					'ui'      => 1,
 					'message' => __( 'Published or no longer needed', 'underfloripa-editorial' ),
 				],
+			],
+			'location' => self::location( self::STORY ),
+		] );
+
+		// On albums and singles only when they came with some (see hide_empty_attachments()).
+		acf_add_local_field_group( [
+			'key'        => 'group_ed_materials',
+			'title'      => __( 'Attachments', 'underfloripa-editorial' ),
+			'position'   => 'normal',
+			'menu_order' => 1,
+			'fields'     => [
 				[
 					'key'          => 'field_ed_materials',
 					'label'        => __( 'Attachments', 'underfloripa-editorial' ),
@@ -385,11 +441,41 @@ final class UF_Editorial_Desk {
 					],
 				],
 			],
-			'location' => [ [ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::STORY ] ] ],
+			'location'   => self::location( ...self::TYPES ),
 		] );
 	}
 
-	// Who works on an album or story. Starts empty, whoever adds the item.
+	// ACF location rules: any of these post types.
+	private static function location( ...$types ) {
+		return array_map( static function ( $type ) {
+			return [ [ 'param' => 'post_type', 'operator' => '==', 'value' => $type ] ];
+		}, $types );
+	}
+
+	// The post type of the item on the screen, or being checked or saved from its form.
+	private static function type_in_form() {
+		$post_id = isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification -- only picks a label.
+		if ( $post_id ) {
+			return get_post_type( $post_id );
+		}
+		$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+		return $screen ? $screen->post_type : '';
+	}
+
+	public static function song_label( $field ) {
+		if ( self::SINGLE === self::type_in_form() ) {
+			$field['label'] = __( 'Song name', 'underfloripa-editorial' );
+		}
+		return $field;
+	}
+
+	public static function hide_empty_attachments( $type, $post ) {
+		if ( in_array( $type, [ self::ALBUM, self::SINGLE ], true ) && ! (int) get_post_meta( $post->ID, 'ed_materials', true ) ) {
+			remove_meta_box( 'acf-group_ed_materials', $type, 'normal' );
+		}
+	}
+
+	// Who works on an item. Starts empty, whoever adds the item.
 	private static function assignee_field_group() {
 		acf_add_local_field_group( [
 			'key'      => 'group_ed_assignee',
@@ -408,14 +494,11 @@ final class UF_Editorial_Desk {
 					'instructions'  => __( 'Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list. Each person can have up to 3 unfinished albums.', 'underfloripa-editorial' ),
 				],
 			],
-			'location' => [
-				[ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::ALBUM ] ],
-				[ [ 'param' => 'post_type', 'operator' => '==', 'value' => self::STORY ] ],
-			],
+			'location' => self::location( ...self::TYPES ),
 		] );
 	}
 
-	// "Assigned to" column in both lists.
+	// "Assigned to" column in every list.
 	private static function assignee_column( $id ) {
 		$user = get_userdata( (int) get_post_meta( $id, 'ed_assignee', true ) );
 		if ( $user ) {
@@ -444,18 +527,18 @@ final class UF_Editorial_Desk {
 	}
 
 	/* ---------------------------------------------------------------
-	 * Albums
+	 * Albums and singles
 	 * ------------------------------------------------------------- */
 
-	// The album screen has no title box, so WordPress must not treat it as "empty".
+	// Their screens have no title box, so WordPress must not treat them as "empty".
 	public static function allow_empty_album( $is_empty, $postarr ) {
-		return ( isset( $postarr['post_type'] ) && self::ALBUM === $postarr['post_type'] ) ? false : $is_empty;
+		return in_array( $postarr['post_type'] ?? '', [ self::ALBUM, self::SINGLE ], true ) ? false : $is_empty;
 	}
 
 	public static function album_title( $data, $postarr ) {
-		// Only the album being saved from its own edit screen (WordPress has checked the nonce).
+		// Only the item being saved from its own edit screen (WordPress has checked the nonce).
 		if (
-			self::ALBUM !== $data['post_type']
+			! in_array( $data['post_type'], [ self::ALBUM, self::SINGLE ], true )
 			|| empty( $_POST['acf'] ) || ! is_array( $_POST['acf'] )
 			|| empty( $_POST['post_ID'] ) || empty( $postarr['ID'] )
 			|| (int) $_POST['post_ID'] !== (int) $postarr['ID']
@@ -488,12 +571,16 @@ final class UF_Editorial_Desk {
 		if ( ! $user_id || $done || self::ALBUM !== get_post_type( $post_id ) || self::holds_album( $post_id, $user_id ) ) {
 			return false;
 		}
+		return self::has_max_albums( $user_id, $post_id );
+	}
+
+	private static function has_max_albums( $user_id, $except_id ) {
 		$assigned = get_posts( [
 			'post_type'      => self::ALBUM,
 			'post_status'    => self::STATUSES,
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
-			'post__not_in'   => [ $post_id ],
+			'post__not_in'   => [ $except_id ],
 			'meta_key'       => 'ed_assignee',
 			'meta_value'     => $user_id,
 		] );
@@ -545,6 +632,10 @@ final class UF_Editorial_Desk {
 		];
 	}
 
+	public static function single_columns( $c ) {
+		return array_merge( self::album_columns( $c ), [ 'title' => __( 'Artist – Song', 'underfloripa-editorial' ) ] );
+	}
+
 	public static function album_column_content( $col, $id ) {
 		if ( 'ed_rank' === $col ) {
 			echo self::rank_badge( self::calc( $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput
@@ -569,17 +660,17 @@ final class UF_Editorial_Desk {
 		}
 
 		// Back in the queue: until someone takes it, or an editor lowers the priority.
-		$is_album = self::ALBUM === get_post_type( $post_id );
+		$is_story = self::STORY === get_post_type( $post_id );
 		$p        = (int) get_post_meta( $post_id, 'ed_priority', true );
 		if (
 			get_post_meta( $post_id, self::RETURNED, true )
 			&& ! get_post_meta( $post_id, 'ed_assignee', true )
-			&& ( $is_album || 1 === $p )
+			&& ( ! $is_story || 1 === $p )
 		) {
 			return self::RANK_RETURNED;
 		}
-		if ( $is_album ) {
-			return self::RANK_ALBUM;
+		if ( ! $is_story ) {
+			return self::RANK_WAITING;
 		}
 
 		$deadline = get_post_meta( $post_id, 'ed_deadline', true ); // Ymd
@@ -590,7 +681,7 @@ final class UF_Editorial_Desk {
 	}
 
 	public static function item_saved( $post_id, $post ) {
-		if ( in_array( $post->post_type, [ self::ALBUM, self::STORY ], true ) ) {
+		if ( in_array( $post->post_type, self::TYPES, true ) ) {
 			self::track_assignment( $post_id );
 			self::update_rank( $post_id );
 		}
@@ -643,7 +734,7 @@ final class UF_Editorial_Desk {
 	// Runs every night: assignments that ran out, then every sort value.
 	public static function refresh_all() {
 		$ids = get_posts( [
-			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_type'      => self::TYPES,
 			'post_status'    => array_merge( self::STATUSES, [ 'trash' ] ),
 			'posts_per_page' => -1,
 			'fields'         => 'ids',
@@ -694,7 +785,7 @@ final class UF_Editorial_Desk {
 		if ( self::RANK_DONE === $rank ) {
 			return self::badge( __( 'Done', 'underfloripa-editorial' ), '#646970' );
 		}
-		if ( self::RANK_ALBUM === $rank ) {
+		if ( self::RANK_WAITING== $rank ) {
 			return '—';
 		}
 		if ( self::RANK_RETURNED === $rank ) {
@@ -710,7 +801,7 @@ final class UF_Editorial_Desk {
 	public static function returned_row_class( $classes, $class, $post_id ) {
 		if (
 			is_admin()
-			&& in_array( get_post_type( $post_id ), [ self::ALBUM, self::STORY ], true )
+			&& in_array( get_post_type( $post_id ), self::TYPES, true )
 			&& self::RANK_RETURNED === self::calc( $post_id )
 		) {
 			$classes[] = 'uf-ed-returned';
@@ -720,7 +811,7 @@ final class UF_Editorial_Desk {
 
 	public static function styles() {
 		$screen = get_current_screen();
-		if ( ! $screen || ! ( 'dashboard' === $screen->base || in_array( $screen->post_type, [ self::ALBUM, self::STORY ], true ) ) ) {
+		if ( ! $screen || ! ( 'dashboard' === $screen->base || in_array( $screen->post_type, self::TYPES, true ) ) ) {
 			return;
 		}
 		?>
@@ -763,16 +854,248 @@ final class UF_Editorial_Desk {
 	}
 
 	// Default order: most urgent first, done last. Within a level, stories go
-	// oldest first and albums newest first.
+	// oldest first, albums and singles newest first.
 	public static function default_order( $q ) {
 		$type = $q->get( 'post_type' );
-		if ( ! is_admin() || ! $q->is_main_query() || ! in_array( $type, [ self::ALBUM, self::STORY ], true ) ) {
+		if ( ! is_admin() || ! $q->is_main_query() || ! in_array( $type, self::TYPES, true ) ) {
 			return;
 		}
 		$orderby = $q->get( 'orderby' );
 		if ( ! $orderby || 'ed_rank' === $orderby ) {
 			$q->set( 'meta_key', self::RANK );
-			$q->set( 'orderby', [ 'meta_value_num' => $q->get( 'order' ) ?: 'ASC', 'date' => self::ALBUM === $type ? 'DESC' : 'ASC' ] );
+			$q->set( 'orderby', [ 'meta_value_num' => $q->get( 'order' ) ?: 'ASC', 'date' => self::STORY === $type ? 'ASC' : 'DESC' ] );
+		}
+	}
+
+	/* ---------------------------------------------------------------
+	 * Moving items between the tabs
+	 * ------------------------------------------------------------- */
+
+	/**
+	 * Changes an item's type, keeping its text, link, attachments, assigned person,
+	 * author and date.
+	 *
+	 * @return string 'moved', 'unassigned' (moved, but its writer already has MAX_ALBUMS) or 'skipped'.
+	 */
+	private static function move( $post_id, $to ) {
+		$post = get_post( $post_id );
+		if (
+			! $post
+			|| ! in_array( $post->post_type, self::TYPES, true )
+			|| ! in_array( $to, self::TYPES, true )
+			|| $to === $post->post_type
+			|| 'trash' === $post->post_status
+			|| ! current_user_can( 'edit_post', $post_id )
+			|| wp_check_post_lock( $post_id ) // Someone else has it open.
+		) {
+			return 'skipped';
+		}
+
+		$result  = 'moved';
+		$rank    = self::calc( $post_id );
+		$changes = [ 'ID' => $post_id, 'post_type' => $to ];
+
+		// Stories keep their text in the post, albums and singles in the notes field.
+		if ( self::STORY === $post->post_type ) {
+			update_post_meta( $post_id, 'ed_notes', wp_slash( $post->post_content ) );
+			$changes['post_content'] = '';
+			if ( ! get_post_meta( $post_id, 'ed_link', true ) ) {
+				update_post_meta( $post_id, 'ed_link', wp_slash( self::find_music_link( $post->post_content, self::attachment_links( $post_id ) ) ) );
+			}
+		} elseif ( self::STORY === $to ) {
+			$text = (string) get_post_meta( $post_id, 'ed_notes', true );
+			$link = (string) get_post_meta( $post_id, 'ed_link', true );
+			if ( '' !== $link && ! str_contains( html_entity_decode( $text ), $link ) ) {
+				$text = sprintf( '<p><a href="%1$s">%2$s</a></p>', esc_url( $link ), esc_html( $link ) ) . "\n" . $text;
+			}
+			$changes['post_content'] = wp_slash( $text );
+		}
+
+		// Keep the "back in the queue" highlight only if it is showing now.
+		if ( self::RANK_RETURNED !== $rank ) {
+			delete_post_meta( $post_id, self::RETURNED );
+		} elseif ( self::STORY === $to ) {
+			update_post_meta( $post_id, 'ed_priority', '1' );
+		}
+
+		$assignee = (int) get_post_meta( $post_id, 'ed_assignee', true );
+		if ( self::ALBUM === $to && $assignee && self::RANK_DONE !== $rank && self::has_max_albums( $assignee, $post_id ) ) {
+			update_post_meta( $post_id, 'ed_assignee', '' );
+			$result = 'unassigned';
+		}
+
+		return wp_update_post( $changes ) ? $result : 'skipped'; // Also updates the sort value, in item_saved().
+	}
+
+	private static function attachment_links( $post_id ) {
+		$links = [];
+		for ( $i = 0, $n = (int) get_post_meta( $post_id, 'ed_materials', true ); $i < $n; $i++ ) {
+			$links[] = (string) get_post_meta( $post_id, "ed_materials_{$i}_link", true );
+		}
+		return $links;
+	}
+
+	// The first streaming or download link in a text, for the Link field.
+	public static function find_music_link( $html, array $more_links = [] ) {
+		preg_match_all( '~https?://[^\s"\'<>]+~i', $html, $found );
+		$urls = array_merge( array_map( 'html_entity_decode', $found[0] ), $more_links );
+
+		// Best first. Only links to a release, not to an artist's profile.
+		$sites = [
+			'open\.spotify\.com/(intl-\w+/)?(album|track|prerelease)/',
+			'([\w-]+\.)?bandcamp\.com/(album|track)/',
+			'(www\.|m\.|music\.)?youtube\.com/(watch|playlist|shorts)',
+			'youtu\.be/',
+			'(on\.)?soundcloud\.com/[^/]+/[^/]+',
+			'music\.apple\.com/.*/(album|song)/',
+			'(www\.)?deezer\.com/(\w+/)?(album|track)/',
+			'(drive\.google|(www\.)?dropbox)\.com/',
+		];
+		foreach ( $sites as $site ) {
+			foreach ( $urls as $url ) {
+				if ( preg_match( '~^https?://' . $site . '~i', $url ) ) {
+					return esc_url_raw( rtrim( $url, '.,;)' ) );
+				}
+			}
+		}
+		return '';
+	}
+
+	// Action labels for the other tabs, keyed by post type.
+	private static function move_labels( $from ) {
+		$labels = [
+			self::SINGLE => __( 'Move to Singles', 'underfloripa-editorial' ),
+			self::ALBUM  => __( 'Move to Reviews', 'underfloripa-editorial' ),
+			self::STORY  => __( 'Move to Stories', 'underfloripa-editorial' ),
+		];
+		unset( $labels[ $from ] );
+		return $labels;
+	}
+
+	private static function move_links( $post ) {
+		$links = [];
+		foreach ( self::move_labels( $post->post_type ) as $to => $label ) {
+			$url = admin_url( 'admin-post.php?action=uf_editorial_move&post=' . $post->ID . '&to=' . $to );
+
+			$links[ 'uf_move_' . $to ] = sprintf( '<a href="%s">%s</a>', esc_url( wp_nonce_url( $url, 'uf_editorial_move_' . $post->ID ) ), esc_html( $label ) );
+		}
+		return $links;
+	}
+
+	private static function can_move( $post ) {
+		return in_array( $post->post_type, self::TYPES, true )
+			&& ! in_array( $post->post_status, [ 'trash', 'auto-draft' ], true )
+			&& current_user_can( 'edit_post', $post->ID );
+	}
+
+	public static function move_row_actions( $actions, $post ) {
+		return self::can_move( $post ) ? $actions + self::move_links( $post ) : $actions;
+	}
+
+	// In the Publish box, for whoever opened the item to read it first.
+	public static function move_links_in_form( $post ) {
+		if ( self::can_move( $post ) ) {
+			echo '<div class="misc-pub-section">' . implode( ' | ', self::move_links( $post ) ) . '</div>'; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in move_links().
+		}
+	}
+
+	public static function move_bulk_actions( $actions ) {
+		$screen = get_current_screen();
+		if ( ! $screen || 'trash' === ( $_REQUEST['post_status'] ?? '' ) ) { // phpcs:ignore WordPress.Security.NonceVerification -- only hides options.
+			return $actions;
+		}
+		foreach ( self::move_labels( $screen->post_type ) as $to => $label ) {
+			$actions[ 'uf_move_' . $to ] = $label;
+		}
+		return $actions;
+	}
+
+	public static function handle_move() {
+		$post_id = absint( $_GET['post'] ?? 0 );
+		check_admin_referer( 'uf_editorial_move_' . $post_id );
+		$to   = sanitize_key( $_GET['to'] ?? '' );
+		$back = wp_get_referer() ?: admin_url( 'edit.php?post_type=' . self::STORY );
+		wp_safe_redirect( self::move_all( [ $post_id ], $to, $back ) );
+		exit;
+	}
+
+	// WordPress has checked the nonce of the list's form.
+	public static function handle_bulk_move( $redirect, $action, $ids ) {
+		return str_starts_with( $action, 'uf_move_' )
+			? self::move_all( array_map( 'absint', $ids ), substr( $action, strlen( 'uf_move_' ) ), $redirect )
+			: $redirect;
+	}
+
+	// Moves the items and returns the address to go back to, with the result for the notice.
+	private static function move_all( $ids, $to, $redirect ) {
+		$count = [ 'moved' => 0, 'unassigned' => 0, 'skipped' => 0 ];
+		foreach ( $ids as $id ) {
+			$count[ self::move( $id, $to ) ]++;
+		}
+		return add_query_arg( [
+			'uf_moved_to'   => $to,
+			'uf_moved'      => $count['moved'] + $count['unassigned'],
+			'uf_unassigned' => $count['unassigned'],
+			'uf_skipped'    => $count['skipped'],
+		], remove_query_arg( [ 'message' ], $redirect ) );
+	}
+
+	public static function move_query_args( $args ) {
+		return array_merge( $args, [ 'uf_moved_to', 'uf_moved', 'uf_unassigned', 'uf_skipped' ] );
+	}
+
+	public static function move_notice() {
+		// phpcs:disable WordPress.Security.NonceVerification -- only shows a message.
+		$to     = sanitize_key( $_GET['uf_moved_to'] ?? '' );
+		$labels = self::tab_labels();
+		$screen = get_current_screen();
+		if ( ! isset( $labels[ $to ] ) || ! $screen || ! in_array( $screen->post_type, self::TYPES, true ) ) {
+			return;
+		}
+		$moved      = absint( $_GET['uf_moved'] ?? 0 );
+		$unassigned = absint( $_GET['uf_unassigned'] ?? 0 );
+		$skipped    = absint( $_GET['uf_skipped'] ?? 0 );
+		// phpcs:enable
+
+		$text = [];
+		if ( $moved ) {
+			/* translators: 1: number of items, 2: tab name. */
+			$text[] = sprintf( _n( '%1$d item moved to %2$s.', '%1$d items moved to %2$s.', $moved, 'underfloripa-editorial' ), $moved, $labels[ $to ] );
+		}
+		if ( $unassigned ) {
+			/* translators: 1: number of items, 2: number of albums. */
+			$text[] = sprintf( _n( '%1$d of them is now unassigned, because its writer already has %2$d unfinished albums.', '%1$d of them are now unassigned, because their writers already have %2$d unfinished albums.', $unassigned, 'underfloripa-editorial' ), $unassigned, self::MAX_ALBUMS );
+		}
+		if ( $skipped ) {
+			/* translators: %d: number of items. */
+			$text[] = sprintf( _n( '%d item was not moved: someone else has it open, or you can\'t edit it.', '%d items were not moved: someone else has them open, or you can\'t edit them.', $skipped, 'underfloripa-editorial' ), $skipped );
+		}
+		if ( $text ) {
+			printf(
+				'<div class="notice notice-%s is-dismissible"><p>%s <a href="%s">%s</a></p></div>',
+				$skipped || $unassigned ? 'warning' : 'success',
+				esc_html( implode( ' ', $text ) ),
+				esc_url( admin_url( 'edit.php?post_type=' . $to ) ),
+				/* translators: %s: tab name. */
+				esc_html( sprintf( __( 'Open %s', 'underfloripa-editorial' ), $labels[ $to ] ) )
+			);
+		}
+	}
+
+	// A moved item keeps its title until the artist and name are filled in, but these
+	// forms have no title box to show it.
+	public static function show_moved_title( $post ) {
+		if (
+			in_array( $post->post_type, [ self::ALBUM, self::SINGLE ], true )
+			&& '' !== $post->post_title
+			&& 'auto-draft' !== $post->post_status
+			&& ! get_post_meta( $post->ID, 'ed_artist', true )
+		) {
+			printf(
+				'<p style="font-size:14px">%s <strong>%s</strong></p>',
+				esc_html__( 'Title it came with:', 'underfloripa-editorial' ),
+				esc_html( $post->post_title )
+			);
 		}
 	}
 
@@ -789,7 +1112,7 @@ final class UF_Editorial_Desk {
 	public static function dashboard_widget() {
 		// Back in the queue, late, and priorities 1 and 2.
 		$urgent = get_posts( [
-			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_type'      => self::TYPES,
 			'post_status'    => self::STATUSES,
 			'posts_per_page' => 8,
 			'meta_key'       => self::RANK,
@@ -799,7 +1122,7 @@ final class UF_Editorial_Desk {
 			'orderby'        => [ 'meta_value_num' => 'ASC', 'date' => 'ASC' ],
 		] );
 		$recent = get_posts( [
-			'post_type'      => [ self::ALBUM, self::STORY ],
+			'post_type'      => self::TYPES,
 			'post_status'    => self::STATUSES,
 			'posts_per_page' => 5,
 			'meta_key'       => self::RANK,
@@ -813,13 +1136,11 @@ final class UF_Editorial_Desk {
 		self::widget_list( __( 'Priorities', 'underfloripa-editorial' ), $urgent, __( 'Nothing urgent.', 'underfloripa-editorial' ) );
 		self::widget_list( __( 'Most recent', 'underfloripa-editorial' ), $recent, __( 'Nothing on the desk yet.', 'underfloripa-editorial' ) );
 
-		printf(
-			'<p><a class="button" href="%s">%s</a> <a class="button" href="%s">%s</a></p>',
-			esc_url( admin_url( 'edit.php?post_type=' . self::ALBUM ) ),
-			esc_html__( 'Reviews', 'underfloripa-editorial' ),
-			esc_url( admin_url( 'edit.php?post_type=' . self::STORY ) ),
-			esc_html__( 'Stories', 'underfloripa-editorial' )
-		);
+		echo '<p>';
+		foreach ( self::tab_labels() as $type => $label ) {
+			printf( '<a class="button" href="%s">%s</a> ', esc_url( admin_url( 'edit.php?post_type=' . $type ) ), esc_html( $label ) );
+		}
+		echo '</p>';
 	}
 
 	private static function widget_list( $heading, $posts, $empty ) {
@@ -829,13 +1150,19 @@ final class UF_Editorial_Desk {
 			return;
 		}
 
+		$types = [
+			self::ALBUM  => __( 'Review', 'underfloripa-editorial' ),
+			self::STORY  => __( 'Story idea', 'underfloripa-editorial' ),
+			self::SINGLE => __( 'Single', 'underfloripa-editorial' ),
+		];
+
 		echo '<ul class="uf-ed-list">';
 		foreach ( $posts as $post ) {
 			$rank  = self::calc( $post->ID );
 			$title = '' !== $post->post_title ? $post->post_title : __( '(no title)', 'underfloripa-editorial' );
 			$link  = get_edit_post_link( $post ); // Empty for people who can't open the item.
 			$user  = get_userdata( (int) get_post_meta( $post->ID, 'ed_assignee', true ) );
-			$type  = self::ALBUM === $post->post_type ? __( 'Review', 'underfloripa-editorial' ) : __( 'Story idea', 'underfloripa-editorial' );
+			$type  = $types[ $post->post_type ];
 
 			printf( '<li class="%s"><span class="uf-ed-title">', esc_attr( self::RANK_RETURNED === $rank ? 'uf-ed-returned' : '' ) );
 			if ( $link ) {
@@ -844,7 +1171,7 @@ final class UF_Editorial_Desk {
 				echo esc_html( $title );
 			}
 			echo '</span>';
-			if ( self::RANK_ALBUM !== $rank ) {
+			if ( self::RANK_WAITING !== $rank ) {
 				echo self::rank_badge( $rank ); // phpcs:ignore WordPress.Security.EscapeOutput
 			}
 			printf(
