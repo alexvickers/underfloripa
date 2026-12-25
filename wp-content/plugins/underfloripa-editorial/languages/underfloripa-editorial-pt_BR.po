@@ -150,8 +150,8 @@ msgstr "Responsável"
 msgid "Unassigned"
 msgstr "Sem responsável"
 
-msgid "Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list."
-msgstr "Deixe vazio até alguém assumir. Se não for concluído em 7 dias, o item volta a ficar sem responsável, no topo da lista."
+msgid "Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list. Each person can have up to 3 unfinished albums."
+msgstr "Deixe vazio até alguém assumir. Se não for concluído em 7 dias, o item volta a ficar sem responsável, no topo da lista. Cada pessoa pode ter até 3 álbuns não concluídos."
 
 msgid "Added"
 msgstr "Adicionado em"
@@ -377,3 +377,6 @@ msgstr "Nenhum e-mail novo ainda."
 
 msgid "Became a story idea"
 msgstr "Virou pauta"
+
+msgid "%1$s already has %2$d unfinished albums. Mark one as done or choose someone else."
+msgstr "%1$s já tem %2$d álbuns não concluídos. Marque um como concluído ou escolha outra pessoa."

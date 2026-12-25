@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.3.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.4.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -10,6 +10,7 @@ Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Flo
 - **Stories** (`ed_story`): story ideas with a suggested title, text, category, priority (1 to 5), deadline, a **Done** switch and attachments (files or links). The list opens with the most urgent first: late stories (shown as "0 · Late"), then 1 to 5, then done; oldest first within a level. Reviews open with albums back in the queue first, then newest first, then done.
 - **Assigned to** (`ed_assignee`, "Responsável"): who works on an album or story. New items start unassigned; the person who added the item is only shown as "Added by".
 - **7-day assignments**: an item assigned for 7 full days without being marked Done goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The highlight ends when someone takes it, it is done, or an editor lowers a story's priority. The clock starts when the person changes; saving again does not restart it (unassign, save and assign again to give someone more time). Items assigned before 1.2.0 get their 7 days from the update. The number of days is the `ASSIGNMENT_DAYS` constant.
+- **Three albums per person**: nobody can be assigned a fourth unfinished album, whatever their role. Albums marked Done and stories don't count, and anyone already above the limit keeps what they have. The number is the `MAX_ALBUMS` constant (also mentioned in the field's help text).
 - **Dashboard widget** ("Redação" on the Painel): up to 8 priority items (back in the queue, late, priorities 1 and 2) and the 5 most recent ones, for everyone who can write posts.
 - **Who can do what**: anyone who can write posts can add items and sees everyone's in both lists; opening or changing someone else's needs the Editor role. Only editors and administrators see and set priority and deadline. Contributors' items are saved as pending, and they can add links but not upload files.
 - **Sort value**: `_ed_rank` (-1 back in the queue, 0 late, 1 to 5, 50 album waiting, 99 done) is saved with each item and refreshed every night at 00:05 by the `uf_editorial_refresh_priorities` cron event, which also ends the 7-day assignments. Bump `DATA_VERSION` when an update changes these values, so they are recalculated once.
