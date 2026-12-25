@@ -10,9 +10,9 @@ Merged to `main`, not yet released as a new version.
 ### Added
 
 - **Editorial**: an **Assigned to** ("Responsável") field and column for albums and story ideas. Version 1.1.0. (#113)
-- **Editorial**: assignments last 7 days. An album or story not marked as done by then goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The "Responsável" column shows until when each person has the item. Version 1.2.0. (#PRNUM)
-- **Editorial**: a "Redação" widget on the WordPress dashboard (Painel) with the priority items and the most recent ones. (#PRNUM)
-- **Editorial**: albums have a **Done** ("Concluída") switch and a Status column; done albums go to the bottom of the list. (#PRNUM)
+- **Editorial**: assignments last 7 days. An album or story not marked as done by then goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The "Responsável" column shows until when each person has the item. Version 1.2.0. (#114)
+- **Editorial**: a "Redação" widget on the WordPress dashboard (Painel) with the priority items and the most recent ones. (#114)
+- **Editorial**: albums have a **Done** ("Concluída") switch and a Status column; done albums go to the bottom of the list. (#114)
 
 ### Changed
 
