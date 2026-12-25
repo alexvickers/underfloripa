@@ -7,9 +7,13 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Added
+
+- **Editorial**: import the emails already in the inbox, from the last 7, 15, 30 or 60 days, through the same AI filter (**Redação › E-mail › Importar e-mails antigos**). The list of filter decisions keeps the last 200 instead of 50. Version 1.5.0. (#118)
+
 ### Changed
 
-- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). Version 1.4.1. (#118)
+- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). (#118)
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Editorial 1.4.0] - 2026-12-25

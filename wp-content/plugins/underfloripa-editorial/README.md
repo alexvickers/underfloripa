@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.4.1. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.5.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -34,11 +34,12 @@ The password is stored encrypted with the site's secret keys and never shown aga
 
 - The `uf_editorial_check_email` cron event runs every 5 minutes (WP-Cron, so it needs some traffic) and handles up to 20 emails each time.
 - The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, are ignored.
+- **Importar e-mails antigos** on the settings page queues the emails of the last 7, 15, 30 or 60 days. They go through the same filter on the scheduled checks, after any new email, and their stories keep the email's own date. Emails already checked are skipped, so asking for a longer period later only adds the rest.
 - Claude decides whether each email is a story idea (press release, music submission, invitation or interview, tip) or not (spam, business, private, other). It sees the sender, subject, attachment names and the first 6,000 characters of text. It does not rewrite or summarize anything.
 - The email is untrusted: the model gets it as data, has no tools and can only answer yes or no with a category and a reason. Only simple text formatting and links are kept in the story; images (and tracking pixels) are dropped.
 - Attachments are not imported. The story lists their names and the files stay in the webmail.
 - The same email never comes in twice, even if its story is in the trash.
-- "Últimos e-mails" on the settings page shows the last 50 decisions with the reason, to spot mistakes.
+- "Últimos e-mails" on the settings page shows the last 200 decisions with the reason, to spot mistakes.
 - If the AI or the mail server is unavailable, the emails wait and nothing is lost. An email the model cannot judge after 3 attempts is skipped and listed as "Não lido". After a refused password the checks stop until the settings are saved again, so the host does not block the mailbox. Administrators see a notice when the import has been failing for an hour.
 - Model: `claude-haiku-5-5` by default, the cheapest, and editable on the settings page.
 

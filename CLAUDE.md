@@ -53,7 +53,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Pink is the brand's flare (it's punk, flashy and contrasts with the dark tones on Instagram): keep it plain pink, no gradient bar, and don't tone it down. Solid pink labels only on the Destaques and the home lead story; elsewhere use the `uf-category-label` mixin (2026-12-24).
 - Performance first: prefer CSS-only solutions and add JavaScript only when there is no other way (swipeable Destaques is pure CSS scroll-snap).
 - Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
-- Story ideas from email (2026-12-25): the Editorial Desk reads the whole falecom@ inbox, read-only and new emails only, and an AI filter decides what becomes a story. No AI rewriting or summaries for now. The mailbox password never goes in the repo.
+- Story ideas from email (2026-12-25): the Editorial Desk reads the whole falecom@ inbox, read-only, new emails only unless an administrator asks for the last days, and an AI filter decides what becomes a story. No AI rewriting or summaries for now. The mailbox password never goes in the repo.
 
 ## Testing
 
