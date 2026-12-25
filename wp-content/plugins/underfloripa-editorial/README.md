@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.6.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with three tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.7.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with three tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -41,7 +41,7 @@ The password is stored encrypted with the site's secret keys and never shown aga
 - The email is untrusted: the model gets it as data, has no tools and can only answer yes or no with a category, a kind of release and a reason. Only simple text formatting and links are kept in the story; images (and tracking pixels) are dropped.
 - Attachments are not imported. The story lists their names and the files stay in the webmail.
 - The same email never comes in twice, even if its item was moved to another tab or is in the trash.
-- "Últimos e-mails" on the settings page shows the last 200 decisions with the reason, to spot mistakes.
+- "E-mails para conferir" on the settings page lists every email the filter decided about, with the reason, until an administrator checks it. **Manter** keeps the item made from it; **Descartar** sends that item to the WordPress trash, whichever tab it is in. Either way the email leaves the list, one by one or several at once, and stays in the inbox; it does not come in again. The list has its own option (`uf_editorial_email_log`) and holds up to 2,000 emails (`LOG_SIZE`), showing 200 at a time.
 - If the AI or the mail server is unavailable, the emails wait and nothing is lost. An email the model cannot judge after 3 attempts is skipped and listed as "Não lido". After a refused password the checks stop until the settings are saved again, so the host does not block the mailbox. Administrators see a notice when the import has been failing for an hour.
 - Model: `claude-haiku-5-5` by default, the cheapest, and editable on the settings page.
 

@@ -9,9 +9,10 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Editorial**: a **Singles** tab with suggestions for the weekly "Singles Singulares" column. Version 1.6.0. (#120)
+- **Editorial**: a **Singles** tab with suggestions for the weekly "Singles Singulares" column. Version 1.7.0. (#120)
 - **Editorial**: actions to move items between Pautas, Singles and Resenhas, one by one or several at once, keeping their text, link, attachments and assigned person. (#120)
 - **Editorial**: the email filter puts singles in Singles and albums in Resenhas; everything else, or anything unclear, goes to Pautas. (#120)
+- **Editorial**: every imported email waits in a list to be checked (**Redação › E-mail › E-mails para conferir**). "Manter" keeps the item made from it and "Descartar" sends that item to the trash, one by one or several at once. It replaces "Últimos e-mails", which kept only the last 200. (#120)
 
 ### Changed
 

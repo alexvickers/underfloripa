@@ -346,11 +346,11 @@ msgstr "Particular"
 msgid "Other"
 msgstr "Outro"
 
-msgid "Latest emails"
-msgstr "Últimos e-mails"
+msgid "Emails to check"
+msgstr "E-mails para conferir"
 
-msgid "What the filter decided, so you can spot mistakes. Only administrators see this list."
-msgstr "O que o filtro decidiu, para você perceber erros. Só administradores veem esta lista."
+msgid "What the filter decided about each email, so you can spot mistakes. Keep leaves the item on the desk. Discard sends it to the trash, where it can be restored for 30 days. Either way the email leaves this list and stays in the inbox. Only administrators see this list."
+msgstr "O que o filtro decidiu sobre cada e-mail, para você perceber erros. Manter deixa o item na Redação. Descartar manda o item para a lixeira, de onde pode ser recuperado por 30 dias. Nos dois casos, o e-mail sai desta lista e continua na caixa de entrada. Só administradores veem esta lista."
 
 msgid "Subject"
 msgstr "Assunto"
@@ -364,11 +364,11 @@ msgstr "Resultado"
 msgid "Reason"
 msgstr "Motivo"
 
-msgid "Checked"
-msgstr "Verificado"
+msgid "Read"
+msgstr "Lido em"
 
-msgid "No new emails yet."
-msgstr "Nenhum e-mail novo ainda."
+msgid "No emails to check."
+msgstr "Nenhum e-mail para conferir."
 
 msgid "Added to %s"
 msgstr "Entrou em %s"
@@ -470,3 +470,41 @@ msgid "%d item was not moved: someone else has it open, or you can't edit it."
 msgid_plural "%d items were not moved: someone else has them open, or you can't edit them."
 msgstr[0] "%d item não foi movido: outra pessoa está com ele aberto ou você não pode editá-lo."
 msgstr[1] "%d itens não foram movidos: outra pessoa está com eles abertos ou você não pode editá-los."
+
+msgid "All"
+msgstr "Todos"
+
+msgid "Added to the desk"
+msgstr "Entraram na Redação"
+
+msgid "Discard"
+msgstr "Descartar"
+
+msgid "Keep"
+msgstr "Manter"
+
+msgid "Keep or discard"
+msgstr "Manter ou descartar"
+
+msgid "Discard selected"
+msgstr "Descartar selecionados"
+
+msgid "Keep selected"
+msgstr "Manter selecionados"
+
+msgid "Emails left out"
+msgstr "Ignorados"
+
+msgid "Emails not read"
+msgstr "Não lidos"
+
+msgid "Select all"
+msgstr "Selecionar todos"
+
+msgid "Showing the latest %d. The others appear as you check these."
+msgstr "Mostrando os %d mais recentes. Os outros aparecem conforme você confere estes."
+
+msgid "%s email to check"
+msgid_plural "%s emails to check"
+msgstr[0] "%s e-mail para conferir"
+msgstr[1] "%s e-mails para conferir"
