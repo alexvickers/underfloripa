@@ -10,7 +10,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.4.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
-| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.2.0 |
+| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.3.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
 
@@ -101,19 +101,9 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 
 ### Editorial Desk
 
-The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, one PHP file, no build step). One **Editorial Desk** menu with two tabs. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk). Requires ACF PRO.
+The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, "Redação" in Portuguese), with two tabs: **Reviews** (albums to review) and **Stories** (story ideas by priority). Items start unassigned, assignments last 7 days, and a dashboard widget shows the priorities and the newest items. New emails to falecom@underfloripa.com.br can become story ideas, after an AI filter leaves out spam and private messages. Nothing in it appears on the site.
 
-- **Reviews** (`ed_album`): albums to review, with artist, album name, link (Spotify, Bandcamp or Google Drive) optional release notes and a **Done** switch. The title "Artist – Album" is made from the fields.
-- **Stories** (`ed_story`): story ideas with a suggested title, text, category, priority (1 to 5), deadline, a **Done** switch and attachments (files or links). The list opens with the most urgent first: late stories (shown as "0 · Late"), then 1 to 5, then done; oldest first within a level. Reviews open with albums back in the queue first, then newest first, then done.
-- **Assigned to** (`ed_assignee`, "Responsável"): who works on an album or story. New items start unassigned; the person who added the item is only shown as "Added by".
-- **7-day assignments**: an item assigned for 7 full days without being marked Done goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The highlight ends when someone takes it, it is done, or an editor lowers a story's priority. The clock starts when the person changes; saving again does not restart it (unassign, save and assign again to give someone more time). Items assigned before 1.2.0 get their 7 days from the update. The number of days is the `ASSIGNMENT_DAYS` constant.
-- **Dashboard widget** ("Redação" on the Painel): up to 8 priority items (back in the queue, late, priorities 1 and 2) and the 5 most recent ones, for everyone who can write posts.
-- **Who can do what**: anyone who can write posts can add items and sees everyone's in both lists; opening or changing someone else's needs the Editor role. Only editors and administrators see and set priority and deadline. Contributors' items are saved as pending, and they can add links but not upload files.
-- **Sort value**: `_ed_rank` (-1 back in the queue, 0 late, 1 to 5, 50 album waiting, 99 done) is saved with each item and refreshed every night at 00:05 by the `uf_editorial_refresh_priorities` cron event, which also ends the 7-day assignments. Bump `DATA_VERSION` when an update changes these values, so they are recalculated once.
-- Uploaded attachments go to the media library and have a public address, so unreleased music should be a private link.
-- Story ideas use the site's categories but are left out of each category's post count.
-- **Language**: labels follow each person's WordPress profile language (Usuários › Perfil › Idioma). They are English in the code, with Brazilian Portuguese ("Redação", with the tabs Resenhas and Pautas) in `languages/`. When a label changes, update the `.po` and rebuild the `.mo` with `msgfmt` (command at the top of the `.po`).
-- The fields are registered in PHP in the plugin, not in `acf-json/`, so they are not editable in the ACF admin.
+Requires ACF PRO, and the Revisor plugin (SDK and API key) for the email filter. Features, email setup and files are in the [plugin's README](wp-content/plugins/underfloripa-editorial/README.md).
 
 ### Revisor Under Floripa
 
@@ -152,7 +142,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.4.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.2.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.4.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.3.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 

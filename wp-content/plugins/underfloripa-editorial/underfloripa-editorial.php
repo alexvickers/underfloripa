@@ -2,9 +2,9 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.2.0
+ * Version:           1.3.0
  * Requires at least: 6.3
- * Requires PHP:      7.4
+ * Requires PHP:      8.1
  * Author:            Under Floripa
  * License:           GPL-2.0-or-later
  * Text Domain:       underfloripa-editorial
@@ -16,6 +16,11 @@
 if ( ! defined( 'ABSPATH' ) ) {
 	exit;
 }
+
+require_once __DIR__ . '/includes/class-uf-editorial-imap.php';
+require_once __DIR__ . '/includes/class-uf-editorial-email-parser.php';
+require_once __DIR__ . '/includes/class-uf-editorial-email-filter.php';
+require_once __DIR__ . '/includes/class-uf-editorial-email.php';
 
 final class UF_Editorial_Desk {
 
@@ -119,6 +124,7 @@ final class UF_Editorial_Desk {
 
 	public static function deactivate() {
 		wp_clear_scheduled_hook( self::CRON );
+		UF_Editorial_Email::unschedule();
 	}
 
 	/* ---------------------------------------------------------------
@@ -783,6 +789,7 @@ final class UF_Editorial_Desk {
 }
 
 UF_Editorial_Desk::init();
+UF_Editorial_Email::init();
 
 register_activation_hook( __FILE__, [ 'UF_Editorial_Desk', 'activate' ] );
 register_deactivation_hook( __FILE__, [ 'UF_Editorial_Desk', 'deactivate' ] );
