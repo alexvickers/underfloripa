@@ -96,28 +96,56 @@ class UF_Editorial_IMAP {
 
 	/** UIDs above $after, lowest first. */
 	public function uids_after( $after ) {
+		// "n:*" always matches the last message, even when it is older than n.
+		return array_values( array_filter( $this->uids( (int) $after + 1 ), static function ( $uid ) use ( $after ) {
+			return $uid > (int) $after;
+		} ) );
+	}
+
+	/** UIDs of all messages, lowest first. */
+	public function all_uids() {
+		return $this->uids( 1 );
+	}
+
+	// Lists the messages instead of using SEARCH, whose support varies more between servers.
+	private function uids( $from ) {
 		$uids = [];
-		foreach ( $this->command( 'UID SEARCH UID ' . ( (int) $after + 1 ) . ':*' ) as $response ) {
-			if ( preg_match( '/^\* SEARCH([\d ]*)$/i', $response['line'], $m ) ) {
-				$uids = array_merge( $uids, array_map( 'intval', preg_split( '/ +/', trim( $m[1] ), -1, PREG_SPLIT_NO_EMPTY ) ) );
+		foreach ( $this->command( 'UID FETCH ' . $from . ':* (UID)' ) as $response ) {
+			if ( preg_match( '/^\* \d+ FETCH \(.*\bUID (\d+)/i', $response['line'], $m ) ) {
+				$uids[] = (int) $m[1];
 			}
 		}
-		// "n:*" always matches the last message, even when it is older than n.
-		$uids = array_filter( $uids, static function ( $uid ) use ( $after ) {
-			return $uid > (int) $after;
-		} );
 		sort( $uids );
 		return $uids;
 	}
 
-	/** The start of a message: enough for its text, without loading big attachments. */
+	/**
+	 * The start of a message: enough for its text, without loading big attachments.
+	 *
+	 * @return string|null Null when the message no longer exists.
+	 */
 	public function fetch( $uid, $max_bytes ) {
-		foreach ( $this->command( 'UID FETCH ' . (int) $uid . ' (BODY.PEEK[]<0.' . (int) $max_bytes . '>)' ) as $response ) {
-			if ( $response['literals'] && preg_match( '/^\* \d+ FETCH /i', $response['line'] ) ) {
-				return $response['literals'][0];
+		$exists = false;
+		// Not every server supports reading only a part, so ask for the whole message if that fails.
+		foreach ( [ '<0.' . (int) $max_bytes . '>', '' ] as $part ) {
+			try {
+				$responses = $this->command( 'UID FETCH ' . (int) $uid . ' (UID BODY.PEEK[]' . $part . ')' );
+			} catch ( UF_Editorial_IMAP_Exception $e ) {
+				if ( ! $this->stream || '' === $part ) {
+					throw $e;
+				}
+				continue;
+			}
+			foreach ( $responses as $response ) {
+				if ( preg_match( '/^\* \d+ FETCH .*\bUID ' . (int) $uid . '\b/i', $response['line'] ) ) {
+					$exists = true;
+					if ( $response['literals'] && '' !== $response['literals'][0] ) {
+						return $response['literals'][0];
+					}
+				}
 			}
 		}
-		return '';
+		return $exists ? '' : null;
 	}
 
 	public function close() {

@@ -7,6 +7,29 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Changed
+
+- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+### Fixed
+
+- **Editorial**: importing the emails already in the inbox starts right away with one button and continues while the page is open, instead of waiting for WordPress's background tasks. The page shows how many emails are in the inbox and how many are still to be read, and a check the host cuts off blocks the next one for 3 minutes instead of 10. Version 1.5.1. (#119)
+
+## [Editorial 1.5.0] - 2026-12-25
+
+### Added
+
+- **Editorial**: import all the emails already in the inbox, through the same AI filter (**Redação › E-mail › Buscar e-mails antigos**). It shows how many there are before starting, runs in batches and can be stopped. Stories from emails more than 30 days old get priority 5. The list of filter decisions keeps the last 200 instead of 50. Version 1.5.0. (#118)
+
+### Changed
+
+- **Editorial**: the inbox is checked once a week instead of every 5 minutes, and reads everything that arrived since. "Verificar agora" checks it in between. (#118)
+- **Editorial**: the email import's default server and help text are for Titan, HostGator's email service (`imap.titan.email`). (#118)
+
+## [Editorial 1.4.0] - 2026-12-25
+
+Includes 1.1.0, 1.2.0 and 1.3.0, which were never uploaded on their own.
+
 ### Added
 
 - **Editorial**: an **Assigned to** ("Responsável") field and column for albums and story ideas. Version 1.1.0. (#113)
@@ -14,12 +37,12 @@ Merged to `main`, not yet released as a new version.
 - **Editorial**: a "Redação" widget on the WordPress dashboard (Painel) with the priority items and the most recent ones. (#114)
 - **Editorial**: albums have a **Done** ("Concluída") switch and a Status column; done albums go to the bottom of the list. (#114)
 - **Editorial**: new emails to falecom@underfloripa.com.br become unassigned stories, after an AI filter leaves out spam, business and private messages. Set up in **Redação › E-mail**. The inbox is only read, never changed. Needs the Revisor plugin's API key and PHP 8.1+. Version 1.3.0. (#115)
+- **Editorial**: nobody can have more than three unfinished albums at a time. Assigning a fourth shows an error; albums marked as done and stories don't count. Version 1.4.0. (#117)
 
 ### Changed
 
 - **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
 - **Editorial**: new items start unassigned instead of belonging to whoever added them. The person who added an item is still shown in its own column ("Criado por"), and the Author box is gone. (#113)
-- **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
 ## [Theme 1.24.1] - 2026-12-24
 

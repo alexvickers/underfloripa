@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue and ranked story ideas (with attachments) for the editorial team, in two tabs.
- * Version:           1.3.0
+ * Version:           1.5.1
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -41,6 +41,9 @@ final class UF_Editorial_Desk {
 	const ASSIGNED_AT     = '_ed_assigned_at'; // Timestamp.
 	const RETURNED        = '_ed_returned';    // Timestamp, until someone else takes it.
 
+	// Unfinished albums one person can have at a time.
+	const MAX_ALBUMS = 3;
+
 	const STATUSES = [ 'publish', 'future', 'draft', 'pending', 'private' ];
 
 	// Bump when saved items need their sort value recalculated.
@@ -72,6 +75,12 @@ final class UF_Editorial_Desk {
 			add_filter( 'acf/prepare_field/key=' . $key, [ __CLASS__, 'editors_only' ] );
 			add_filter( 'acf/update_value/key=' . $key, [ __CLASS__, 'editors_only_value' ], 10, 3 );
 		}
+
+		// Nobody gets more than MAX_ALBUMS. ACF checks the form in the browser when
+		// publishing or updating, but not for "Save Draft", so the saved value is checked too.
+		add_filter( 'acf/validate_value/key=field_ed_assignee', [ __CLASS__, 'validate_album_limit' ], 10, 2 );
+		add_filter( 'acf/update_value/key=field_ed_assignee', [ __CLASS__, 'enforce_album_limit' ], 10, 2 );
+		add_action( 'admin_notices', [ __CLASS__, 'album_limit_notice' ] );
 
 		// Admin UI.
 		add_action( 'load-edit.php', [ __CLASS__, 'show_everyones_items' ] );
@@ -396,7 +405,7 @@ final class UF_Editorial_Desk {
 					'allow_null'    => 1,
 					'multiple'      => 0,
 					'return_format' => 'id',
-					'instructions'  => __( 'Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list.', 'underfloripa-editorial' ),
+					'instructions'  => __( 'Leave empty until someone takes it. If the item is not done in 7 days, it goes back to unassigned at the top of the list. Each person can have up to 3 unfinished albums.', 'underfloripa-editorial' ),
 				],
 			],
 			'location' => [
@@ -462,6 +471,66 @@ final class UF_Editorial_Desk {
 			$data['post_title'] = wp_slash( $title ); // wp_insert_post_data works on slashed data.
 		}
 		return $data;
+	}
+
+	// Uses the sort value and not ed_done: while an album is being saved, the sort
+	// value still says whether it was done before.
+	private static function holds_album( $post_id, $user_id ) {
+		return $user_id
+			&& (int) get_post_meta( $post_id, 'ed_assignee', true ) === $user_id
+			&& (int) get_post_meta( $post_id, self::RANK, true ) !== self::RANK_DONE;
+	}
+
+	// Whether saving this album from its edit screen would give the person one too
+	// many. Albums they already have stay with them, even above the limit.
+	private static function is_over_album_limit( $post_id, $user_id ) {
+		$done = ! empty( $_POST['acf']['field_ed_album_done'] ); // phpcs:ignore WordPress.Security.NonceVerification -- checked by WordPress and ACF.
+		if ( ! $user_id || $done || self::ALBUM !== get_post_type( $post_id ) || self::holds_album( $post_id, $user_id ) ) {
+			return false;
+		}
+		$assigned = get_posts( [
+			'post_type'      => self::ALBUM,
+			'post_status'    => self::STATUSES,
+			'posts_per_page' => -1,
+			'fields'         => 'ids',
+			'post__not_in'   => [ $post_id ],
+			'meta_key'       => 'ed_assignee',
+			'meta_value'     => $user_id,
+		] );
+		$open = array_filter( $assigned, static function ( $id ) use ( $user_id ) {
+			return self::holds_album( $id, $user_id );
+		} );
+		return count( $open ) >= self::MAX_ALBUMS;
+	}
+
+	private static function album_limit_message( $user_id ) {
+		$user = get_userdata( $user_id );
+		/* translators: 1: person's name, 2: number of albums. */
+		return sprintf( __( '%1$s already has %2$d unfinished albums. Mark one as done or choose someone else.', 'underfloripa-editorial' ), $user ? $user->display_name : '', self::MAX_ALBUMS );
+	}
+
+	public static function validate_album_limit( $valid, $value ) {
+		$post_id = isset( $_POST['post_ID'] ) ? absint( $_POST['post_ID'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification -- checked by ACF.
+		return true === $valid && self::is_over_album_limit( $post_id, (int) $value ) ? self::album_limit_message( (int) $value ) : $valid;
+	}
+
+	public static function enforce_album_limit( $value, $post_id ) {
+		if ( ! is_numeric( $post_id ) || ! self::is_over_album_limit( (int) $post_id, (int) $value ) ) {
+			return $value;
+		}
+		set_transient( 'uf_editorial_album_limit_' . get_current_user_id(), (int) $value, MINUTE_IN_SECONDS );
+		// Leave the album with whoever has it, or unassigned.
+		$current = (int) get_post_meta( $post_id, 'ed_assignee', true );
+		return self::holds_album( $post_id, $current ) ? $current : '';
+	}
+
+	public static function album_limit_notice() {
+		$key     = 'uf_editorial_album_limit_' . get_current_user_id();
+		$refused = (int) get_transient( $key );
+		if ( $refused ) {
+			delete_transient( $key );
+			printf( '<div class="notice notice-error"><p>%s</p></div>', esc_html( self::album_limit_message( $refused ) ) );
+		}
 	}
 
 	public static function album_columns( $c ) {

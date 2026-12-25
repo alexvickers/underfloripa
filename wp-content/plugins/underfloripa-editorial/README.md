@@ -1,6 +1,6 @@
 # Editorial Desk
 
-Version 1.3.0. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
+Version 1.5.1. The team's to-do list in the WordPress admin. One **Editorial Desk** ("Redação") menu with two tabs, no build step. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
 Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Floripa plugin, for the Anthropic SDK and API key.
 
@@ -10,6 +10,7 @@ Requires PHP 8.1+ and ACF PRO. The email import also needs the Revisor Under Flo
 - **Stories** (`ed_story`): story ideas with a suggested title, text, category, priority (1 to 5), deadline, a **Done** switch and attachments (files or links). The list opens with the most urgent first: late stories (shown as "0 · Late"), then 1 to 5, then done; oldest first within a level. Reviews open with albums back in the queue first, then newest first, then done.
 - **Assigned to** (`ed_assignee`, "Responsável"): who works on an album or story. New items start unassigned; the person who added the item is only shown as "Added by".
 - **7-day assignments**: an item assigned for 7 full days without being marked Done goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The highlight ends when someone takes it, it is done, or an editor lowers a story's priority. The clock starts when the person changes; saving again does not restart it (unassign, save and assign again to give someone more time). Items assigned before 1.2.0 get their 7 days from the update. The number of days is the `ASSIGNMENT_DAYS` constant.
+- **Three albums per person**: nobody can be assigned a fourth unfinished album, whatever their role. Albums marked Done and stories don't count, and anyone already above the limit keeps what they have. The number is the `MAX_ALBUMS` constant (also mentioned in the field's help text).
 - **Dashboard widget** ("Redação" on the Painel): up to 8 priority items (back in the queue, late, priorities 1 and 2) and the 5 most recent ones, for everyone who can write posts.
 - **Who can do what**: anyone who can write posts can add items and sees everyone's in both lists; opening or changing someone else's needs the Editor role. Only editors and administrators see and set priority and deadline. Contributors' items are saved as pending, and they can add links but not upload files.
 - **Sort value**: `_ed_rank` (-1 back in the queue, 0 late, 1 to 5, 50 album waiting, 99 done) is saved with each item and refreshed every night at 00:05 by the `uf_editorial_refresh_priorities` cron event, which also ends the 7-day assignments. Bump `DATA_VERSION` when an update changes these values, so they are recalculated once.
@@ -24,20 +25,21 @@ New emails in the newsroom's inbox (falecom@underfloripa.com.br) become unassign
 
 **Setup**
 
-1. Tick "Verificar a caixa de entrada a cada 5 minutos", type the mailbox password and save. The page says right away whether it connected.
-2. If it does not connect, copy the incoming (IMAP) server from cPanel › Email Accounts › Connect Devices. The default, `mail.underfloripa.com.br`, is a guess based on cPanel's usual setup.
+1. Tick "Verificar a caixa de entrada uma vez por semana", type the mailbox password and save. The page says right away whether it connected.
+2. The mailbox is on Titan, HostGator's email service: server `imap.titan.email`, port 993 (the defaults). Access from other email apps must first be allowed in the Titan webmail settings, and with two-step login the import needs an app password.
 
 The password is stored encrypted with the site's secret keys and never shown again. To keep it out of the database, define `UF_EDITORIAL_EMAIL_PASSWORD` in `wp-config.php` instead. Never put it in this repository.
 
 **How it works**
 
-- The `uf_editorial_check_email` cron event runs every 5 minutes (WP-Cron, so it needs some traffic) and handles up to 20 emails each time.
-- The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, are ignored.
+- The `uf_editorial_check_email` cron event runs a week after the last complete check, and **Verificar e-mails novos agora** on the settings page runs it at any time. Each run reads up to 40 emails or one minute (20 seconds from the page); while there are more to read, or something failed, the next run comes 5 minutes later (hourly after an hour of failures).
+- The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, only come in through the option below.
+- **Importar todos os e-mails** on the settings page is for the emails that were already in the inbox, from the most recent back. The first batch is read right away and the open page keeps going by itself, so it works even where WP-Cron doesn't run; with the page closed, the scheduled checks continue it. It can be stopped and resumed. The emails go through the same filter, those already checked are skipped, and their stories keep the email's own date. Stories from emails more than 30 days old get priority 5, below the current ones.
 - Claude decides whether each email is a story idea (press release, music submission, invitation or interview, tip) or not (spam, business, private, other). It sees the sender, subject, attachment names and the first 6,000 characters of text. It does not rewrite or summarize anything.
 - The email is untrusted: the model gets it as data, has no tools and can only answer yes or no with a category and a reason. Only simple text formatting and links are kept in the story; images (and tracking pixels) are dropped.
 - Attachments are not imported. The story lists their names and the files stay in the webmail.
 - The same email never comes in twice, even if its story is in the trash.
-- "Últimos e-mails" on the settings page shows the last 50 decisions with the reason, to spot mistakes.
+- "Últimos e-mails" on the settings page shows the last 200 decisions with the reason, to spot mistakes.
 - If the AI or the mail server is unavailable, the emails wait and nothing is lost. An email the model cannot judge after 3 attempts is skipped and listed as "Não lido". After a refused password the checks stop until the settings are saved again, so the host does not block the mailbox. Administrators see a notice when the import has been failing for an hour.
 - Model: `claude-haiku-5-5` by default, the cheapest, and editable on the settings page.
 
