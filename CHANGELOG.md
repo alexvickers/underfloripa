@@ -7,9 +7,17 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Added
+
+- **Editorial**: a **Singles** tab with suggestions for the weekly "Singles Singulares" column. Version 1.6.0. (#120)
+- **Editorial**: actions to move items between Pautas, Singles and Resenhas, one by one or several at once, keeping their text, link, attachments and assigned person. (#120)
+- **Editorial**: the email filter puts singles in Singles and albums in Resenhas; everything else, or anything unclear, goes to Pautas. (#120)
+
 ### Changed
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
+
+## [Editorial 1.5.1] - 2026-12-25
 
 ### Fixed
 

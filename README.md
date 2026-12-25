@@ -10,7 +10,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.0 |
 | Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
-| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.5.1 |
+| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.6.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
 
@@ -101,7 +101,7 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 
 ### Editorial Desk
 
-The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, "Redação" in Portuguese), with two tabs: **Reviews** (albums to review) and **Stories** (story ideas by priority). Items start unassigned, assignments last 7 days, nobody can have more than three unfinished albums, and a dashboard widget shows the priorities and the newest items. New emails to falecom@underfloripa.com.br can become story ideas, after an AI filter leaves out spam and private messages. Nothing in it appears on the site.
+The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, "Redação" in Portuguese), with three tabs: **Reviews** (albums to review), **Stories** (story ideas by priority) and **Singles** (suggestions for the weekly "Singles Singulares" column). Items can be moved between them. Items start unassigned, assignments last 7 days, nobody can have more than three unfinished albums, and a dashboard widget shows the priorities and the newest items. New emails to falecom@underfloripa.com.br join the right tab, after an AI filter leaves out spam and private messages. Nothing in it appears on the site.
 
 Requires ACF PRO, and the Revisor plugin (SDK and API key) for the email filter. Features, email setup and files are in the [plugin's README](wp-content/plugins/underfloripa-editorial/README.md).
 
@@ -144,7 +144,7 @@ Deploying the folder straight from git also works if you run `composer install -
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.3.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.6.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
 
 ### Site refresh (December 2026 review)
 
