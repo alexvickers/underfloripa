@@ -119,7 +119,6 @@ get_header();
 		<?php endwhile; ?>
 
 		<?php uf_the_ad('8848643347'); ?>
-		<?php uf_the_ad('4725172745', ['data' => ['ad-format' => 'autorelaxed']]); ?>
 
 	</main>
 

@@ -11,6 +11,12 @@ Merged to `main`, not yet released as a new version.
 
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Theme 1.24.1] - 2026-12-24
+
+### Removed
+
+- **Theme**: Google's grid of small ads at the bottom of event pages, which left two ads in a row. One ad stays below the show's details. Version 1.24.1. (#112)
+
 ## [Theme 1.24.0] - 2026-12-24
 
 ### Added
