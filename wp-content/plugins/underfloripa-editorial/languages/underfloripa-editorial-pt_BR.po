@@ -270,14 +270,14 @@ msgstr "Os e-mails não estão chegando à Redação."
 msgid "Open the email settings"
 msgstr "Abrir as configurações de e-mail"
 
-msgid "New emails become unassigned story ideas. An AI filter first leaves out spam, business and private messages. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below."
-msgstr "E-mails novos viram pautas sem responsável. Antes, um filtro de IA deixa de fora spam, mensagens comerciais e particulares. A caixa de entrada é apenas lida: nada é apagado, movido ou marcado como lido, e os e-mails de antes da ativação só entram se você pedir abaixo."
+msgid "Once a week, new emails become unassigned story ideas. Between checks, use the button below. An AI filter first leaves out spam, business and private messages. The inbox is only read: nothing in it is deleted, moved or marked as read, and emails from before you turn this on only come in if you ask for them below."
+msgstr "Uma vez por semana, e-mails novos viram pautas sem responsável. Entre uma verificação e outra, use o botão abaixo. Antes, um filtro de IA deixa de fora spam, mensagens comerciais e particulares. A caixa de entrada é apenas lida: nada é apagado, movido ou marcado como lido, e os e-mails de antes da ativação só entram se você pedir abaixo."
 
 msgid "Import"
 msgstr "Importação"
 
-msgid "Check the inbox every 5 minutes"
-msgstr "Verificar a caixa de entrada a cada 5 minutos"
+msgid "Check the inbox once a week"
+msgstr "Verificar a caixa de entrada uma vez por semana"
 
 msgid "Email address"
 msgstr "Endereço de e-mail"
@@ -315,8 +315,8 @@ msgstr "Salvar e verificar agora"
 msgid "The checks are paused until you save this page again."
 msgstr "As verificações ficam pausadas até você salvar esta página de novo."
 
-msgid "Connected. Last check: %s."
-msgstr "Conectado. Última verificação: %s."
+msgid "Connected. Last check: %1$s. Next one: %2$s."
+msgstr "Conectado. Última verificação: %1$s. Próxima: %2$s."
 
 msgid "Check now"
 msgstr "Verificar agora"
@@ -387,28 +387,48 @@ msgstr "A caixa de entrada está sendo verificada agora. Tente de novo em um min
 msgid "Could not read the inbox. Try again in a minute."
 msgstr "Não foi possível ler a caixa de entrada. Tente de novo em um minuto."
 
-msgid "There are no other emails in that period."
-msgstr "Não há outros e-mails nesse período."
+msgid "There are no other emails in the inbox."
+msgstr "Não há outros e-mails na caixa de entrada."
 
 msgid "Emails already in the inbox"
 msgstr "E-mails que já estão na caixa de entrada"
 
-msgid "Period"
-msgstr "Período"
-
-msgid "Last %d days"
-msgstr "Últimos %d dias"
-
-msgid "Import older emails"
-msgstr "Importar e-mails antigos"
-
-msgid "They go through the same filter. Emails already checked are skipped."
-msgstr "Eles passam pelo mesmo filtro. E-mails já verificados são pulados."
-
 msgid "Settings"
 msgstr "Configurações"
 
-msgid "%d older email still to read. This continues on its own every 5 minutes, up to 20 at a time."
-msgid_plural "%d older emails still to read. This continues on its own every 5 minutes, up to 20 at a time."
-msgstr[0] "%d e-mail antigo ainda para ler. Isso continua sozinho a cada 5 minutos, até 20 por vez."
-msgstr[1] "%d e-mails antigos ainda para ler. Isso continua sozinho a cada 5 minutos, até 20 por vez."
+msgid "Stopped. The stories already imported stay on the desk."
+msgstr "Parado. As pautas já importadas continuam na Redação."
+
+msgid "This continues on its own every 5 minutes, from the most recent back. You can close this page."
+msgstr "Isso continua sozinho a cada 5 minutos, do mais recente para o mais antigo. Você pode fechar esta página."
+
+msgid "Stop"
+msgstr "Parar"
+
+msgid "The filter reads up to 40 every 5 minutes. You can stop it at any time."
+msgstr "O filtro lê até 40 a cada 5 minutos. Você pode parar a qualquer momento."
+
+msgid "Start import"
+msgstr "Começar importação"
+
+msgid "Cancel"
+msgstr "Cancelar"
+
+msgid "Find older emails"
+msgstr "Buscar e-mails antigos"
+
+msgid "You see how many there are before anything is imported. They go through the same filter, and emails already checked are skipped. Stories from emails more than 30 days old get priority 5."
+msgstr "Você vê quantos são antes de importar. Eles passam pelo mesmo filtro, e os e-mails já verificados são pulados. Pautas de e-mails com mais de 30 dias ficam com prioridade 5."
+
+msgid "%s older email still to read."
+msgid_plural "%s older emails still to read."
+msgstr[0] "%s e-mail antigo ainda para ler."
+msgstr[1] "%s e-mails antigos ainda para ler."
+
+msgid "%s email found."
+msgid_plural "%s emails found."
+msgstr[0] "%s e-mail encontrado."
+msgstr[1] "%s e-mails encontrados."
+
+msgid "There are still emails to read."
+msgstr "Ainda há e-mails para ler."

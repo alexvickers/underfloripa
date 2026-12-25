@@ -102,9 +102,9 @@ class UF_Editorial_IMAP {
 		} ) );
 	}
 
-	/** UIDs of the messages received since the day of $timestamp, lowest first. */
-	public function uids_since( $timestamp ) {
-		return $this->search( 'SINCE ' . gmdate( 'j-M-Y', $timestamp ) );
+	/** UIDs of all messages, lowest first. */
+	public function all_uids() {
+		return $this->search( 'ALL' );
 	}
 
 	private function search( $criteria ) {

@@ -25,16 +25,16 @@ New emails in the newsroom's inbox (falecom@underfloripa.com.br) become unassign
 
 **Setup**
 
-1. Tick "Verificar a caixa de entrada a cada 5 minutos", type the mailbox password and save. The page says right away whether it connected.
+1. Tick "Verificar a caixa de entrada uma vez por semana", type the mailbox password and save. The page says right away whether it connected.
 2. The mailbox is on Titan, HostGator's email service: server `imap.titan.email`, port 993 (the defaults). Access from other email apps must first be allowed in the Titan webmail settings, and with two-step login the import needs an app password.
 
 The password is stored encrypted with the site's secret keys and never shown again. To keep it out of the database, define `UF_EDITORIAL_EMAIL_PASSWORD` in `wp-config.php` instead. Never put it in this repository.
 
 **How it works**
 
-- The `uf_editorial_check_email` cron event runs every 5 minutes (WP-Cron, so it needs some traffic) and handles up to 20 emails each time.
-- The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, are ignored.
-- **Importar e-mails antigos** on the settings page queues the emails of the last 7, 15, 30 or 60 days. They go through the same filter on the scheduled checks, after any new email, and their stories keep the email's own date. Emails already checked are skipped, so asking for a longer period later only adds the rest.
+- The `uf_editorial_check_email` cron event runs a week after the last complete check, and **Verificar agora** on the settings page runs it at any time. Each run reads up to 40 emails or one minute; while there are more to read, or something failed, the next run comes 5 minutes later (hourly after an hour of failures).
+- The inbox is opened read-only: nothing is deleted, moved or marked as read. Emails from before the import was turned on, or from while it was off, only come in through the option below.
+- **Buscar e-mails antigos** on the settings page is for the emails that were already in the inbox. It counts them first, then reads them in batches every 5 minutes, from the most recent back, and can be stopped and resumed. They go through the same filter, emails already checked are skipped, and their stories keep the email's own date. Stories from emails more than 30 days old get priority 5, below the current ones.
 - Claude decides whether each email is a story idea (press release, music submission, invitation or interview, tip) or not (spam, business, private, other). It sees the sender, subject, attachment names and the first 6,000 characters of text. It does not rewrite or summarize anything.
 - The email is untrusted: the model gets it as data, has no tools and can only answer yes or no with a category and a reason. Only simple text formatting and links are kept in the story; images (and tracking pixels) are dropped.
 - Attachments are not imported. The story lists their names and the files stay in the webmail.
