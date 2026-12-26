@@ -517,3 +517,24 @@ msgstr "Regra sua"
 
 msgid "Your own rules, one per line, in plain words. Example: Newsletters about video games. The filter leaves out the emails that meet every condition of a rule. They apply to the emails read from now on."
 msgstr "Suas próprias regras, uma por linha, em palavras simples. Exemplo: Newsletters sobre videogames. O filtro ignora os e-mails que cumprem todas as condições de uma regra. Elas valem para os e-mails lidos daqui em diante."
+
+msgid "Take this album"
+msgstr "Pegar esta pauta"
+
+msgid "Write review"
+msgstr "Escrever resenha"
+
+msgid "You can't take this album right now: someone else has it, or has it open, or it is done."
+msgstr "Não dá para pegar esta pauta agora: outra pessoa já pegou, está com ela aberta ou ela já foi concluída."
+
+msgid "You already have %d unfinished albums. Finish one before taking another."
+msgstr "Você já tem %d álbuns em andamento. Termine um antes de pegar outro."
+
+msgid "The album is yours, but the draft could not be created. Try \"Write review\"."
+msgstr "A pauta é sua, mas não foi possível criar o rascunho. Tente “Escrever resenha”."
+
+msgid "From the Editorial Desk"
+msgstr "Da Redação"
+
+msgid "Only you and the editors see this. It is not part of the post."
+msgstr "Só você e os editores veem isto. Não faz parte do post."
