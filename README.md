@@ -7,7 +7,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Component | Path | Version |
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.24.1 |
-| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.1 |
+| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.2 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.9.1 |
@@ -115,7 +115,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.1, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.1 are on `main`. The live site has the same theme and Editorial Desk, and Events 1.12.0, so Events 1.12.1 is still to be uploaded. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.2, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.1 are on `main`. The live site has the same theme and Editorial Desk, and Events 1.12.0, so Events 1.12.2 is still to be uploaded. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
@@ -123,7 +123,7 @@ This roadmap is for the website. Plugins with their own keep it in their README:
 
 A proposal from the docs review of 2026-12-26, **not decided**. Each item is described in the sections below.
 
-1. Upload Events 1.12.1, and Revisor 1.5.0 if it isn't live yet.
+1. Upload Events 1.12.2, and Revisor 1.5.0 if it isn't live yet.
 2. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
 3. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
 4. "Adicionar à agenda" and the weekend page (Phase G). Both use event data the site already has.

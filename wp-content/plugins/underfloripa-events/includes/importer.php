@@ -131,8 +131,7 @@ class UF_Event_Importer {
 					<p><label for="uf-import-url"><?php echo wp_kses_post(__('Cole o link da página do evento no site de ingressos. O Claude preenche um <strong>rascunho</strong> para você revisar.', 'underfloripa-events')); ?></label></p>
 					<p><input type="url" id="uf-import-url" class="widefat" placeholder="https://…" /></p>
 					<p class="description">
-						<strong><?php esc_html_e('Sites aceitos:', 'underfloripa-events'); ?></strong> <?php echo esc_html(implode(', ', array_keys(self::SITES))); ?>.<br />
-						<strong><?php esc_html_e('Não funcionam:', 'underfloripa-events'); ?></strong> <?php echo esc_html(implode(', ', array_keys(self::UNSUPPORTED))); ?>. <?php esc_html_e('Use o texto colado ou cadastre esses eventos à mão.', 'underfloripa-events'); ?>
+						<strong><?php esc_html_e('Sites aceitos:', 'underfloripa-events'); ?></strong> <?php echo esc_html(implode(', ', array_keys(self::SITES))); ?>.
 					</p>
 				</div>
 
@@ -488,14 +487,14 @@ class UF_Event_Importer {
 		$known_bad = self::site_for_host($host, self::UNSUPPORTED);
 		if ($known_bad) {
 			return new WP_Error('uf_import_unsupported', sprintf(
-				__('O %1$s não pode ser importado: a página não traz os dados do evento para outros sites. Cadastre este evento à mão. Sites aceitos: %2$s.', 'underfloripa-events'),
+				__('O %1$s não pode ser importado: a página não traz os dados do evento para outros sites. Use o texto colado ou cadastre este evento à mão. Sites aceitos: %2$s.', 'underfloripa-events'),
 				$known_bad,
 				$supported
 			));
 		}
 
 		return new WP_Error('uf_import_unknown', sprintf(
-			__('Este site (%1$s) não é aceito pelo importador. Sites aceitos: %2$s. Para outros sites, cadastre o evento à mão.', 'underfloripa-events'),
+			__('Este site (%1$s) não é aceito pelo importador. Sites aceitos: %2$s. Para outros sites, use o texto colado ou cadastre o evento à mão.', 'underfloripa-events'),
 			$host,
 			$supported
 		));
