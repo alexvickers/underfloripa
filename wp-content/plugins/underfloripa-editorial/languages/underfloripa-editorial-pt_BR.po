@@ -521,8 +521,10 @@ msgstr "Suas próprias regras, uma por linha, em palavras simples. Exemplo: News
 msgid "Clean up stories"
 msgstr "Organizar as pautas"
 
-msgid "Clean up"
-msgstr "Organizar"
+msgid "Clean up %d story from email"
+msgid_plural "Clean up %d stories from email"
+msgstr[0] "Organizar %d pauta de e-mail"
+msgstr[1] "Organizar %d pautas de e-mail"
 
 msgid "The AI goes through the stories that came from email and suggests which ones to discard or move to Singles or Reviews. Nothing changes until you confirm each group. Stories written by hand, assigned to someone or done are left alone."
 msgstr "A IA lê as pautas que vieram de e-mail e sugere quais descartar ou mover para Singles ou Resenhas. Nada muda até você confirmar cada grupo. Pautas criadas à mão, com responsável ou concluídas ficam como estão."

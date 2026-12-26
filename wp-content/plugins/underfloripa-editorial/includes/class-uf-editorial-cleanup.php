@@ -26,7 +26,8 @@ class UF_Editorial_Cleanup {
 	const MAX_ROWS     = 200;  // Shown in each group at a time.
 
 	public static function init() {
-		add_action( 'admin_menu', [ __CLASS__, 'menu' ], 11 ); // After the lists.
+		add_action( 'admin_menu', [ __CLASS__, 'menu' ] );
+		add_action( 'admin_head', [ __CLASS__, 'hide_from_menu' ] );
 		add_action( 'admin_post_uf_editorial_cleanup_run', [ __CLASS__, 'run' ] );
 		add_action( 'admin_post_uf_editorial_cleanup_apply', [ __CLASS__, 'apply' ] );
 	}
@@ -223,11 +224,32 @@ TXT;
 		add_submenu_page(
 			'edit.php?post_type=' . UF_Editorial_Desk::ALBUM,
 			__( 'Clean up stories', 'underfloripa-editorial' ),
-			__( 'Clean up', 'underfloripa-editorial' ),
+			__( 'Clean up stories', 'underfloripa-editorial' ),
 			'manage_options',
 			self::PAGE,
 			[ __CLASS__, 'page' ]
 		);
+	}
+
+	// A one-time job, so it opens from a link on the email page instead of the menu.
+	// Removed only after WordPress has checked who may open it.
+	public static function hide_from_menu() {
+		remove_submenu_page( 'edit.php?post_type=' . UF_Editorial_Desk::ALBUM, self::PAGE );
+	}
+
+	/** The link, while there are stories to go through. */
+	public static function link() {
+		$waiting = array_filter( self::stories(), static function ( $post ) {
+			return self::KEPT !== get_post_meta( $post->ID, self::SUGGESTION, true );
+		} );
+		if ( $waiting ) {
+			printf(
+				'<p><a href="%s">%s</a></p>',
+				esc_url( admin_url( 'edit.php?post_type=' . UF_Editorial_Desk::ALBUM . '&page=' . self::PAGE ) ),
+				/* translators: %d: number of stories. */
+				esc_html( sprintf( _n( 'Clean up %d story from email', 'Clean up %d stories from email', count( $waiting ), 'underfloripa-editorial' ), count( $waiting ) ) )
+			);
+		}
 	}
 
 	private static function authorize( $action ) {

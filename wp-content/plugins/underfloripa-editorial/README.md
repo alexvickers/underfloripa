@@ -48,7 +48,7 @@ The password is stored encrypted with the site's secret keys and never shown aga
 
 ## Cleaning up the stories
 
-**Redação › Organizar** (administrators only) has Claude read the stories that came from email and suggest one thing for each: move to Singles or Resenhas, discard (the event has passed, old news, events outside southern Brazil, off topic, or the administrators' own rules), or keep.
+A one-time tool for after the whole inbox was imported, to be removed once it has been used. It has no menu item: the link "Organizar … pautas de e-mail" in **Redação › E-mail** (administrators only) opens it while there are stories to go through. It has Claude read the stories that came from email and suggest one thing for each: move to Singles or Resenhas, discard (the event has passed, old news, events outside southern Brazil, off topic, or the administrators' own rules), or keep.
 
 - Nothing changes until an administrator confirms a group. Ticked stories are moved or sent to the WordPress trash, unticked ones stay in Pautas and are not suggested again unless all are read again.
 - Only unassigned stories from email are read. Stories written by hand, assigned, back in the queue or done, and everything in Resenhas and Singles, are left alone.
@@ -60,7 +60,7 @@ The password is stored encrypted with the site's secret keys and never shown aga
 - `underfloripa-editorial.php`: post types, fields, lists, assignments, moves between tabs and dashboard widget. Loads the files below.
 - `includes/class-uf-editorial-email.php`: settings page, schedule and import.
 - `includes/class-uf-editorial-email-filter.php`: the Claude request and prompt.
-- `includes/class-uf-editorial-cleanup.php`: the Organizar page.
+- `includes/class-uf-editorial-cleanup.php`: the one-time clean-up page.
 - `includes/class-uf-editorial-email-parser.php`: raw email to title, sender and clean HTML.
 - `includes/class-uf-editorial-imap.php`: small read-only IMAP client (PHP's own `imap` extension left PHP in 8.4).
 - `languages/`: Brazilian Portuguese labels.

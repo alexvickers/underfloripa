@@ -615,6 +615,7 @@ class UF_Editorial_Email {
 				<?php /* translators: %s: number of emails. */ ?>
 				<p><a href="#uf-ed-log"><?php echo esc_html( sprintf( _n( '%s email to check', '%s emails to check', count( $log ), 'underfloripa-editorial' ), number_format_i18n( count( $log ) ) ) ); ?></a></p>
 			<?php endif; ?>
+			<?php UF_Editorial_Cleanup::link(); ?>
 
 			<form method="post" action="<?php echo esc_url( admin_url( 'admin-post.php' ) ); ?>" autocomplete="off">
 				<input type="hidden" name="action" value="uf_editorial_email_save">
