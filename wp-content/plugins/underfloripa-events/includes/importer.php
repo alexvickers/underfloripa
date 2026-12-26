@@ -59,6 +59,7 @@ class UF_Event_Importer {
 		'Q2 Ingressos' => ['q2ingressos.com.br'],
 		'Shotgun'      => ['shotgun.live'],
 		'Ingresse'     => ['ingresse.com'],
+		'Pixel Ticket' => ['pixelticket.com.br'],
 	];
 
 	const NONCE = 'uf_import_event';

@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.12.0 (see [Version history](#version-history))
+- **Version:** 1.12.1 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -75,10 +75,10 @@ The **Importar evento** box on the Add Event screen creates **draft** events wit
 
 **Supported sites** (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu, Minha Entrada, Ticket360, Bilheteria Digital, Sympla, Cheers.
 
-**Not supported** (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Eventim, Blueticket, Q2 Ingressos, Shotgun, Ingresse. A link from these, or from any other site, gets a clear error. Import their events from pasted text or add them by hand.
+**Not supported** (JavaScript-only pages or bot protection): 101 Tickets, Livepass, Eventim, Blueticket, Q2 Ingressos, Shotgun, Ingresse, Pixel Ticket. A link from these, or from any other site, gets a clear error. Import their events from pasted text or add them by hand.
 
 - Shotgun answers servers, the live site included, with a bot check (Vercel "Security Checkpoint", error 429).
-- Ingresse's Cloudflare blocks servers with a 403 page.
+- Ingresse and Pixel Ticket block servers with a Cloudflare 403 page.
 - 101 Tickets is a Flutter app. Its client code contains private API credentials, which must never be used: only public page content or an official API.
 - Pensa no Evento returns 410 for past events.
 - Uhuu and Minha Entrada pages give the venue name and city but no street address, so a new venue from them has no address.
