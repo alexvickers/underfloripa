@@ -15,7 +15,7 @@ Merged to `main`, not yet on the live site (for Events 1.12.1 and Revisor 1.5.0,
 
 ### Removed
 
-- **Editorial**: the one-time clean-up of stories from email, now that it has been used. Version 1.9.1. (#PRNUM)
+- **Editorial**: the one-time clean-up of stories from email, now that it has been used. Version 1.9.1. (#125)
 
 ## [Editorial 1.9.0] - 2026-12-26
 
