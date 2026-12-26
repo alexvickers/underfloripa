@@ -128,11 +128,11 @@ See **Deploying** in the [root README](../../../README.md#deploying) for the res
 
 Only open work is listed here; what shipped is in the [changelog](../../../CHANGELOG.md).
 
-**Direction:** keep it small. No new pages, blocks or menu items: new requests go into the screens that already exist (decided 2026-12-26).
+**Direction:** keep it small. No new pages, blocks or menu items: new requests go into the screens that already exist (decided 2026-12-26). New features are paused until Alexandre has seen how the editors use the desk; improvements will come from that (2026-12-26).
 
 ### Next
 
-- [ ] Confirm that WP-Cron runs on the live site. The first import of older emails stalled, which may mean it doesn't. The weekly email check and the 7-day assignments depend on it, and so does the events plugin's daily past-event update. If it doesn't run, set up a cron job at HostGator. *Outside the repo.*
+- [ ] After 2027-01-01, check that the weekly email check ran by itself: "Última verificação" in **Redação › E-mail** should show a new date. Site Health showed no late or failed scheduled events on 2026-12-26, so no cron job is needed at HostGator for now. *Outside the repo.*
 
 ### Later
 
