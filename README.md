@@ -115,9 +115,20 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.1, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.1 are on `main`. The live site has Editorial Desk 1.9.0. The upload of Events 1.12.1 is not confirmed. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.1, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.1 are on `main`. The live site has the same theme and Editorial Desk, and Events 1.12.0, so Events 1.12.1 is still to be uploaded. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
 
-This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (open work) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
+This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
+
+### Suggested order
+
+A proposal from the docs review of 2026-12-26, **not decided**. Each item is described in the sections below.
+
+1. Upload Events 1.12.1, and Revisor 1.5.0 if it isn't live yet.
+2. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
+3. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
+4. "Adicionar à agenda" and the weekend page (Phase G). Both use event data the site already has.
+
+The Instagram carousel can start once its Canva backgrounds and font names are ready and the host is known to have Imagick.
 
 ### Site refresh (December 2026 review)
 
@@ -125,7 +136,8 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 
 **Look and layout (Phase F)**
 
-- [ ] Album review header: cover and score at the top of the review (the score is now at the bottom), with streaming links.
+- [ ] Album review header: cover and score at the top of the review (the score is now at the bottom), with streaming links (Spotify, Bandcamp, YouTube Music).
+- [ ] Alexandre's notes on the visuals after the December refresh, still to be collected. The design stays as it is until then.
 - [ ] Optional: dark mode.
 
 **New features (Phase G)**
@@ -139,7 +151,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 ### Album review extras
 
 - [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in renames it; slugs stay, so no redirects are needed).
-- [ ] Streaming links (Spotify, Bandcamp, YouTube Music), country as a taxonomy, standout tracks, a meta description field.
+- [ ] Country as a taxonomy, standout tracks, a meta description field.
 
 ### Instagram carousel generator (Phase D)
 
@@ -154,7 +166,12 @@ Goal: after publishing a review, the three-slide carousel and caption are ready 
 
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
 - [ ] Serve the site over HTTP/2 (or HTTP/3). PageSpeed Insights flags the server answering in HTTP/1.1, which loads the page's files one after another instead of in parallel. It's a host setting: look in the host panel's LiteSpeed or optimization settings (HTTP/2 needs SSL, which the site has), otherwise ask support to enable HTTP/2 or HTTP/3. Fallback: Cloudflare's free plan. Check in the browser's Network tab (Protocol column shows `h2` or `h3`) or with PageSpeed. *Outside the repo.*
-- [ ] Editors' accounts from Administrator to the **Editor** role, with Alexandre as the only administrator, so one leaked password can't take over the site. Editors keep writing, editing and publishing posts, categories, tags and media; they lose plugins, themes, users and settings. Before switching, check with one editor's account: event import, the Revisor sidebar and its "Transformar em H2" button, the WhatsApp share panel, the Destaques pin box, venues and the Cities submenu, and Rank Math's box in the editor (Rank Math → Role Manager must give Editors its SEO and schema options). Editors won't see "Configurações do site" (ACF options), Revisor settings or Complianz; that's intended. *Outside the repo.*
+- [ ] Editors' accounts from Administrator to the **Editor** role, with Alexandre as the only administrator, so one leaked password can't take over the site. Editors keep writing, editing and publishing posts, categories, tags and media; they lose plugins, themes, users and settings. Before switching, check with one editor's account: event import, the Revisor sidebar and its "Transformar em H2" button, the WhatsApp share panel, the Destaques pin box, the Redação lists, venues and the Cities submenu, and Rank Math's box in the editor (Rank Math → Role Manager must give Editors its SEO and schema options). Editors won't see "Configurações do site" (ACF options), Revisor settings, **Redação › E-mail** or Complianz; that's intended. *Outside the repo.*
+
+### Shelved
+
+- Online store for merch, and records later: a project for 2027 (2026-12-19).
+- Bot traffic that skews the Analytics numbers (2026-12-25). If it comes back, start with the host's access logs.
 
 ### Decided
 
@@ -167,4 +184,4 @@ Goal: after publishing a review, the three-slide carousel and caption are ready 
 ### Open questions
 
 - Instagram carousel: paste ChatGPT output or a built-in Claude button for the text?
-- Which of the old review titles should be renamed, and is a redirect plugin already in use?
+- Which of the old review titles should be renamed?

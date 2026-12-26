@@ -55,7 +55,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Performance first: prefer CSS-only solutions and add JavaScript only when there is no other way (swipeable Destaques is pure CSS scroll-snap).
 - Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
 - Story ideas from email (2026-12-25): the Editorial Desk reads the whole falecom@ inbox, read-only, once a week (older emails only through the one-time import), and an AI filter decides what becomes a story and which tab it goes to (Singles, Resenhas, or Pautas when unsure). No AI rewriting or summaries for now. The mailbox password never goes in the repo.
-- Keep the Editorial Desk small (2026-12-26): no new pages, blocks or menu items; new requests go into the screens that already exist. Its limits (7-day assignments, three unfinished albums per person) are in its README.
+- Keep the Editorial Desk small (2026-12-26): no new pages, blocks or menu items; new requests go into the screens that already exist. Its limits (7-day assignments, three unfinished albums per person) are in its README. New features are paused until Alexandre reports how the editors use it; don't start the README's suggestions before that.
 
 ## Testing
 
