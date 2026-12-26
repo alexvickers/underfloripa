@@ -12,6 +12,12 @@ Merged to `main`, not yet released as a new version.
 - **Editorial**: email filter improved. Version 1.8.0. (#121)
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 
+## [Events 1.12.1] - 2026-12-26
+
+### Changed
+
+- **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
+
 ## [Editorial 1.7.0] - 2026-12-25
 
 Includes 1.6.0, which was never uploaded on its own.
