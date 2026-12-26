@@ -14,6 +14,7 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 ### Changed
 
 - **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
+- **Events**: the import box no longer lists the ticket sites that don't work. A link from one of them still gets the error, which now also suggests pasted text. Version 1.12.2. (#127)
 - **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
 - **Repo**: docs brought up to date: what is live, a suggested order for the open work, shelved ideas, and the Editorial Desk's roadmap paused while the editors try it. (#126)
 
