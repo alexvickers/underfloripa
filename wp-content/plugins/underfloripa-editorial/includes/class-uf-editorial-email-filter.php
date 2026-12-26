@@ -54,25 +54,6 @@ class UF_Editorial_Email_Filter {
 	 * @return array{is_story:bool,category:string,release:string,reason:string}|WP_Error
 	 */
 	public static function judge( array $email, $model, $rules = '' ) {
-		$answer = self::ask( $model, self::system_prompt() . self::rules_prompt( $rules ), self::user_prompt( $email ), self::schema() );
-		if ( is_wp_error( $answer ) ) {
-			return $answer;
-		}
-		return [
-			// Both answers must agree, so a "private" email never gets in.
-			'is_story' => true === $answer['is_story'] && in_array( $answer['category'], self::STORY_CATEGORIES, true ),
-			'category' => sanitize_key( $answer['category'] ),
-			'release'  => in_array( $answer['release'] ?? '', self::RELEASES, true ) ? $answer['release'] : 'none',
-			'reason'   => sanitize_text_field( (string) ( $answer['reason'] ?? '' ) ),
-		];
-	}
-
-	/**
-	 * One question to Claude, answered with the fields of a JSON schema.
-	 *
-	 * @return array|WP_Error
-	 */
-	public static function ask( $model, $system, $content, array $schema ) {
 		$problem = self::problem();
 		if ( '' !== $problem ) {
 			return new WP_Error( self::UNAVAILABLE, $problem );
@@ -81,11 +62,11 @@ class UF_Editorial_Email_Filter {
 		$request = [
 			'model'        => $model,
 			'maxTokens'    => 4000, // Mostly room for thinking.
-			'system'       => $system,
-			'messages'     => [ [ 'role' => 'user', 'content' => $content ] ],
+			'system'       => self::system_prompt() . self::rules_prompt( $rules ),
+			'messages'     => [ [ 'role' => 'user', 'content' => self::user_prompt( $email ) ] ],
 			'outputConfig' => [
 				'effort' => 'low',
-				'format' => [ 'type' => 'json_schema', 'schema' => $schema ],
+				'format' => [ 'type' => 'json_schema', 'schema' => self::schema() ],
 			],
 		];
 		if ( 0 !== strpos( $model, 'claude-haiku' ) ) {
@@ -121,8 +102,14 @@ class UF_Editorial_Email_Filter {
 		if ( 'end_turn' === $message->stopReason ) {
 			foreach ( $message->content as $block ) {
 				$answer = 'text' === $block->type ? json_decode( $block->text, true ) : null;
-				if ( is_array( $answer ) && ! array_diff( $schema['required'], array_keys( $answer ) ) ) {
-					return $answer;
+				if ( is_array( $answer ) && isset( $answer['is_story'], $answer['category'] ) ) {
+					return [
+						// Both answers must agree, so a "private" email never gets in.
+						'is_story' => true === $answer['is_story'] && in_array( $answer['category'], self::STORY_CATEGORIES, true ),
+						'category' => sanitize_key( $answer['category'] ),
+						'release'  => in_array( $answer['release'] ?? '', self::RELEASES, true ) ? $answer['release'] : 'none',
+						'reason'   => sanitize_text_field( (string) ( $answer['reason'] ?? '' ) ),
+					];
 				}
 			}
 		}
@@ -179,15 +166,15 @@ TXT;
 	}
 
 	// Written by an administrator on the settings page, so unlike the email it can be trusted.
-	public static function rules_prompt( $rules, $outcome = 'gets category "rule" and is_story = false, even if it would be a good story idea' ) {
+	private static function rules_prompt( $rules ) {
 		$rules = trim( $rules );
 		if ( '' === $rules ) {
 			return '';
 		}
-		return <<<TXT
+		return <<<'TXT'
 
 
-The newsroom also has its own rules, one per line below, for emails it does not want. An email that a rule covers {$outcome}.
+The newsroom also has its own rules, one per line below, for emails it does not want. An email that a rule covers gets category "rule" and is_story = false, even if it would be a good story idea.
 - A rule covers an email only when every condition in it is met. Check a named sender against "from", and also against the signature when someone else forwarded the email.
 - A rule about a place covers only what happens just there. A tour that also goes to other cities is not covered.
 - When a rule does not clearly cover the email, ignore the rule and classify the email as usual.
