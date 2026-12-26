@@ -49,7 +49,7 @@ class UF_Editorial_Email {
 	 * Settings and state
 	 * ------------------------------------------------------------- */
 
-	private static function settings() {
+	public static function settings() {
 		return wp_parse_args( (array) get_option( self::SETTINGS, [] ), [
 			'enabled'  => 0,
 			'host'     => 'imap.titan.email',
@@ -120,6 +120,13 @@ class UF_Editorial_Email {
 
 	private static function save_log( array $log ) {
 		update_option( self::LOG, array_slice( $log, 0, self::LOG_SIZE ), false );
+	}
+
+	/** Take emails off the list when the items made from them have been dealt with elsewhere. */
+	public static function forget_items( array $post_ids ) {
+		self::save_log( array_values( array_filter( self::log(), static function ( $line ) use ( $post_ids ) {
+			return empty( $line['post'] ) || ! in_array( (int) $line['post'], $post_ids, true );
+		} ) ) );
 	}
 
 	// Lines have no number of their own, so they are told apart by what they say.
