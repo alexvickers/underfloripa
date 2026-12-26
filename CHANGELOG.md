@@ -16,7 +16,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Changed
 
-- **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#PR)
+- **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
 
 ## [Editorial 1.7.0] - 2026-12-25
 
