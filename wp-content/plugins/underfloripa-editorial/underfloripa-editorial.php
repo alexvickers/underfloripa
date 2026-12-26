@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue, ranked story ideas and singles for the weekly column, in three tabs.
- * Version:           1.8.0
+ * Version:           1.9.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -21,6 +21,7 @@ require_once __DIR__ . '/includes/class-uf-editorial-imap.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email-parser.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email-filter.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email.php';
+require_once __DIR__ . '/includes/class-uf-editorial-cleanup.php';
 
 final class UF_Editorial_Desk {
 
@@ -877,7 +878,7 @@ final class UF_Editorial_Desk {
 	 *
 	 * @return string 'moved', 'unassigned' (moved, but its writer already has MAX_ALBUMS) or 'skipped'.
 	 */
-	private static function move( $post_id, $to ) {
+	public static function move( $post_id, $to ) {
 		$post = get_post( $post_id );
 		if (
 			! $post
@@ -1186,6 +1187,7 @@ final class UF_Editorial_Desk {
 
 UF_Editorial_Desk::init();
 UF_Editorial_Email::init();
+UF_Editorial_Cleanup::init();
 
 register_activation_hook( __FILE__, [ 'UF_Editorial_Desk', 'activate' ] );
 register_deactivation_hook( __FILE__, [ 'UF_Editorial_Desk', 'deactivate' ] );

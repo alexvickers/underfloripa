@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet released as a new version.
 
+### Added
+
+- **Editorial**: a one-time clean-up, opened from **Redação › E-mail**, where the AI reads the stories that came from email and suggests which ones to discard or move to Singles or Resenhas. Nothing changes until each group is confirmed. Version 1.9.0. (#122)
+
 ### Changed
 
 - **Editorial**: email filter improved. Version 1.8.0. (#121)
