@@ -5,7 +5,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
-Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
+Merged to `main`, not yet on the live site (for Events 1.12.1 and Revisor 1.5.0, not confirmed).
+
+### Changed
+
+- **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
+- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
+- **Repo**: docs brought up to date. The Editorial Desk's README is reorganized and has its own roadmap; the Revisor has its own `README.md`; the root README keeps short entries that link to them and says what is live; `CLAUDE.md` covers the plugin READMEs and the Editorial Desk's rules. (#124)
+
+### Removed
+
+- **Editorial**: the one-time clean-up of stories from email, now that it has been used. Version 1.9.1. (#PRNUM)
+
+## [Editorial 1.9.0] - 2026-12-26
+
+Includes 1.8.0, which was never uploaded on its own.
 
 ### Added
 
@@ -14,9 +28,6 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 ### Changed
 
 - **Editorial**: email filter improved. Version 1.8.0. (#121)
-- **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
-- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
-- **Repo**: docs brought up to date. The Editorial Desk's README is reorganized and has its own roadmap; the Revisor has its own `README.md`; the root README keeps short entries that link to them and says what is live; `CLAUDE.md` covers the plugin READMEs and the Editorial Desk's rules. (#124)
 
 ## [Editorial 1.7.0] - 2026-12-25
 

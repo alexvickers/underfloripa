@@ -2,11 +2,11 @@
 
 The team's to-do list in the WordPress admin of [underfloripa.com.br](https://underfloripa.com.br): one **Editorial Desk** ("Redação") menu with three tabs, for albums to review, story ideas and singles. New emails to the newsroom join the right tab by themselves. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
-- **Version:** 1.9.0 (see [Version history](#version-history))
+- **Version:** 1.9.1 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-editorial`
 - **Text domain:** `underfloripa-editorial`. English in the code, Brazilian Portuguese in `languages/` (see [Languages](#languages)).
 
-Contents: [Requirements](#requirements) · [The desk](#the-desk) · [Items from email](#items-from-email) · [Cleaning up the stories](#cleaning-up-the-stories) · [Languages](#languages) · [Files](#files) · [For developers](#for-developers) · [Deploying](#deploying) · [Roadmap](#roadmap) · [Version history](#version-history)
+Contents: [Requirements](#requirements) · [The desk](#the-desk) · [Items from email](#items-from-email) · [Languages](#languages) · [Files](#files) · [For developers](#for-developers) · [Deploying](#deploying) · [Roadmap](#roadmap) · [Version history](#version-history)
 
 ## Requirements
 
@@ -14,7 +14,7 @@ Contents: [Requirements](#requirements) · [The desk](#the-desk) · [Items from 
 | --- | --- |
 | PHP 8.1 or later, WordPress 6.3 or later | Everything. The site runs PHP 8.2. |
 | Advanced Custom Fields **PRO** | All fields. The attachments use its repeater. |
-| Revisor Under Floripa (`wp-content/plugins/under-floripa-revisor`) | Only for the email import and the clean-up, which use its Anthropic SDK and API key. |
+| Revisor Under Floripa (`wp-content/plugins/under-floripa-revisor`) | Only for the email import, which uses its Anthropic SDK and API key. |
 | WP-Cron running on the host | The nightly refresh (7-day assignments, late stories) and the weekly email check. |
 
 ## The desk
@@ -94,15 +94,6 @@ The password is stored encrypted with the site's secret keys and never shown aga
 
 If the AI or the mail server is unavailable, the emails wait and nothing is lost; administrators see a notice after an hour. An email the model cannot judge after 3 attempts is skipped and listed as "Não lido". After a refused password the checks stop until the settings are saved again, so the host does not block the mailbox.
 
-## Cleaning up the stories
-
-A one-time tool for after the whole inbox was imported, [to be removed](#next) once it has been used. The link "Organizar … pautas de e-mail" in **Redação › E-mail** opens it while there are stories to go through; it has no menu item. Claude reads the stories that came from email and suggests one thing for each: move to Singles or Resenhas, discard (the event has passed, old news, events outside southern Brazil, off topic, or the administrators' own rules), or keep.
-
-- Nothing changes until an administrator confirms a group. Ticked stories are moved or sent to the WordPress trash; unticked ones stay in Pautas and are not suggested again unless all are read again.
-- Only unassigned stories from email are read. Stories written by hand, assigned, back in the queue or done, and everything in Resenhas and Singles, are left alone.
-- The open page reads the stories in batches of about 20 seconds until it is done; it can be stopped and resumed.
-- Stories handled here also leave "E-mails para conferir".
-
 ## Languages
 
 Labels follow each person's WordPress profile language (Usuários › Perfil › Idioma). Unlike the other plugins, they are English in the code, with Brazilian Portuguese in `languages/`. When a label changes, update the `.po` and rebuild the `.mo` with `msgfmt` (command at the top of the `.po`).
@@ -116,7 +107,6 @@ Labels follow each person's WordPress profile language (Usuários › Perfil ›
 | `includes/class-uf-editorial-email-filter.php` | The Claude request and prompt. |
 | `includes/class-uf-editorial-email-parser.php` | Raw email to title, sender and clean HTML. |
 | `includes/class-uf-editorial-imap.php` | Small read-only IMAP client (PHP's own `imap` extension left PHP in 8.4). |
-| `includes/class-uf-editorial-cleanup.php` | The one-time clean-up. |
 | `languages/` | Brazilian Portuguese labels. |
 
 ## For developers
@@ -142,7 +132,6 @@ Only open work is listed here; what shipped is in the [changelog](../../../CHANG
 
 ### Next
 
-- [ ] Remove the one-time clean-up once Pautas looks right: `includes/class-uf-editorial-cleanup.php`, its `require_once` and `init()` call, its link and `forget_items()` in `class-uf-editorial-email.php`, its labels, the `_ed_suggestion` and `_ed_suggestion_reason` values saved with the stories, and its section above.
 - [ ] Confirm that WP-Cron runs on the live site. The first import of older emails stalled, which may mean it doesn't. The weekly email check and the 7-day assignments depend on it, and so does the events plugin's daily past-event update. If it doesn't run, set up a cron job at HostGator. *Outside the repo.*
 
 ### Later
