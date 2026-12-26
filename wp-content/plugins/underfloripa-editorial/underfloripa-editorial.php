@@ -2,7 +2,7 @@
 /**
  * Plugin Name:       Editorial Desk
  * Description:       Album review queue, ranked story ideas and singles for the weekly column, in three tabs.
- * Version:           1.9.1
+ * Version:           1.10.0
  * Requires at least: 6.3
  * Requires PHP:      8.1
  * Author:            Under Floripa
@@ -21,6 +21,7 @@ require_once __DIR__ . '/includes/class-uf-editorial-imap.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email-parser.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email-filter.php';
 require_once __DIR__ . '/includes/class-uf-editorial-email.php';
+require_once __DIR__ . '/includes/class-uf-editorial-draft.php';
 
 final class UF_Editorial_Desk {
 
@@ -113,6 +114,11 @@ final class UF_Editorial_Desk {
 			add_filter( 'handle_bulk_actions-edit-' . $type, [ __CLASS__, 'handle_bulk_move' ], 10, 3 );
 		}
 		add_action( 'admin_notices', [ __CLASS__, 'move_notice' ] );
+
+		// "Take this album": assigns it to whoever presses it and starts their draft.
+		add_action( 'post_submitbox_misc_actions', [ __CLASS__, 'take_button_in_form' ] );
+		add_action( 'admin_post_uf_editorial_take', [ __CLASS__, 'handle_take' ] );
+		add_action( 'admin_notices', [ __CLASS__, 'take_notice' ] );
 		add_filter( 'removable_query_args', [ __CLASS__, 'move_query_args' ] );
 	}
 
@@ -645,6 +651,8 @@ final class UF_Editorial_Desk {
 			echo self::rank_badge( self::calc( $id ) ); // phpcs:ignore WordPress.Security.EscapeOutput
 		} elseif ( 'ed_assignee' === $col ) {
 			self::assignee_column( $id );
+			$button = self::take_button( $id );
+			echo $button ? '<br>' . $button : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in take_button().
 		} elseif ( 'ed_link' === $col ) {
 			$url = get_post_meta( $id, 'ed_link', true );
 			if ( $url ) {
@@ -1045,7 +1053,7 @@ final class UF_Editorial_Desk {
 	}
 
 	public static function move_query_args( $args ) {
-		return array_merge( $args, [ 'uf_moved_to', 'uf_moved', 'uf_unassigned', 'uf_skipped' ] );
+		return array_merge( $args, [ 'uf_moved_to', 'uf_moved', 'uf_unassigned', 'uf_skipped', 'uf_take' ] );
 	}
 
 	public static function move_notice() {
@@ -1100,6 +1108,99 @@ final class UF_Editorial_Desk {
 				esc_html__( 'Title it came with:', 'underfloripa-editorial' ),
 				esc_html( $post->post_title )
 			);
+		}
+	}
+
+	/* ---------------------------------------------------------------
+	 * Taking an album
+	 * ------------------------------------------------------------- */
+
+	// "Take this album" while nobody has it, "Write review" for the person who has
+	// it, nothing for anyone else. Works for writers who can't open the item itself.
+	private static function take_button( $post_id ) {
+		$assignee = (int) get_post_meta( $post_id, 'ed_assignee', true );
+		if (
+			! self::can_take( $post_id )
+			|| ( $assignee && get_current_user_id() !== $assignee && get_userdata( $assignee ) )
+		) {
+			return '';
+		}
+		$url = admin_url( 'admin-post.php?action=uf_editorial_take&post=' . $post_id );
+		return sprintf(
+			'<a class="button button-small" href="%s">%s</a>',
+			esc_url( wp_nonce_url( $url, 'uf_editorial_take_' . $post_id ) ),
+			get_current_user_id() === $assignee
+				? esc_html__( 'Write review', 'underfloripa-editorial' )
+				: esc_html__( 'Take this album', 'underfloripa-editorial' )
+		);
+	}
+
+	private static function can_take( $post_id ) {
+		return self::ALBUM === get_post_type( $post_id )
+			&& in_array( get_post_status( $post_id ), self::STATUSES, true )
+			&& ! get_post_meta( $post_id, 'ed_done', true )
+			&& current_user_can( 'edit_posts' );
+	}
+
+	public static function take_button_in_form( $post ) {
+		$button = self::take_button( $post->ID );
+		echo $button ? '<div class="misc-pub-section">' . $button . '</div>' : ''; // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in take_button().
+	}
+
+	public static function handle_take() {
+		global $wpdb;
+		$post_id = absint( $_GET['post'] ?? 0 );
+		check_admin_referer( 'uf_editorial_take_' . $post_id );
+
+		// One at a time, so two people (or a double click) can't both take it.
+		$lock = $wpdb->prefix . 'uf_take_' . $post_id;
+		$wpdb->get_var( $wpdb->prepare( 'SELECT GET_LOCK(%s, 10)', $lock ) );
+		$problem = self::take( $post_id, get_current_user_id() );
+		$draft   = $problem ? 0 : UF_Editorial_Draft::get_or_create( $post_id, get_current_user_id() );
+		$wpdb->get_var( $wpdb->prepare( 'SELECT RELEASE_LOCK(%s)', $lock ) );
+
+		if ( $draft ) {
+			wp_safe_redirect( get_edit_post_link( $draft, 'raw' ) );
+		} else {
+			$back = wp_get_referer() ?: admin_url( 'edit.php?post_type=' . self::ALBUM );
+			wp_safe_redirect( add_query_arg( 'uf_take', $problem ?: 'failed', remove_query_arg( 'message', $back ) ) );
+		}
+		exit;
+	}
+
+	// Assigns the album, if the person doesn't have it already. Returns '' or what is
+	// in the way: 'taken' or 'limit'.
+	private static function take( $post_id, $user_id ) {
+		if ( ! self::can_take( $post_id ) ) {
+			return 'taken';
+		}
+		$assignee = (int) get_post_meta( $post_id, 'ed_assignee', true );
+		if ( $assignee === $user_id ) {
+			return '';
+		}
+		// If someone has the item open, saving it would undo the assignment.
+		if ( ( $assignee && get_userdata( $assignee ) ) || wp_check_post_lock( $post_id ) ) {
+			return 'taken';
+		}
+		if ( self::has_max_albums( $user_id, $post_id ) ) {
+			return 'limit';
+		}
+		update_post_meta( $post_id, 'ed_assignee', $user_id );
+		self::track_assignment( $post_id );
+		self::update_rank( $post_id );
+		return '';
+	}
+
+	public static function take_notice() {
+		$messages = [
+			'taken'  => __( 'You can\'t take this album right now: someone else has it, or has it open, or it is done.', 'underfloripa-editorial' ),
+			/* translators: %d: number of albums. */
+			'limit'  => sprintf( __( 'You already have %d unfinished albums. Finish one before taking another.', 'underfloripa-editorial' ), self::MAX_ALBUMS ),
+			'failed' => __( 'The album is yours, but the draft could not be created. Try "Write review".', 'underfloripa-editorial' ),
+		];
+		$problem = sanitize_key( $_GET['uf_take'] ?? '' ); // phpcs:ignore WordPress.Security.NonceVerification -- only shows a message.
+		if ( isset( $messages[ $problem ] ) ) {
+			printf( '<div class="notice notice-error is-dismissible"><p>%s</p></div>', esc_html( $messages[ $problem ] ) );
 		}
 	}
 
@@ -1178,6 +1279,7 @@ final class UF_Editorial_Desk {
 			if ( self::RANK_WAITING !== $rank ) {
 				echo self::rank_badge( $rank ); // phpcs:ignore WordPress.Security.EscapeOutput
 			}
+			echo self::take_button( $post->ID ); // phpcs:ignore WordPress.Security.EscapeOutput -- escaped in take_button().
 			printf(
 				'<span class="uf-ed-meta">%s · %s</span></li>',
 				esc_html( $type ),
@@ -1190,6 +1292,7 @@ final class UF_Editorial_Desk {
 
 UF_Editorial_Desk::init();
 UF_Editorial_Email::init();
+UF_Editorial_Draft::init();
 
 register_activation_hook( __FILE__, [ 'UF_Editorial_Desk', 'activate' ] );
 register_deactivation_hook( __FILE__, [ 'UF_Editorial_Desk', 'deactivate' ] );

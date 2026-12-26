@@ -2,7 +2,7 @@
 
 The team's to-do list in the WordPress admin of [underfloripa.com.br](https://underfloripa.com.br): one **Editorial Desk** ("Redação") menu with three tabs, for albums to review, story ideas and singles. New emails to the newsroom join the right tab by themselves. Nothing in it appears on the site, whatever its status ("Published" only means added to the desk).
 
-- **Version:** 1.9.1 (see [Version history](#version-history))
+- **Version:** 1.10.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-editorial`
 - **Text domain:** `underfloripa-editorial`. English in the code, Brazilian Portuguese in `languages/` (see [Languages](#languages)).
 
@@ -37,6 +37,16 @@ Contents: [Requirements](#requirements) · [The desk](#the-desk) · [Items from 
 - **7 days**: an item assigned for 7 full days without being marked Done goes back to unassigned in the nightly run, at the top of its list with a pink row and a "Voltou para a fila" label; a story's priority becomes 1. The highlight ends when someone takes it, it is done, or an editor lowers a story's priority. The clock starts when the person changes, and saving again does not restart it: to give someone more time, unassign, save and assign again.
 - **Three albums per person**: nobody can be assigned a fourth unfinished album, whatever their role. Albums marked Done, singles and stories don't count, and anyone already above the limit keeps what they have.
 
+### Taking an album
+
+**Pegar esta pauta** is in the "Responsável" column of Reviews, in the widget on the Painel and in the Publish box of the album's form, while nobody has the album. Everyone who can write posts can use it, also on albums they can't open.
+
+- It assigns the album to whoever presses it (with the 7 days and the three-album limit) and opens a draft post of theirs in the category Resenhas, with the title, room for the text, the album review block with artist and album, and the Spotify player when the link is a Spotify album or track. Nothing is written by AI.
+- Year, label, score and cover are left for the writer. Items from email may have no artist or album yet; then the draft only has the email's title.
+- The link, attachments and release notes are in a "Da Redação" box beside the draft, not in the text, so they can't be published by accident. Links other than Spotify are not embedded, because they may be private previews.
+- The person who has the album, also when an editor assigned it, sees **Escrever resenha** instead, which opens the same draft again (or starts it).
+- The album is marked Done when the review is sent for review, scheduled or published, unless someone else has the album by then.
+
 ### Moving between tabs
 
 "Mover para Singles", "Mover para Resenhas" and "Mover para Pautas" are under each item, in the Publish box of its form, and in the bulk actions for several at once.
@@ -48,13 +58,13 @@ Contents: [Requirements](#requirements) · [The desk](#the-desk) · [Items from 
 
 ### Dashboard widget
 
-"Redação" on the Painel shows up to 8 priority items (back in the queue, late, priorities 1 and 2) and the 5 most recent ones, to everyone who can write posts.
+"Redação" on the Painel shows up to 8 priority items (back in the queue, late, priorities 1 and 2) and the 5 most recent ones, to everyone who can write posts. Albums can be taken from there.
 
 ### Who can do what
 
 | Role | Can |
 | --- | --- |
-| Contributor | Add items (saved as pending), see everyone's in the lists, open their own. Links as attachments, no uploads. |
+| Contributor | Add items (saved as pending), see everyone's in the lists, open their own, take an album nobody has. Links as attachments, no uploads. |
 | Author | The same, with uploads. |
 | Editor | Open, change and move everyone's items; see and set priority and deadline. |
 | Administrator | The same, and **Redação › E-mail**. |
@@ -103,6 +113,7 @@ Labels follow each person's WordPress profile language (Usuários › Perfil ›
 | File | What it does |
 | --- | --- |
 | `underfloripa-editorial.php` | Post types, fields, lists, assignments, moves between tabs and dashboard widget. Loads the files below. |
+| `includes/class-uf-editorial-draft.php` | The draft review started by "Pegar esta pauta", its box with the album's material, and marking the album Done. |
 | `includes/class-uf-editorial-email.php` | **Redação › E-mail**: settings, schedule, import and the list to check. |
 | `includes/class-uf-editorial-email-filter.php` | The Claude request and prompt. |
 | `includes/class-uf-editorial-email-parser.php` | Raw email to title, sender and clean HTML. |
@@ -114,6 +125,7 @@ Labels follow each person's WordPress profile language (Usuários › Perfil ›
 - The fields are registered in PHP (`UF_Editorial_Desk::fields()`), not in `acf-json/`, so they are not editable in the ACF admin.
 - The limits are constants: `ASSIGNMENT_DAYS` (7) and `MAX_ALBUMS` (3) in `UF_Editorial_Desk`, also written out in the "Assigned to" help text; `LOG_SIZE`, `MAX_PER_RUN` and the others in `UF_Editorial_Email`.
 - `_ed_rank` is the sort value saved with each item: -1 back in the queue, 0 late, 1 to 5, 50 album or single waiting, 99 done. Bump `DATA_VERSION` when an update changes these values, so they are recalculated once.
+- A draft keeps its album's ID in `_uf_editorial_item`. The album review block is filled in with the field keys of the theme's `acf-json/group_67ddda74ba926.json`; if those change, update `UF_Editorial_Draft::content()`.
 - Cron events: `uf_editorial_refresh_priorities` (every night at 00:05: ends the 7-day assignments and refreshes `_ed_rank`) and `uf_editorial_check_email` (each check plans the next).
 - The API key comes from the Revisor's `UF_Revisor_Settings::get_api_key()`. Don't add another key field.
 - ACF saves its fields on `save_post`, which runs after `save_post_{type}`. Code that needs fresh values hooks `save_post` at priority 20.
@@ -144,11 +156,11 @@ Ideas from the docs review of 2026-12-26, **not decided**. All of them fit the e
 
 - [ ] Hide done items from the lists by default, with a link to show them, so the tabs only hold open work.
 - [ ] Send stories from email that nobody took after some weeks to the trash, so Pautas doesn't fill up again.
-- [ ] "Criar post" next to the move links: starts a draft with the item's title and marks the item as done when the post is published, so nobody has to remember the Done switch.
+- [ ] "Pegar esta pauta" for Pautas too: today it is only for albums.
 
 ### Open questions
 
-- Should writers be able to open items added by others? Today only editors and administrators can, so authors and contributors see just the titles of what came from email. The same applies to an item assigned to them that someone else added: they can't open it or mark it as done.
+- Should writers be able to open items added by others? Today only editors and administrators can, so authors and contributors see just the titles of what came from email. For albums, "Pegar esta pauta" shows them the material after they take one and marks it done, so this is mostly about stories and singles.
 
 ### Decided
 
@@ -157,6 +169,7 @@ Ideas from the docs review of 2026-12-26, **not decided**. All of them fit the e
 - At most three unfinished albums per person (2026-12-25).
 - The whole falecom@ inbox is read, read-only, with an AI filter first; once a week after the one-time import (2026-12-25).
 - The filter picks the tab, and anything unclear goes to Pautas (2026-12-25).
+- Writers take albums themselves with "Pegar esta pauta", which assigns the album and starts the draft (2026-12-26).
 - Discarding an imported email also trashes the item made from it (2026-12-25).
 
 ## Version history

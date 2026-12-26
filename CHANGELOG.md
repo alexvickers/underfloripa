@@ -7,6 +7,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
+### Added
+
+- **Editorial**: "Pegar esta pauta" button on albums nobody has: assigns the album to the writer and opens a draft review with title, category, album block and Spotify player, and the release material in a box beside it. The album is marked done when the review is sent for review, scheduled or published. Version 1.10.0. (#128)
+
 ### Changed
 
 - **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
