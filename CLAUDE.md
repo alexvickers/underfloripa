@@ -7,9 +7,10 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Never commit to `main` directly. One branch and one pull request per change or roadmap phase. Branch names: `fix/…`, `feature/…`, `docs/…`, `chore/…`.
 - Keep pull requests small and focused on one phase or topic so each can be tested and reverted on its own.
 - Every pull request adds a line under `## [Unreleased]` in `CHANGELOG.md`, in the right section (Added, Changed, Fixed, Removed), prefixed with the component: **Theme**, **Events**, **Revisor**, **Share**, **Editorial** or **Repo**.
-- When a roadmap item is done, remove it from the root `README.md` roadmap in the same pull request (the README lists open work only; the changelog keeps the history), and update the "Where things stand" line if versions changed. The events plugin's decisions and open questions are in its own `README.md`.
-- Events plugin features, fields, supported import sites and files are documented in `wp-content/plugins/underfloripa-events/README.md`. Update it in the same pull request when they change; the root README keeps only a short entry that links to it.
-- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`, `underfloripa-editorial.php`) or theme header (`style.css`), in the README table, and at the top of the events plugin's README. Docs-only **Repo** lines have no release: once merged, move them to the `[Docs]` section below Unreleased.
+- When a roadmap item is done, remove it from the root `README.md` roadmap in the same pull request (the README lists open work only; the changelog keeps the history), and update the "Where things stand" line if versions changed. The events plugin's decisions and the Editorial Desk's roadmap are in their own `README.md`, not the root one.
+- Events, Revisor and Editorial Desk are documented in the `README.md` of each plugin's folder (features, settings or fields, files; for Events also the supported import sites). Update it in the same pull request when they change; the root README keeps only a short entry that links to it. In a roadmap, list ideas Alexandre hasn't decided on under Suggestions, separate from agreed work.
+- This repository is public. Keep passwords, private contacts and private details of the newsroom out of docs, code, commits and pull requests.
+- When a release goes live, move the Unreleased entries under a new version heading with the date, and bump the version in the plugin header (`underfloripa-events.php`, `under-floripa-revisor.php` and its `UF_REVISOR_VERSION`, `underfloripa-share.php` and its `UF_SHARE_VERSION`, `underfloripa-editorial.php`) or theme header (`style.css`), in the README table, and at the top of the plugin's own README if it has one (for the Revisor also `readme.txt`). Docs-only **Repo** lines have no release: once merged, move them to the `[Docs]` section below Unreleased.
 - A new custom plugin needs: a section in the README under **Plugins**, a row in the README table, and a `!wp-content/plugins/<name>/` exception in `.gitignore`. Once it has more than a few features, give it its own `README.md` and keep the root section short.
 
 ## Deploying
@@ -54,6 +55,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Performance first: prefer CSS-only solutions and add JavaScript only when there is no other way (swipeable Destaques is pure CSS scroll-snap).
 - Hand-written excerpts are not required; the sentence-boundary automatic excerpt replaces that backlog item (2026-12-20).
 - Story ideas from email (2026-12-25): the Editorial Desk reads the whole falecom@ inbox, read-only, once a week (older emails only through the one-time import), and an AI filter decides what becomes a story and which tab it goes to (Singles, Resenhas, or Pautas when unsure). No AI rewriting or summaries for now. The mailbox password never goes in the repo.
+- Keep the Editorial Desk small (2026-12-26): no new pages, blocks or menu items; new requests go into the screens that already exist. Its limits (7-day assignments, three unfinished albums per person) are in its README.
 
 ## Testing
 

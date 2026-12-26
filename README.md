@@ -8,9 +8,9 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | --- | --- | --- |
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.24.1 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.1 |
-| Revisor Under Floripa plugin | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
+| [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
-| Editorial Desk plugin | `wp-content/plugins/underfloripa-editorial` | 1.9.0 |
+| [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.9.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
 
@@ -19,7 +19,7 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 - WordPress
 - [Advanced Custom Fields](https://www.advancedcustomfields.com/) (used by the theme and the events plugin). The Editorial Desk plugin needs the PRO edition, for its attachments repeater.
 - [Rank Math SEO](https://rankmath.com/), the free plugin (breadcrumbs, titles, meta descriptions, sitemaps and the JSON-LD that the theme and events plugin add to). Rank Math PRO is not needed: the theme has its own Google News sitemap.
-- The events plugin's import uses the Revisor Under Floripa plugin's Claude setup (see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#requirements))
+- The event import and the Editorial Desk's email filter use the Revisor Under Floripa plugin's Claude SDK and API key, so keep the Revisor active
 
 ## Deploying
 
@@ -28,7 +28,7 @@ Changes go to production by uploading files to the server by hand. **Always uplo
 - **Theme and Underfloripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin; see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#deploying)).
 - **Compartilhar Under Floripa**: zip the whole `underfloripa-share` folder and upload it in Plugins › Adicionar novo › Enviar plugin (first time: activate it).
 - **Editorial Desk**: the same, with the `underfloripa-editorial` folder. Activating it schedules the nightly priority refresh.
-- **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the plugin's section), because `vendor/` is not in git.
+- **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the [plugin's README](wp-content/plugins/under-floripa-revisor/README.md#dependencies-and-install)), because `vendor/` is not in git.
 - After uploading, open the home page, a post, `/agenda` and the admin to check that nothing broke.
 
 ## Theme: Underfloripa
@@ -103,48 +103,21 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 
 The team's to-do list in the WordPress admin (`wp-content/plugins/underfloripa-editorial`, "Redação" in Portuguese), with three tabs: **Reviews** (albums to review), **Stories** (story ideas by priority) and **Singles** (suggestions for the weekly "Singles Singulares" column). Items can be moved between them. Items start unassigned, assignments last 7 days, nobody can have more than three unfinished albums, and a dashboard widget shows the priorities and the newest items. New emails to falecom@underfloripa.com.br join the right tab, after an AI filter leaves out spam and private messages. Nothing in it appears on the site.
 
-Requires ACF PRO, and the Revisor plugin (SDK and API key) for the email filter. Features, email setup and files are in the [plugin's README](wp-content/plugins/underfloripa-editorial/README.md).
+Requires ACF PRO, and the Revisor plugin (SDK and API key) for the email filter. Features, email setup, files and the plugin's own roadmap are in its [README](wp-content/plugins/underfloripa-editorial/README.md).
 
 ### Revisor Under Floripa
 
-AI proofreading in the block editor (`wp-content/plugins/under-floripa-revisor`), using the Claude API through the official Anthropic PHP SDK. Requires PHP 8.1+ and WordPress 6.5+.
+AI proofreading in the block editor (`wp-content/plugins/under-floripa-revisor`), using the Claude API. The **Revisar texto** sidebar suggests corrections for grammar, spelling and house style, checks the title and linha fina, and proposes an excerpt and tags when a post has none. Nothing changes until the editor accepts it. The plugin also holds the site's Claude API key and SDK, which the event import and the Editorial Desk use.
 
-**What it does**
-
-- A **Revisar texto** sidebar (ABC icon) sends the title and the text blocks (paragraphs, headings, list items, quotes, captions, buttons) to Claude in one request.
-- Claude returns targeted corrections: spelling, grammar, punctuation, accents (Brazilian Portuguese) and house style (song names in quotes, album titles in italics, bands and artists in bold, **Under Floripa** spelled exactly so and in bold). It is told not to touch tone, voice or word choice, and not to check facts.
-- Titles and linha fina: the title and the linha fina must not be in all caps (acronyms and names officially written in caps stay). On news posts (not album reviews), the first block must be the linha fina, an h2 that complements the title, with no bold or italics; if it isn't, the sidebar shows a card that can turn the opening paragraph into an h2. These rules are built into the prompt, not the editable house style text, so existing sites get them without changing settings.
-- Each correction shows the original, the fix and a reason, and is applied only when the editor clicks **Aceitar** (or **Aceitar todas**). Ctrl+Z undoes it.
-- If the post has no excerpt, it also suggests one of up to 160 characters (Rank Math uses the excerpt as the meta description when the post has none of its own). If the post has no tags, it suggests 3 to 8, reusing existing site tags first. Both are editable and applied only on click.
-- API key: set in **Configurações do site › Claude (IA)**, or with the `UNDER_FLORIPA_REVISOR_API_KEY` constant in `wp-config.php`. Every plugin that uses Claude reads it through `UF_Revisor_Settings::get_api_key()`. The key is stored in the `uf_revisor_settings` option, not in ACF's own options, so `get_field()` doesn't return it. Without the site settings page (another theme, or ACF PRO off) the field shows on the Revisor's settings page.
-- Settings (Configurações › Revisor Under Floripa): model (default `claude-opus-5-5`), effort, house style rules (editable text), and on/off switches for the excerpt and tag suggestions. Stored in the `uf_revisor_settings` option.
-
-**Files**
-
-- `under-floripa-revisor.php`: bootstrap, editor asset loading.
-- `includes/class-uf-revisor-settings.php`: settings page and option.
-- `includes/class-uf-revisor-site-settings.php`: the API key field on "Configurações do site".
-- `includes/class-uf-revisor-rest.php`: REST endpoint `POST /wp-json/under-floripa-revisor/v1/review` (requires `edit_post`).
-- `includes/class-uf-revisor-reviewer.php`: the Claude request, prompt (in Portuguese), JSON schema and validation of the answer.
-- `assets/editor.js`, `assets/editor.css`: the sidebar (plain JS, no build step).
-- `includes/i18n.php`, `languages/`: admin texts in Portuguese and English. Claude's explanations of each correction are always in Portuguese.
-- `bin/build-zip.sh`: builds the installable zip.
-
-**Dependencies and install**
-
-The Anthropic SDK and Guzzle are installed with Composer into `vendor/`, which is not committed. To install or update on the site, build the zip and upload it in Plugins › Adicionar novo › Enviar plugin (choose "Substituir a versão atual" when updating):
-
-```sh
-wp-content/plugins/under-floripa-revisor/bin/build-zip.sh   # writes dist/under-floripa-revisor-<version>.zip
-```
-
-Deploying the folder straight from git also works if you run `composer install --no-dev` inside it; without `vendor/` the plugin shows an admin notice and stays inactive.
+Features, settings, files and how to build its zip are in the plugin's own [README](wp-content/plugins/under-floripa-revisor/README.md).
 
 ## Roadmap
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-25):** theme 1.24.1, Events 1.12.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.0. The events plugin roadmap and website Phases A, B, C and E are done. The events plugin's decisions are in its [README](wp-content/plugins/underfloripa-events/README.md#roadmap).
+**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.1, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.0 are on `main`. The live site still has Events 1.12.0 and Editorial Desk 1.7.0. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
+
+This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (open work) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
 ### Site refresh (December 2026 review)
 
