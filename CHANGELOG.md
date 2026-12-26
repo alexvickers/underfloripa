@@ -9,7 +9,7 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
 ### Added
 
-- **Editorial**: "Pegar esta pauta" button on albums nobody has: assigns the album to the writer and opens a draft review with title, category, album block and Spotify player, and the release material in a box beside it. The album is marked done when the review is sent for review, scheduled or published. Version 1.10.0. (#PRNUM)
+- **Editorial**: "Pegar esta pauta" button on albums nobody has: assigns the album to the writer and opens a draft review with title, category, album block and Spotify player, and the release material in a box beside it. The album is marked done when the review is sent for review, scheduled or published. Version 1.10.0. (#128)
 
 ### Changed
 
