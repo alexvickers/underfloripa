@@ -9,7 +9,7 @@ Merged to `main`, not yet released as a new version.
 
 ### Added
 
-- **Editorial**: a clean-up page (**Redação › Organizar**) where the AI reads the stories that came from email and suggests which ones to discard or move to Singles or Resenhas. Nothing changes until each group is confirmed. Version 1.9.0. (#PRNUM)
+- **Editorial**: a clean-up page (**Redação › Organizar**) where the AI reads the stories that came from email and suggests which ones to discard or move to Singles or Resenhas. Nothing changes until each group is confirmed. Version 1.9.0. (#122)
 
 ### Changed
 
