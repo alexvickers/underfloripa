@@ -9,7 +9,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Fixed
 
-- **Share**: link previews (WhatsApp and other apps) could show no image, because Converter for Media sends WebP from the `.jpg` address to apps that accept it while the tags say JPEG. The `og:image`, `og:image:secure_url` and `twitter:image` tags now point to the original file (`?original`). New file `includes/preview-image.php`. Version 1.2.0. (#PRNUM)
+- **Share**: link previews (WhatsApp and other apps) could show no image, because Converter for Media sends WebP from the `.jpg` address to apps that accept it while the tags say JPEG. The `og:image`, `og:image:secure_url` and `twitter:image` tags now point to the original file (`?original`). New file `includes/preview-image.php`. Version 1.2.0. (#138)
 
 ## [Theme 1.27.1] - 2026-12-27
 
