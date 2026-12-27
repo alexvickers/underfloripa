@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.13.0 (see [Version history](#version-history))
+- **Version:** 1.14.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -72,6 +72,14 @@ Pages are cached, so the widget adapts to the visitor in the browser:
 ### Event Details block
 
 ACF block **Detalhes do evento** (Event details, "Serviço" on the page) shows the details of one or more events inside an article: date, doors time ("A confirmar" when blank), venue and address, age rating, line-up, ticket link, free entry and box office. Empty lines are hidden. Single event pages render the same block through `underfloripa_render_event_details_block()`, without the event name and city, which the page title already gives; the tour gets its own "Turnê" line there.
+
+### Add to calendar
+
+"Salvar na agenda" in the event details, on event pages and in articles, has two plain links for each upcoming event (`includes/calendar.php`, no script). Past events have none.
+
+- **Google** opens Google Calendar with the event filled in. Its address is printed with `esc_attr()`, because `esc_url()` deletes the line breaks in the description.
+- **Apple/Outlook** is an `.ics` file at the event's address plus `?calendario=ics`. Phones open it in their calendar and computers download it.
+- Both have the title, line-up, opening acts, doors time, venue, address, ticket link and the event page. The event starts at the doors time and lasts 4 hours (`UF_CALENDAR_HOURS`), because events have no end time; without a doors time it takes the whole day.
 
 ### Event import
 
@@ -151,6 +159,7 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, the weekend page's address, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
 | `includes/seo.php` | MusicEvent structured data and meta description for single events, "Agenda" in breadcrumbs. Loaded by `underfloripa-events.php`. |
+| `includes/calendar.php` | "Salvar na agenda": Google Calendar link and `.ics` file. Loaded by `underfloripa-events.php` and the block. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |
 | `includes/ajax-handlers.php` | The widget's city filter. |
 | `includes/importer.php` | Event import from ticket links and pasted text (admin only). |
