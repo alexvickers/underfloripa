@@ -9,8 +9,8 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
 ### Added
 
-- **Events**: a page with this weekend's shows, Friday to Sunday, at `/agenda/fim-de-semana/`, which moves on to the next weekend every Monday by itself. It takes the agenda's city filter and has its own title, description and breadcrumb. Version 1.13.0. (#PRNUM)
-- **Theme**: "Todos os shows" and "Neste fim de semana" links at the top of the agenda. Needs Events 1.13.0. Version 1.25.0. (#PRNUM)
+- **Events**: a page with this weekend's shows, Friday to Sunday, at `/agenda/fim-de-semana/`, which moves on to the next weekend every Monday by itself. It takes the agenda's city filter and has its own title, description and breadcrumb. Version 1.13.0. (#129)
+- **Theme**: "Todos os shows" and "Neste fim de semana" links at the top of the agenda. Needs Events 1.13.0. Version 1.25.0. (#129)
 
 ### Changed
 
