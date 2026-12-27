@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Fixed
+
+- **Theme**: on Coberturas, every fifth photo fills the whole row on a computer, as designed. The minified styles dropped that rule. Version 1.27.1. (#134)
+
+## [Theme 1.27.0] - 2026-12-27
+
 ### Added
 
 - **Theme**: Coberturas, Colunas, each column and author pages have their own look: a dark band with large photos on Coberturas, a colour per column and the writers' photos on Colunas, and photo, bio and Instagram on author pages. New files, among them `inc/listings.php`, `category-coberturas.php`, `category-colunas.php` and `author.php`. Version 1.27.0. (#133)
