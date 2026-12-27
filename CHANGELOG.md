@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 ### Changed
 
 - **Theme**: the home page's Coberturas and Colunas match the new pages: the latest three stories on a dark block with large photos (it was two), and one card per column, in the column's colour, with the writer's photo. On phones and tablets the column cards are swiped sideways. (#133)
+- **Theme**: the home page is much shorter on phones, with the same stories: Resenhas shows two covers per row, and the stories after the lead in Últimas Notícias are compact rows with a small photo. (#133)
 - **Theme**: tags, dates and categories such as Entrevistas and Crônicas show a lead story and a compact list, like Notícias, with reviews as rows of the same list. (#133)
 
 ### Fixed
