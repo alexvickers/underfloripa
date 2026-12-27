@@ -7,15 +7,15 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
-- **Theme**: Coberturas, Colunas, each column and author pages have their own look: a dark band with large photos on Coberturas, a colour per column and the writers' photos on Colunas, and photo, bio and Instagram on author pages. New files, among them `inc/listings.php`, `category-coberturas.php`, `category-colunas.php` and `author.php`. Version 1.27.0. (#PR)
+- **Theme**: Coberturas, Colunas, each column and author pages have their own look: a dark band with large photos on Coberturas, a colour per column and the writers' photos on Colunas, and photo, bio and Instagram on author pages. New files, among them `inc/listings.php`, `category-coberturas.php`, `category-colunas.php` and `author.php`. Version 1.27.0. (#133)
 
 ### Changed
 
-- **Theme**: tags, dates and categories such as Entrevistas and Crônicas show a lead story and a compact list, like Notícias, with reviews as rows of the same list. (#PR)
+- **Theme**: tags, dates and categories such as Entrevistas and Crônicas show a lead story and a compact list, like Notícias, with reviews as rows of the same list. (#133)
 
 ### Fixed
 
-- **Theme**: "load more" on tag, genre and date pages brought the site's latest posts instead of more from the same tag, genre or date. (#PR)
+- **Theme**: "load more" on tag, genre and date pages brought the site's latest posts instead of more from the same tag, genre or date. (#133)
 
 ## [Theme 1.26.0 and Events 1.14.0] - 2026-12-27
 
