@@ -9,7 +9,7 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
 ### Added
 
-- **Theme**: a "Neste fim de semana" section on the home page, between Últimas Notícias and Resenhas, with the weekend's first six shows and a link to the weekend page. It is left out when the weekend has no shows. New file `template-parts/home/weekend.php`. Version 1.26.0. (#PRNUM)
+- **Theme**: a "Neste fim de semana" section on the home page, between Últimas Notícias and Resenhas, with the weekend's first six shows and a link to the weekend page. It is left out when the weekend has no shows. New file `template-parts/home/weekend.php`. Version 1.26.0. (#130)
 
 ### Changed
 
