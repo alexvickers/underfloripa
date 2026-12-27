@@ -61,12 +61,13 @@ function uf_the_ad($slot, $args = [])
  * more" doesn't call this, so a listing never gets a second one.
  *
  * @param WP_Query $query The listing's query.
+ * @param int      $above Stories of the query shown above the list, such as a lead.
  */
-function uf_the_listing_ad($query)
+function uf_the_listing_ad($query, $above = 0)
 {
-	$shown = $query->current_post + 1;
+	$shown = $query->current_post + 1 - $above;
 
-	if ($shown === 6 && $query->post_count - $shown >= 2) {
+	if ($shown === 6 && $query->post_count - $above - $shown >= 2) {
 		uf_the_ad('8848643347', ['class' => 'responsive-ad list-ad']);
 	}
 }

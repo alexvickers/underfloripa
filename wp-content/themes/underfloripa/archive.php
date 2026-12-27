@@ -23,7 +23,7 @@ $uf_is_list = $uf_layout !== 'reviews';
 
 // Under one category's title, its name on every story says nothing. The news
 // categories keep it: their stories may belong to a sub-category.
-$uf_list_class = $uf_is_list ? ' news-list' : '';
+$uf_list_class = $uf_is_list ? ' news-list' : ' review-cards';
 if ($uf_layout === 'archive' && is_category() && ! is_category('colunas')) {
 	$uf_list_class .= ' news-list--one-category';
 }
@@ -31,7 +31,7 @@ if ($uf_layout === 'archive' && is_category() && ! is_category('colunas')) {
 
 <main id="site-content" role="main" class="site-container archive">
 	<div class="content-with-sidebar">
-		<div id="posts-column">
+		<div id="posts-column"<?php echo $uf_is_list ? '' : ' class="review-wall"'; ?>>
 			<header class="archive-header">
 				<?php if (function_exists('rank_math_the_breadcrumbs')) : ?>
 					<nav class="breadcrumbs">

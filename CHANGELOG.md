@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Theme**: a genre filter and "Mais recentes / Maiores notas" sorting on Resenhas, as plain links. Genres come from the "Gêneros" panel and, for older reviews, from their tags. New files `inc/reviews-archive.php`, `template-parts/review-filter.php`, `template-parts/content-review-lead.php` and `template-parts/content-review-cover.php`. Version 1.29.0. (#NN)
+
+### Changed
+
+- **Theme**: Resenhas opens with the newest review, large, on a dark band, followed by a grid of big covers with the score on the corner: three per row, two on phones. Genre pages use the same grid. (#NN)
+
 ## [Theme 1.27.1] - 2026-12-27
 
 ### Fixed

@@ -107,18 +107,30 @@ function uf_get_album_review_data($post = null): ?array
 		return $cache[$post->ID];
 	}
 
-	$data = null;
-	if (has_block('acf/album-review', $post)) {
-		$block  = uf_find_block(parse_blocks($post->post_content), 'acf/album-review');
-		$fields = $block['attrs']['data'] ?? [];
-		$data   = [];
-		foreach (['artist_name', 'album_name', 'release_year', 'record_label', 'mark', 'description'] as $key) {
-			$value      = $fields[$key] ?? '';
-			$data[$key] = is_scalar($value) ? trim((string) $value) : '';
-		}
+	$cache[$post->ID] = uf_parse_album_review($post->post_content);
+	return $cache[$post->ID];
+}
+
+/**
+ * Album details from post content, without a cache (for content being saved).
+ *
+ * @param string $content Post content with block markup.
+ * @return array|null Same as uf_get_album_review_data().
+ */
+function uf_parse_album_review(string $content): ?array
+{
+	if (! has_block('acf/album-review', $content)) {
+		return null;
 	}
 
-	$cache[$post->ID] = $data;
+	$block  = uf_find_block(parse_blocks($content), 'acf/album-review');
+	$fields = $block['attrs']['data'] ?? [];
+	$data   = [];
+	foreach (['artist_name', 'album_name', 'release_year', 'record_label', 'mark', 'description'] as $key) {
+		$value      = $fields[$key] ?? '';
+		$data[$key] = is_scalar($value) ? trim((string) $value) : '';
+	}
+
 	return $data;
 }
 
