@@ -2,8 +2,7 @@
 @use "../components/resenha-card" as *;
 
 .site-container {
-	&.archive,
-	&.search-results {
+	&.archive {
 		padding-top: 3rem;
 		display: flex;
 		gap: 2rem;
@@ -54,7 +53,7 @@
 						padding: 1rem;
 						display: flex;
 						flex-direction: column;
-						gap: 0; // the thumbnail's own margin sets the space
+						gap: 0;
 						transition: transform 0.2s ease, box-shadow 0.2s ease;
 
 						@media (hover: hover) {
@@ -63,114 +62,11 @@
 								box-shadow: 0 8px 16px rgba(0, 0, 0, 0.1);
 							}
 						}
-
-						.archive-post-thumbnail {
-							display: block;
-							margin-bottom: 1rem;
-							border-radius: 4px;
-							overflow: hidden;
-							aspect-ratio: 16 / 9;
-
-							img {
-								width: 100%;
-								height: 100%;
-								object-fit: cover;
-								transition: transform 0.3s ease;
-							}
-
-							@media (hover: hover) {
-								&:hover img {
-									transform: scale(1.05);
-								}
-							}
-						}
-
-						// Events in search results (template-parts/content-event-card.php).
-						&.event-card {
-							.event-card__meta {
-								display: flex;
-								flex-direction: column;
-								gap: 0.25rem;
-								margin: 0 0 1rem;
-								font-size: $fs-base;
-								color: $color-dark;
-							}
-
-							.event-card__date {
-								font-weight: 700;
-								color: $color-accent;
-							}
-
-							.event-card__past {
-								margin: auto 0 0;
-								font-size: $fs-sm;
-								font-weight: 700;
-								text-transform: uppercase;
-								letter-spacing: 0.02em;
-								color: $color-dark;
-							}
-
-							.event-card__buttons {
-								margin: auto 0 0;
-							}
-
-							.archive-post-content {
-								display: flex;
-								flex-direction: column;
-								flex: 1;
-							}
-
-							&.event-card--past {
-								.event-card__poster img {
-									filter: grayscale(1);
-									opacity: 0.75;
-								}
-
-								.event-card__date {
-									color: $color-dark;
-								}
-							}
-						}
-
 						// Reviews use the Resenhas archive card.
 						&.resenha-card {
 							flex-direction: row;
 
 							@include resenha-card;
-						}
-
-						.archive-post-content {
-							h2.archive-post-title {
-								font-size: $fs-h5;
-								margin-bottom: 0.75rem;
-								line-height: $lh-heading;
-
-								a {
-									text-decoration: none;
-									color: $color-text;
-
-									&:hover,
-									&:focus-visible {
-										color: $color-accent;
-									}
-								}
-							}
-
-							.archive-meta {
-								font-size: $fs-sm;
-								color: $color-dark;
-								margin-bottom: 1rem;
-
-								.archive-author {
-									display: block;
-								}
-							}
-
-							.archive-excerpt {
-								p {
-									margin-bottom: 1.25rem;
-								}
-							}
 						}
 					}
 				}
