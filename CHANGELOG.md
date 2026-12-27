@@ -11,6 +11,19 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 - **Share**: link previews (WhatsApp and other apps) could show no image, because Converter for Media sends WebP from the `.jpg` address to apps that accept it while the tags say JPEG. The `og:image`, `og:image:secure_url` and `twitter:image` tags now point to the original file (`?original`). New file `includes/preview-image.php`. Version 1.2.0. (#138)
 
+### Added
+
+- **Theme**: a genre filter and "Mais recentes / Maiores notas" sorting on Resenhas, as plain links. Genres come from the "Gêneros" panel and, for older reviews, from their tags. New files `inc/reviews-archive.php`, `template-parts/review-filter.php`, `template-parts/content-review-lead.php` and `template-parts/content-review-cover.php`. Version 1.29.0. (#137)
+
+### Changed
+
+- **Theme**: Resenhas opens with the newest review, large, on a dark band, followed by a grid of big covers with the score on the corner: three per row, two on phones. Genre pages use the same grid. (#137)
+- **Theme**: search results match the new archives: the search box on top, then one compact list where stories, reviews and shows share the same row, instead of cards of different shapes and heights. A search without results suggests what to try and shows the latest stories. New files `template-parts/latest-stories.php` and `sass/pages/_search-results.scss`; `template-parts/content-ajax.php` is gone. Version 1.28.0. (#136)
+
+### Fixed
+
+- **Theme**: search's "load more" asks only for published stories and events, so it can't list drafts or scheduled posts, and works for searches with an apostrophe or "&". (#136)
+
 ## [Theme 1.27.1] - 2026-12-27
 
 ### Fixed

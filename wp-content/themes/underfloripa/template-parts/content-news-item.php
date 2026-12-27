@@ -4,7 +4,10 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-// Compact item in the Notícias listing (page-noticias.php and its "load more").
+// Compact item in the Notícias listing (page-noticias.php and its "load more"),
+// the other archives and search. With 'highlight' in $args (search), the excerpt
+// keeps the bold that Relevanssi puts on the words searched for.
+$uf_excerpt_tags = empty($args['highlight']) ? [] : ['strong' => []];
 $uf_category = function_exists('uf_get_news_primary_category') ? uf_get_news_primary_category() : null;
 ?>
 
@@ -36,7 +39,7 @@ $uf_category = function_exists('uf_get_news_primary_category') ? uf_get_news_pri
         </h2>
 
         <p class="news-item__excerpt" itemprop="description">
-            <?php echo esc_html(wp_strip_all_tags(get_the_excerpt())); ?>
+            <?php echo wp_kses(get_the_excerpt(), $uf_excerpt_tags); ?>
         </p>
 
         <div class="news-meta">
