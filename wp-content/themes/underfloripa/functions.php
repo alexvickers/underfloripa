@@ -180,17 +180,14 @@ function uf_ajax_load_more_posts()
 		$args = uf_get_noticias_query_args($paged);
 	}
 
-	// Filters only if NOT Notícias
-	if (!$is_noticias) {
-		$category_id = isset($_GET['category_id']) ? intval($_GET['category_id']) : 0;
-		$author_id   = isset($_GET['author_id']) ? intval($_GET['author_id']) : 0;
-
-		if ($category_id) $args['cat'] = $category_id;
-		if ($author_id) $args['author'] = $author_id;
+	// Other archives: the same category, tag, genre, author or date as the page
+	// (inc/listings.php).
+	$layout = 'news';
+	if (! $is_noticias) {
+		$listing = uf_get_listing_request_args(wp_unslash($_GET));
+		$args    = array_merge($args, $listing['args']);
+		$layout  = uf_get_listing_layout($listing['term']);
 	}
-
-	// News categories use the same compact items as Notícias (archive.php).
-	$is_news_list = $is_noticias || (! empty($args['cat']) && uf_is_noticias_filter_category($args['cat']));
 
 	$query = new WP_Query($args);
 
@@ -198,13 +195,7 @@ function uf_ajax_load_more_posts()
 		while ($query->have_posts()) {
 			$query->the_post();
 
-			if ($is_news_list) {
-				get_template_part('template-parts/content', 'news-item');
-			} elseif (has_category('resenhas')) {
-				get_template_part('template-parts/content', 'resenha');
-			} else {
-				get_template_part('template-parts/content', 'ajax');
-			}
+			get_template_part('template-parts/content', uf_get_listing_template($layout));
 		}
 	} else {
 		echo 'no-more-posts';
@@ -270,8 +261,9 @@ add_action('wp_ajax_nopriv_load_more_search', 'my_ajax_load_more_search');
 // AJAX Script Localizer
 function uf_enqueue_load_more_script()
 {
-	// The agenda lists every event on one page.
-	if (is_post_type_archive('event')) {
+	// The agenda lists every event on one page, and Colunas the latest texts of
+	// each column.
+	if (is_post_type_archive('event') || (is_category('colunas') && ! is_paged())) {
 		return;
 	}
 
@@ -298,7 +290,7 @@ function uf_enqueue_load_more_script()
 			$post_type = get_post_type();
 		}
 
-		wp_localize_script('load-more', 'my_ajax_obj', [
+		wp_localize_script('load-more', 'my_ajax_obj', array_merge(uf_get_listing_request_data(), [
 			'ajax_url'     => admin_url('admin-ajax.php'),
 			'nonce'        => wp_create_nonce('load_more_nonce'),
 			'category_id'  => is_page_template('page-noticias.php') ? 0 : (is_category() ? get_queried_object_id() : 0),
@@ -306,7 +298,7 @@ function uf_enqueue_load_more_script()
 			'author_id'    => is_author() ? get_queried_object_id() : 0,
 			'post_type'    => $post_type,
 			'is_noticias'  => is_page_template('page-noticias.php') ? 1 : 0,
-		]);
+		]));
 	}
 }
 add_action('wp_enqueue_scripts', 'uf_enqueue_load_more_script');

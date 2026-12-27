@@ -1,0 +1,51 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Full-width band under the site header with a section's name: Coberturas
+// (dark) and each column (in its own colour).
+.has-masthead {
+	margin-top: 180px; // the fixed header's height, as .site-container.archive
+
+	.site-container.archive {
+		margin-top: 0;
+		padding-top: 2.5rem;
+	}
+}
+
+.masthead {
+	padding: 2rem 0 2.5rem;
+	background-color: $color-text;
+	color: $color-offwhite;
+
+	.rank-math-breadcrumb,
+	.breadcrumbs {
+		font-size: $fs-sm;
+
+		a {
+			color: inherit;
+			text-decoration: underline;
+		}
+	}
+
+	.masthead__title {
+		@include uf-label;
+		margin: 0.75rem 0;
+		font-size: $fs-display;
+		line-height: 0.95;
+		overflow-wrap: break-word;
+	}
+
+	.masthead__description {
+		max-width: 680px;
+		font-size: $fs-base;
+		line-height: 1.6;
+
+		p {
+			margin: 0;
+		}
+	}
+}
+
+.masthead--coluna {
+	background-color: var(--coluna-cor);
+}

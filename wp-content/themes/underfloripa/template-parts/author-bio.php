@@ -15,19 +15,7 @@ $author_avatar = function_exists('uf_get_author_avatar_html')
 
 $author_posts_url = get_author_posts_url($author_id);
 
-$instagram_raw = function_exists('get_field') ? get_field('instagram', 'user_' . $author_id) : '';
-
-$instagram_url = '';
-if ($instagram_raw) {
-    $instagram_raw = trim($instagram_raw);
-
-    if (strpos($instagram_raw, 'http://') === 0 || strpos($instagram_raw, 'https://') === 0) {
-        $instagram_url = $instagram_raw;
-    } else {
-        $handle = ltrim($instagram_raw, '/@');
-        $instagram_url = 'https://instagram.com/' . $handle;
-    }
-}
+$instagram_url = function_exists('uf_get_author_instagram_url') ? uf_get_author_instagram_url($author_id) : '';
 ?>
 
 <div class="author-bio">

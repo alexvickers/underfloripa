@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.26.0 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.27.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.0 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
@@ -41,6 +41,12 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `weekend.php` (this weekend's first six shows in the agenda's rows, printed only when there are any), `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`). A category filter on top (`template-parts/news-filter.php`: Todas, Música, Shows, Cinema, TV & Streaming, Literatura, Arte & Exposições) links to the category pages, which use the same lead, list and filter (`archive.php`, `uf_is_noticias_filter_category()`). Plain links, no script; the categories are set in `uf_get_noticias_filter_slugs()` and empty ones are left out.
+- Archives: `inc/listings.php` decides each archive's layout and card, for the page and its "load more", which asks for the same category, tag, genre, author or date.
+  - **Coberturas** (`category-coberturas.php`): photos first. The latest three stories sit on a full-width dark band with the headline over the photo, the rest in a photo grid (`template-parts/content-cobertura.php`). A story without a featured image gets a plain dark box.
+  - **Colunas** (`category-colunas.php`): the newest text on its column's colour, then one block per column with its three latest texts and their writers' photos (`template-parts/coluna-block.php`). New columns under Colunas appear by themselves.
+  - **One column** (`template-parts/archive-coluna.php`, for every category under Colunas): the name on a band in the column's colour, links to the other columns, and a text-first list. Colours are set by category slug in `sass/pages/_colunas-archive.scss`; a column without one is dark brown.
+  - **Authors** (`author.php`): photo, bio, number of texts and Instagram, then a compact list.
+  - **Tags, dates and other categories** (`archive.php`, such as Entrevistas and Crônicas): a lead story and the compact list from Notícias. Reviews in these lists are Resenhas cards laid out as rows. Gêneros keep the grid of Resenhas cards.
 - `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields. The agenda is a dated list: a heading per month and per date, then one row per show (doors time, title, line-up, venue and city, small poster), with every upcoming show on one page and no "load more" script. The same template shows the weekend page (`/agenda/fim-de-semana/`), with links on top to switch between the two. On phones the event page keeps an "Ingressos" bar fixed to the bottom of the screen (CSS only). Agenda rows carry no microdata; the event's structured data is on its own page (events plugin).
 - Pink (`$color-accent`) is the site's flare: the bar under the logo is plain pink (rainbow in June), and the solid pink label is kept for the Destaques and the home page's lead story. Other lists show the category as small pink text (`uf-category-label` mixin), and the home sections' "Todas as …" are pink text links (`.section-link`).
 - `404.php`: the missing page ("Página não encontrada": search, links to the home page, agenda and Resenhas, and the six latest stories). It only shows when Rank Math's Redirections "Fallback Behavior" is "Default 404".
@@ -115,7 +121,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-27):** theme 1.26.0, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on `main` and on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-27):** theme 1.26.0, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on the live site. Theme 1.27.0 (new Coberturas, Colunas and archive pages) is waiting to be uploaded. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 

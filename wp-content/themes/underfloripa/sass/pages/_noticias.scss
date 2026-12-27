@@ -170,6 +170,11 @@
 		padding-top: 0;
 	}
 
+	// Tablets: the sidebar leaves a narrow column.
+	@media (max-width: 1024px) {
+		grid-template-columns: 140px 1fr;
+	}
+
 	@media (max-width: 640px) {
 		grid-template-columns: 110px 1fr;
 		gap: 0.875rem;
@@ -238,5 +243,107 @@
 		.news-meta__author {
 			display: none;
 		}
+	}
+}
+
+// Archives (archive.php, author.php): the category or the author is already in
+// the page's title.
+.news-list--one-category .news-category,
+.news-list--one-author .news-meta__author {
+	display: none;
+}
+
+// Reviews inside a list keep the Resenhas card's content, laid out as a row of
+// the list: the square cover centred on the same 4:3 box as the photos.
+.site-container.archive .content-with-sidebar #posts-column #posts-container.news-list article.resenha-card {
+	display: grid;
+	grid-template-columns: 200px 1fr;
+	gap: 1.25rem;
+	padding: 1.25rem 0;
+	border: 0;
+	border-bottom: 1px solid $color-accent-light;
+	border-radius: 0;
+	background: none;
+	overflow: visible;
+
+	&:first-child {
+		padding-top: 0;
+	}
+
+	&:hover {
+		transform: none;
+		box-shadow: none;
+	}
+
+	.resenha-cover {
+		display: flex;
+		align-self: start;
+		align-items: center;
+		justify-content: center;
+		aspect-ratio: 4 / 3;
+		overflow: hidden;
+		border-radius: 4px;
+		background-color: $color-accent-light;
+
+		a,
+		img {
+			display: block;
+			height: 100%;
+		}
+
+		img {
+			width: auto;
+			border-radius: 0;
+		}
+	}
+
+	.resenha-content h3 {
+		font-size: $fs-h5;
+
+		a {
+			color: $color-text;
+
+			&:hover,
+			&:focus-visible {
+				color: $color-accent;
+			}
+		}
+	}
+
+	.resenha-content .resenha-meta {
+		font-size: $fs-sm;
+		line-height: 1.5;
+	}
+
+	// Smaller score, so it doesn't touch the date.
+	@media (max-width: 1024px) {
+		grid-template-columns: 140px 1fr;
+
+		.resenha-mark .mark {
+			border-width: 3px;
+			padding: 0.5rem;
+
+			span {
+				font-size: $fs-h5;
+			}
+		}
+	}
+
+	@media (max-width: 640px) {
+		grid-template-columns: 110px 1fr;
+		gap: 0.875rem;
+		padding: 1rem 0;
+
+		.resenha-cover {
+			aspect-ratio: 1 / 1;
+		}
+	}
+}
+
+.site-container.archive .content-with-sidebar #posts-column #posts-container.news-list--one-author .resenha-author {
+	display: none;
+
+	+ br {
+		display: none;
 	}
 }
