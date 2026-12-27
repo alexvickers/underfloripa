@@ -9,7 +9,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.0 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.0 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
-| Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
+| Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.2.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -105,7 +105,9 @@ One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share
 - **The message**: the title in bold, a short summary and the link (WhatsApp builds the preview from the page's Open Graph tags). House style carries over in WhatsApp's own formatting: album reviews read `*Artist* – _Album_ (Year)`, bold and italic text from the post body stays bold and italic, and **Under Floripa** is bold. The summary is the hand-written excerpt, else the album review summary, else the Rank Math description, else the first 35 words of the text.
 - Only published posts that are not password-protected. Filters: `uf_share_post_types` (default `post`; add `event` to share events too), `uf_share_whatsapp_message`, `uf_share_summary_words`.
 
-**Files**: `underfloripa-share.php` (bootstrap), `includes/message.php` (message and link), `includes/admin.php` (REST field `uf_whatsapp_share` for editors, editor assets, row action), `assets/editor.js` and `assets/editor.css` (the editor panels, plain JS), `includes/i18n.php` and `languages/` (admin texts in Portuguese and English).
+- **Link preview image**: Converter for Media serves WebP from the same `.jpg` address to apps that accept it, so the plugin points Rank Math's `og:image`, `og:image:secure_url` and `twitter:image` at the original file (`…jpg?original`, Converter for Media's own switch) for JPEGs and PNGs in the uploads folder. Filter `uf_share_original_preview_image` (return false to turn it off).
+
+**Files**: `underfloripa-share.php` (bootstrap), `includes/preview-image.php` (preview image), `includes/message.php` (message and link), `includes/admin.php` (REST field `uf_whatsapp_share` for editors, editor assets, row action), `assets/editor.js` and `assets/editor.css` (the editor panels, plain JS), `includes/i18n.php` and `languages/` (admin texts in Portuguese and English).
 
 ### Editorial Desk
 
