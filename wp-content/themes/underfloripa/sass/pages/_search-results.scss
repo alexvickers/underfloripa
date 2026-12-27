@@ -1,0 +1,71 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Search results (search.php). The list and its rows are the ones of Notícias
+// (_noticias.scss); only the shows (template-parts/content-event-card.php) are
+// styled here.
+
+.search-results__header {
+	margin-bottom: 1.5rem;
+	border-bottom: 1px solid $color-accent-light;
+
+	.archive-title {
+		overflow-wrap: anywhere;
+	}
+}
+
+.news-item.event-card {
+	// The whole poster, centred on the same box as the photos.
+	.news-item__image img {
+		object-fit: contain;
+	}
+
+	.event-card__meta {
+		display: flex;
+		flex-direction: column;
+		margin: 0;
+		font-size: $fs-base;
+		line-height: 1.5;
+		color: $color-dark;
+	}
+
+	.event-card__date {
+		font-weight: 700;
+	}
+
+	.event-card__status {
+		margin: 0.25rem 0 0;
+		font-size: $fs-sm;
+		color: $color-dark;
+	}
+
+	.event-card__tickets {
+		display: inline-block;
+		padding: 0.5rem 0;
+		font-size: $fs-sm;
+		font-weight: 600;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	@include respond-to(sm) {
+		.news-item__image {
+			aspect-ratio: 1 / 1;
+		}
+	}
+}
+
+.event-card--past .news-item__image img {
+	filter: grayscale(1);
+	opacity: 0.75;
+}
+
+// "Últimas matérias" (template-parts/latest-stories.php), also on 404.php.
+.latest-stories__title {
+	@include uf-label;
+	margin: 0 0 1.25rem;
+	padding-bottom: 0.25rem;
+	border-bottom: 2px solid $color-accent;
+	font-size: $fs-h4;
+	line-height: $lh-heading;
+}

@@ -4,37 +4,47 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+// Search results: the search box, then one compact list in order of relevance,
+// where stories, reviews and shows share the same row (uf_search_result_template()).
+// The list's styles are the ones of the other archives (sass/pages/_noticias.scss).
+$uf_search      = trim(get_search_query(false));
+$uf_has_results = $uf_search !== '' && have_posts();
+
 get_header(); ?>
 
-<main id="site-content" role="main" class="site-container search-results">
+<main id="site-content" role="main" class="site-container archive search-results">
     <div class="content-with-sidebar">
         <div id="posts-column">
-            <header class="archive-header">
-                <?php if (function_exists('rank_math_the_breadcrumbs')) : ?>
-                    <nav class="breadcrumbs">
-                        <?php rank_math_the_breadcrumbs(); ?>
-                    </nav>
-                <?php endif; ?>
+            <header class="archive-header search-results__header">
                 <h1 class="archive-title">
-                    <?php printf('Resultados da busca por: %s', esc_html(get_search_query())); ?>
+                    <?php
+                    if ($uf_search === '') {
+                        echo 'Busca';
+                    } else {
+                        printf($uf_has_results ? 'Resultados para “%s”' : 'Nada encontrado para “%s”', esc_html($uf_search));
+                    }
+                    ?>
                 </h1>
+
+                <?php if ($uf_search !== '' && ! $uf_has_results) : ?>
+                    <p class="archive-description">Confira a grafia ou tente só o nome do artista.</p>
+                <?php endif; ?>
+
+                <div class="page-search">
+                    <?php get_search_form(); ?>
+                </div>
             </header>
 
-            <div class="archive-posts" id="posts-container">
-                <?php if (have_posts()) : ?>
+            <?php if ($uf_has_results) : ?>
+                <div class="archive-posts news-list" id="posts-container">
                     <?php while (have_posts()) : the_post(); ?>
-                        <?php get_template_part('template-parts/content', uf_search_result_template()); ?>
+                        <?php get_template_part('template-parts/content', uf_search_result_template(), ['highlight' => true]); // Same as "load more". ?>
                     <?php endwhile; ?>
-                <?php else : ?>
-                    <p>Nenhum resultado encontrado. Tente outra busca.</p>
-                <?php endif; ?>
-            </div><!-- #posts-container -->
+                </div><!-- #posts-container -->
 
-            <?php if ($wp_query->max_num_pages > 1) : ?>
-                <div id="load-more-spinner">
-                    <div class="lds-spinner"><div></div><div></div><div></div><div></div>
-                        <div></div><div></div><div></div><div></div></div>
-                </div>
+                <?php get_template_part('template-parts/load-more-spinner'); ?>
+            <?php else : ?>
+                <?php get_template_part('template-parts/latest-stories'); ?>
             <?php endif; ?>
         </div>
     </div>
