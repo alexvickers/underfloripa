@@ -9,14 +9,28 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
 ### Added
 
+- **Events**: a page with this weekend's shows, Friday to Sunday, at `/agenda/fim-de-semana/`, which moves on to the next weekend every Monday by itself. It takes the agenda's city filter and has its own title, description and breadcrumb. Version 1.13.0. (#129)
+- **Theme**: "Todos os shows" and "Neste fim de semana" links at the top of the agenda. Needs Events 1.13.0. Version 1.25.0. (#129)
+
+### Changed
+
+- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
+- **Repo**: docs brought up to date: what is live, a suggested order for the open work, shelved ideas, and the Editorial Desk's roadmap paused while the editors try it. (#126)
+
+## [Editorial 1.10.0] - 2026-12-27
+
+### Added
+
 - **Editorial**: "Pegar esta pauta" button on albums nobody has: assigns the album to the writer and opens a draft review with title, category, album block and Spotify player, and the release material in a box beside it. The album is marked done when the review is sent for review, scheduled or published. Version 1.10.0. (#128)
+
+## [Events 1.12.2] - 2026-12-27
+
+Includes 1.12.1, which was never uploaded on its own.
 
 ### Changed
 
 - **Events**: Pixel Ticket links get the "not supported" error, since Cloudflare blocks servers from its event pages; import its events from pasted text. Version 1.12.1. (#123)
 - **Events**: the import box no longer lists the ticket sites that don't work. A link from one of them still gets the error, which now also suggests pasted text. Version 1.12.2. (#127)
-- **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
-- **Repo**: docs brought up to date: what is live, a suggested order for the open work, shelved ideas, and the Editorial Desk's roadmap paused while the editors try it. (#126)
 
 ## [Editorial 1.9.1] - 2026-12-26
 

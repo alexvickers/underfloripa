@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.12.2 (see [Version history](#version-history))
+- **Version:** 1.13.0 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -49,6 +49,15 @@ The agenda can be narrowed to one city, and within a city to one venue.
 - Each city and venue page has its own title, heading, description and canonical URL in Rank Math, for example "Agenda de Shows e Eventos em Venue, Cidade (UF)". A city with no upcoming events is `noindex`.
 - Grouped cities: São José is listed and filtered as part of Florianópolis ("Florianópolis e São José (SC)"), because readers don't tell the two apart. `/agenda/?cidade=florianopolis-sc` shows events in both, the selectors and the sidebar widget list only Florianópolis, and `?cidade=sao-jose-sc` redirects to it. Groups are set in `uf_get_city_groups()` (filter `uf_city_groups`).
 - Redirects (301): an empty or unknown city goes to `/agenda/`; a city merged into another goes to that city; an empty or unknown venue, or one with no upcoming events, goes to its city; a venue without a city goes to the full city and venue URL.
+
+### Weekend page
+
+`/agenda/fim-de-semana/` is the agenda with only this weekend's events, Friday to Sunday, and keeps itself up to date: from Monday to Thursday it shows the coming weekend, from Friday to Sunday the current one without the days already gone (`uf_get_weekend_range()`). The address never changes, so it can go in menus, on Instagram and on WhatsApp.
+
+- `?cidade=<city slug>` narrows it to one city, for example `/agenda/fim-de-semana/?cidade=florianopolis-sc`, with the same redirects and grouped cities as the agenda. Its selector lists only cities with events this weekend. There is no venue filter.
+- "Todos os shows" and "Neste fim de semana" at the top of both pages switch between them and keep the city.
+- It has its own title, heading, description with the dates, canonical URL and breadcrumb. A city with nothing this weekend is `noindex`.
+- The address comes from a rewrite rule. After an update by upload the plugin rebuilds the saved rules by itself when the page's rule is missing, so there is no need to save Configurações › Links permanentes.
 
 ### Sidebar widget
 
@@ -138,8 +147,8 @@ Site conventions: titles are "Band + Band (RS)", or the festival name with the a
 | `underfloripa-events.php` | Post types, taxonomy, statuses, cron, block registration, asset loading, single event SEO title, ticket offers removed from past events' structured data. |
 | `includes/i18n.php` | Admin texts in Portuguese and English, ACF field labels. |
 | `languages/` | The English admin texts. |
-| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, events grouped by date, short date and month formats, ticket link, cities and venues with upcoming events, venue city name, doors time format (`uf_format_doors_time()`), widget list and item rendering. |
-| `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, archive title and description, Rank Math title, description, canonical and robots. |
+| `includes/helpers.php` | Shared functions, also used by the theme: past event check and notice, upcoming events query, city groups (`uf_get_city_groups()`, `uf_get_main_city_slug()`, `uf_get_city_group_slugs()`, `uf_get_city_name()`), city coordinates for "Perto de mim" (`uf_get_city_coordinates()`), agenda query and URL per city and venue, this weekend's dates, query, cities and URL (`uf_get_weekend_range()`, `uf_get_weekend_query_args()`, `uf_get_weekend_cities()`, `uf_get_weekend_url()`), events grouped by date, short date and month formats, ticket link, cities and venues with upcoming events, venue city name, doors time format (`uf_format_doors_time()`), widget list and item rendering. |
+| `includes/agenda.php` | The agenda's `cidade` and `local` parameters and redirects, the weekend page's address, archive title and description, Rank Math title, description, canonical and robots. |
 | `includes/event-slug.php` | City in the slug of new events. |
 | `includes/seo.php` | MusicEvent structured data and meta description for single events, "Agenda" in breadcrumbs. Loaded by `underfloripa-events.php`. |
 | `includes/widget.php` | The upcoming events widget, cache clearing, admin list ordering. |
@@ -163,7 +172,7 @@ Upload the **whole plugin folder**, never single files: files load each other, a
 
 1. Zip the `underfloripa-events` folder from `main` (or replace the folder on the server by FTP).
 2. In the admin, Plugins › Adicionar novo › Enviar plugin, pick the zip and choose "Substituir a versão atual".
-3. Open `/agenda`, a city on the agenda, a single event, a page with the widget, and Add Event (the import box) to check that nothing broke.
+3. Open `/agenda`, `/agenda/fim-de-semana/`, a city on the agenda, a single event, a page with the widget, and Add Event (the import box) to check that nothing broke.
 
 See **Deploying** in the [root README](../../../README.md#deploying) for the theme and the Revisor.
 
