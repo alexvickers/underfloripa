@@ -216,14 +216,15 @@ function my_ajax_load_more_search()
 	}
 
 	$paged        = isset($_GET['page']) ? intval($_GET['page']) : 1;
-	$search_query = isset($_GET['s']) ? sanitize_text_field($_GET['s']) : '';
+	$search_query = isset($_GET['s']) ? sanitize_text_field(wp_unslash($_GET['s'])) : '';
 
-	// No post_status: like the search page itself, this covers every public
-	// status, so past events (past_event) keep showing after the first page.
+	// The statuses are listed because admin-ajax.php counts as the admin, where
+	// WordPress would add drafts and scheduled posts to the results.
 	$args = [
-		'post_type' => ['post', 'event'],
-		'paged'     => $paged,
-		's'         => $search_query,
+		'post_type'   => uf_search_post_types(),
+		'post_status' => ['publish', 'past_event'],
+		'paged'       => $paged,
+		's'           => $search_query,
 	];
 
 	$query = new WP_Query($args);
@@ -231,7 +232,7 @@ function my_ajax_load_more_search()
 	if ($query->have_posts()) {
 		while ($query->have_posts()) {
 			$query->the_post();
-			get_template_part('template-parts/content', uf_search_result_template());
+			get_template_part('template-parts/content', uf_search_result_template(), ['highlight' => true]);
 		}
 	} else {
 		echo 'no-more-posts';
@@ -242,9 +243,27 @@ function my_ajax_load_more_search()
 }
 
 /**
- * Card template for the current post in search results, for the search page
- * and its "load more": events get the event card, album reviews the review
- * card, everything else the standard post card.
+ * What the site's search looks for.
+ *
+ * @return string[] Post types.
+ */
+function uf_search_post_types()
+{
+	return ['post', 'event'];
+}
+
+// The search page searches the same types as its "load more", so no result is
+// repeated or skipped between the two.
+add_action('pre_get_posts', function ($query) {
+	if (! is_admin() && $query->is_main_query() && $query->is_search()) {
+		$query->set('post_type', uf_search_post_types());
+	}
+});
+
+/**
+ * Row for the current post in search results, for the search page and its
+ * "load more": events get the event row, album reviews the review card (a row
+ * inside a list), everything else the compact Notícias item.
  *
  * @return string Template slug suffix for get_template_part('template-parts/content', ...).
  */
@@ -253,7 +272,7 @@ function uf_search_result_template()
 	if (get_post_type() === 'event') {
 		return 'event-card';
 	}
-	return has_category('resenhas') ? 'resenha' : 'ajax';
+	return has_category('resenhas') ? 'resenha' : 'news-item';
 }
 add_action('wp_ajax_load_more_search', 'my_ajax_load_more_search');
 add_action('wp_ajax_nopriv_load_more_search', 'my_ajax_load_more_search');
@@ -294,7 +313,7 @@ function uf_enqueue_load_more_script()
 			'ajax_url'     => admin_url('admin-ajax.php'),
 			'nonce'        => wp_create_nonce('load_more_nonce'),
 			'category_id'  => is_page_template('page-noticias.php') ? 0 : (is_category() ? get_queried_object_id() : 0),
-			'search_query' => is_search() ? get_search_query() : '',
+			'search_query' => is_search() ? get_search_query(false) : '',
 			'author_id'    => is_author() ? get_queried_object_id() : 0,
 			'post_type'    => $post_type,
 			'is_noticias'  => is_page_template('page-noticias.php') ? 1 : 0,

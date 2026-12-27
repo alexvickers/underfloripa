@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Changed
+
+- **Theme**: search results match the new archives: the search box on top, then one compact list where stories, reviews and shows share the same row, instead of cards of different shapes and heights. A search without results suggests what to try and shows the latest stories. New files `template-parts/latest-stories.php` and `sass/pages/_search-results.scss`; `template-parts/content-ajax.php` is gone. Version 1.28.0. (#NN)
+
+### Fixed
+
+- **Theme**: search's "load more" asks only for published stories and events, so it can't list drafts or scheduled posts, and works for searches with an apostrophe or "&". (#NN)
+
 ## [Theme 1.27.1] - 2026-12-27
 
 ### Fixed
