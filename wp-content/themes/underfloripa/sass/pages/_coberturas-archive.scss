@@ -154,7 +154,8 @@
 	}
 
 	@media (min-width: 901px) {
-		> :nth-child(5n + 1 of .cobertura) {
+		// Counts the stories only: the ad between them is a <div>.
+		> article:nth-of-type(5n + 1) {
 			grid-column: 1 / -1;
 
 			.cobertura__photo {
