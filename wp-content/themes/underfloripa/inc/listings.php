@@ -197,3 +197,43 @@ function uf_get_listing_request_args($request)
 
 	return ['args' => $args, 'term' => $term];
 }
+
+/**
+ * Texts for the home page's Colunas section: the newest of each column, so the
+ * cards show different columns, then the next newest if there are too few.
+ * Skips posts shown higher up the page, like uf_home_section_query().
+ *
+ * @param int $count Texts to show.
+ * @return WP_Post[]
+ */
+function uf_get_home_column_posts($count)
+{
+	$shown = uf_home_shown_ids();
+	$query = new WP_Query([
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'category_name'       => 'colunas',
+		'posts_per_page'      => 20 + count($shown),
+		'ignore_sticky_posts' => true,
+		'no_found_rows'       => true,
+	]);
+
+	$first = [];
+	$rest  = [];
+	foreach ($query->posts as $post) {
+		if (in_array((int) $post->ID, $shown, true)) {
+			continue;
+		}
+		$column = uf_get_post_column($post->ID);
+		if ($column && ! isset($first[$column->term_id])) {
+			$first[$column->term_id] = $post;
+		} else {
+			$rest[] = $post;
+		}
+	}
+
+	$posts = array_slice(array_merge(array_values($first), $rest), 0, $count);
+	uf_home_shown_ids(wp_list_pluck($posts, 'ID'));
+
+	return $posts;
+}

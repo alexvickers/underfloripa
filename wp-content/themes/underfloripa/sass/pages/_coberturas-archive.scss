@@ -108,6 +108,15 @@
 	gap: 1rem;
 	margin-top: 2rem;
 
+	// Narrow boxes: the author under the date, without the dot between them.
+	.cobertura:not(.cobertura--lead) .news-meta {
+		flex-direction: column;
+
+		.news-meta__author::before {
+			content: none;
+		}
+	}
+
 	.cobertura--lead {
 		grid-row: 1 / -1;
 

@@ -6,10 +6,12 @@ if (! defined('ABSPATH')) {
 
 // A story on Coberturas (category-coberturas.php and its "load more"): a large
 // photo with the headline under it. On the page's dark band ('stage' in $args)
-// the headline goes over the photo, and the 'lead' is the page's main image.
+// and in the home page's section, the headline goes over the photo and the
+// 'lead' is the large one ('main_image' when it is also the page's main image).
 // Without a photo, the headline fills a dark box.
-$uf_stage = ! empty($args['stage']);
-$uf_lead  = ! empty($args['lead']);
+$uf_stage   = ! empty($args['stage']);
+$uf_lead    = ! empty($args['lead']);
+$uf_heading = ($args['heading'] ?? '') === 'h3' ? 'h3' : 'h2';
 
 $uf_classes = ['cobertura'];
 if ($uf_stage) {
@@ -32,12 +34,11 @@ $uf_image = [
 	'sizes'    => $uf_stage ? '(max-width: 768px) 100vw, 460px' : '(max-width: 900px) 100vw, 1000px',
 ];
 if ($uf_lead) {
-	$uf_image = [
-		'itemprop' => 'image',
-		'alt'      => get_the_title(),
-		'class'    => 'lcp',
-		'sizes'    => '(max-width: 768px) 170vw, 900px', // Taller than wide on phones, so the photo is cropped at the sides.
-	];
+	$uf_image['sizes'] = '(max-width: 768px) 170vw, 900px'; // Taller than wide on phones, so the photo is cropped at the sides.
+}
+if (! empty($args['main_image'])) {
+	unset($uf_image['loading'], $uf_image['decoding']);
+	$uf_image['class'] = 'lcp';
 }
 ?>
 
@@ -54,9 +55,9 @@ if ($uf_lead) {
 	<?php endif; ?>
 
 	<div class="cobertura__text">
-		<h2 class="cobertura__title" itemprop="headline">
+		<<?php echo $uf_heading; ?> class="cobertura__title" itemprop="headline">
 			<a href="<?php the_permalink(); ?>" itemprop="url"><?php the_title(); ?></a>
-		</h2>
+		</<?php echo $uf_heading; ?>>
 		<div class="news-meta">
 			<time datetime="<?php echo esc_attr(get_the_date('c')); ?>" itemprop="datePublished">
 				<?php echo esc_html(get_the_date()); ?>

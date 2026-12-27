@@ -30,7 +30,8 @@ get_header(); ?>
 					<?php
 					while (have_posts() && $wp_query->current_post < 2) {
 						the_post();
-						get_template_part('template-parts/content', 'cobertura', ['stage' => true, 'lead' => $wp_query->current_post === 0]);
+						$uf_is_lead = $wp_query->current_post === 0;
+						get_template_part('template-parts/content', 'cobertura', ['stage' => true, 'lead' => $uf_is_lead, 'main_image' => $uf_is_lead]);
 					}
 					?>
 				</div>
