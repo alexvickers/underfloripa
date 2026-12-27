@@ -1,85 +1,59 @@
 @use "../base/variables" as *;
 @use "../base/mixins" as *;
 
-.coverages {
-  padding: 2.5rem 0;
-  margin-bottom: 2rem;
+// Home page "Coberturas" (template-parts/home/coberturas.php): the dark stage
+// of the Coberturas page (sass/pages/_coberturas-archive.scss) as a block.
+.home-coberturas {
+	margin: 1rem 0 3rem;
+	padding: 1.75rem 1.5rem 1.5rem;
+	border-radius: 6px;
+	background-color: $color-text;
+	color: $color-offwhite;
 
-  h2 {
-    font-size: $fs-h2;
-    @include uf-label;
-    margin-bottom: 1.5rem;
-  }
+	.title {
+		margin-bottom: 1.25rem;
 
-  .coverage-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 2rem;
+		h2 {
+			@include uf-label;
+			font-size: $fs-h2;
+		}
 
-    .coverage-item {
-      display: flex;
-      flex-direction: column;
-      gap: 1rem;
+		.section-link {
+			color: inherit;
 
-      .post-image {
-        overflow: hidden;
-        border-radius: 4px;
+			&:hover,
+			&:focus-visible {
+				text-decoration: underline;
+				text-underline-offset: 0.2em;
+			}
+		}
+	}
 
-        img {
-          width: 100%;
-          height: 250px;
-          object-fit: cover;
-          transition: transform 0.4s ease;
-        }
+	.cobertura-stage {
+		grid-template-rows: repeat(2, minmax(230px, auto));
+		margin-top: 0;
 
-        @media (hover: hover) {
-          &:hover img {
-            transform: scale(1.05);
-          }
-        }
-      }
+		@media (max-width: 768px) {
+			grid-template-rows: none;
+		}
 
-      .post-meta {
-        a {
-          text-decoration: none;
-          color: $color-text;
-          transition: color 0.3s ease;
+		// Smaller than on the Coberturas page: the column is narrower.
+		.cobertura--lead .cobertura__title {
+			font-size: $fs-h3;
+		}
 
-          &:hover,
-          &:focus-visible {
-            color: $color-accent;
-          }
-        }
+		.cobertura:not(.cobertura--lead) .cobertura__title {
+			font-size: $fs-h5;
+		}
 
-        .post-title {
-          font-size: $fs-h5;
-          line-height: $lh-heading;
-          margin: 0.2rem 0 0.5rem;
-        }
+		.cobertura--stage {
+			min-height: 200px;
+		}
 
-        .post-info {
-          font-size: $fs-xs;
-          color: #666;
-        }
-
-        .post-categories a {
-          font-size: $fs-xs;
-          text-transform: uppercase;
-          color: #999;
-          margin-right: 0.5rem;
-        }
-
-        .post-excerpt {
-          margin: 0.5rem 0;
-          font-size: $fs-sm;
-        }
-      }
-    }
-  }
-
-  @media (max-width: 768px) {
-    .coverage-grid {
-      grid-template-columns: 1fr;
-    }
-  }
+		.cobertura__text {
+			padding-right: 1rem;
+			padding-left: 1rem;
+			padding-bottom: 1rem;
+		}
+	}
 }

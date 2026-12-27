@@ -28,6 +28,11 @@ const loadMorePosts = () => {
     nonce: my_ajax_obj.nonce,
     category_id: my_ajax_obj.category_id,
     author_id: my_ajax_obj.author_id,
+    taxonomy: my_ajax_obj.taxonomy || "",
+    term_id: my_ajax_obj.term_id || 0,
+    year: my_ajax_obj.year || 0,
+    monthnum: my_ajax_obj.monthnum || 0,
+    day: my_ajax_obj.day || 0,
     post_type: my_ajax_obj.post_type,
     is_noticias: my_ajax_obj.is_noticias || 0,
   });
@@ -48,8 +53,8 @@ const loadMorePosts = () => {
       const tempDiv = document.createElement("div");
       tempDiv.innerHTML = data;
 
-      // Archive cards, or compact items on Notícias.
-      const newPosts = tempDiv.querySelectorAll(".archive-post, .news-item");
+      // One <article> per story, whatever the listing's layout.
+      const newPosts = tempDiv.querySelectorAll("article");
       newPosts.forEach((post, index) => {
         post.classList.add("post-fade-in");
         post.style.animationDelay = `${index * 0.1}s`;

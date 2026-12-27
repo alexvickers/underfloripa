@@ -180,4 +180,67 @@
 			}
 		}
 	}
+
+	// Phones: the stories after the lead are compact rows, like Notícias
+	// (sass/pages/_noticias.scss).
+	@include respond-to(sm) {
+		.latest-news-grid {
+			grid-template-columns: 1fr;
+			gap: 0;
+		}
+
+		.latest-news-item {
+			display: grid;
+			grid-template-columns: 110px minmax(0, 1fr);
+			grid-template-rows: auto 1fr;
+			column-gap: 0.875rem;
+			padding: 1rem 0;
+			border-bottom: 1px solid $color-accent-light;
+
+			&:first-child {
+				padding-top: 0;
+			}
+
+			&:last-child {
+				padding-bottom: 0;
+				border-bottom: 0;
+			}
+
+			// The photo's link.
+			> a {
+				grid-row: 1 / -1;
+			}
+
+			&:not(:has(> a)) {
+				grid-template-columns: minmax(0, 1fr);
+			}
+
+			.post-image {
+				height: auto;
+				aspect-ratio: 4 / 3;
+
+				img {
+					display: block;
+				}
+			}
+
+			.post-categories {
+				margin-top: 0;
+				line-height: 1.5;
+			}
+
+			.post-meta {
+				margin-top: 0;
+
+				.post-info {
+					margin-top: 0.35rem;
+					font-size: $fs-sm;
+				}
+
+				.post-author {
+					display: none;
+				}
+			}
+		}
+	}
 }

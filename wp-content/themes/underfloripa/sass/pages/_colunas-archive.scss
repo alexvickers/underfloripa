@@ -1,0 +1,305 @@
+@use "../base/variables" as *;
+@use "../base/mixins" as *;
+
+// Colunas (category-colunas.php) and each column's page
+// (template-parts/archive-coluna.php).
+
+// Each column's colour, by category slug (uf_get_column_class()). White text
+// sits on it, so keep a contrast of at least 4.5:1.
+.coluna-cor {
+	--coluna-cor: #{$color-dark};
+}
+
+.coluna-cor--incendio-cultural {
+	--coluna-cor: #{$color-orange-deep};
+}
+
+.coluna-cor--voce-precisa-conhecer {
+	--coluna-cor: #{$color-blue-deep};
+}
+
+.coluna-cor--singles-singulares {
+	--coluna-cor: #{$color-purple};
+}
+
+.coluna-cor--indispensaveis {
+	--coluna-cor: #{$color-accent};
+}
+
+.coluna-byline {
+	display: flex;
+	align-items: center;
+	gap: 0.625rem;
+	font-size: $fs-sm;
+	line-height: 1.35;
+
+	.coluna-byline__photo {
+		flex: 0 0 40px;
+
+		img {
+			display: block;
+			width: 40px;
+			height: 40px;
+			border-radius: 50%;
+			object-fit: cover;
+		}
+	}
+
+	.coluna-byline__author {
+		display: block;
+		font-weight: 700;
+		color: inherit;
+
+		&:hover,
+		&:focus-visible {
+			color: inherit;
+			text-decoration: underline;
+		}
+	}
+}
+
+// Newest text.
+.coluna-lead {
+	display: grid;
+	grid-template-columns: 1fr 1fr;
+	margin-bottom: 2.5rem;
+	overflow: hidden;
+	border-radius: 6px;
+	background-color: var(--coluna-cor);
+	color: $color-offwhite;
+
+	@media (max-width: 1024px) {
+		grid-template-columns: 1fr;
+	}
+
+	.coluna-lead__image {
+		position: relative;
+		min-height: 420px;
+
+		@media (max-width: 1024px) {
+			min-height: 0;
+			aspect-ratio: 16 / 10;
+		}
+
+		img {
+			position: absolute;
+			inset: 0;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+
+	.coluna-lead__text {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+		gap: 1rem;
+		padding: 2rem;
+
+		@media (max-width: 1024px) {
+			padding: 1.25rem;
+		}
+	}
+
+	a {
+		color: inherit;
+
+		&:hover,
+		&:focus-visible {
+			color: inherit;
+			text-decoration: underline;
+			text-underline-offset: 0.12em;
+		}
+	}
+
+	.coluna-lead__column {
+		@include uf-label;
+		font-size: $fs-h6;
+		line-height: $lh-heading;
+	}
+
+	.coluna-lead__title {
+		font-size: $fs-h2;
+		line-height: $lh-title;
+	}
+
+	.coluna-lead__excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 4;
+		line-clamp: 4;
+		overflow: hidden;
+		margin: 0;
+		font-size: $fs-base;
+		line-height: 1.5;
+	}
+}
+
+// One column: its name on its colour, its latest texts beside.
+.coluna-block {
+	display: grid;
+	grid-template-columns: 5fr 8fr;
+	gap: 0 2rem;
+	margin-bottom: 2.5rem;
+
+	@media (max-width: 1024px) {
+		grid-template-columns: 1fr;
+	}
+
+	.coluna-block__about {
+		display: flex;
+		flex-direction: column;
+		align-items: flex-start;
+		gap: 0.75rem;
+		padding: 1.5rem;
+		border-radius: 6px;
+		background-color: var(--coluna-cor);
+		color: $color-offwhite;
+
+		a {
+			color: inherit;
+		}
+	}
+
+	.coluna-block__name {
+		@include uf-label;
+		font-size: $fs-h2;
+		line-height: 1;
+	}
+
+	.coluna-block__description {
+		margin: 0;
+		font-size: $fs-sm;
+		line-height: 1.5;
+	}
+
+	.coluna-block__link {
+		margin-top: auto;
+		font-size: $fs-sm;
+		font-weight: 700;
+		text-decoration: underline;
+		text-underline-offset: 0.2em;
+	}
+
+	.coluna-block__posts {
+		display: flex;
+		flex-direction: column;
+		justify-content: center;
+	}
+
+	.coluna-row {
+		padding: 1.125rem 0;
+
+		& + .coluna-row {
+			border-top: 1px solid $color-accent-light;
+		}
+	}
+
+	.coluna-row__title {
+		margin-bottom: 0.625rem;
+		font-size: $fs-h5;
+
+		a {
+			color: $color-text;
+
+			&:hover,
+			&:focus-visible {
+				color: var(--coluna-cor);
+			}
+		}
+	}
+}
+
+// A column's own page. On phones the links are one row to swipe, so the current
+// column comes first.
+.masthead--coluna + .site-container .news-filter li:has(a[aria-current="page"]) {
+	@media (max-width: 768px) {
+		order: -1;
+	}
+}
+
+.masthead--coluna + .site-container .news-filter a[aria-current="page"] {
+	background-color: var(--coluna-cor);
+	border-color: var(--coluna-cor);
+}
+
+.site-container.archive .content-with-sidebar #posts-column #posts-container.coluna-list {
+	display: block;
+}
+
+.coluna-item {
+	display: grid;
+	grid-template-columns: 1fr 260px;
+	gap: 2rem;
+	align-items: start;
+	padding: 1.75rem 0;
+	border-bottom: 1px solid $color-accent-light;
+
+	&:first-child {
+		padding-top: 0.5rem;
+	}
+
+	@media (max-width: 1024px) {
+		grid-template-columns: 1fr 160px;
+		gap: 1.25rem;
+	}
+
+	@media (max-width: 640px) {
+		grid-template-columns: 1fr 110px;
+		gap: 1rem;
+		padding: 1.25rem 0;
+	}
+
+	.coluna-item__title {
+		margin-bottom: 0.625rem;
+		font-size: $fs-h3;
+
+		@media (max-width: 640px) {
+			font-size: $fs-h5;
+		}
+
+		a {
+			color: $color-text;
+
+			&:hover,
+			&:focus-visible {
+				color: var(--coluna-cor);
+			}
+		}
+	}
+
+	.coluna-item__excerpt {
+		display: -webkit-box;
+		-webkit-box-orient: vertical;
+		-webkit-line-clamp: 3;
+		line-clamp: 3;
+		overflow: hidden;
+		margin: 0 0 1rem;
+		font-size: $fs-base;
+		line-height: 1.5;
+
+		@media (max-width: 640px) {
+			display: none;
+		}
+	}
+
+	.coluna-item__image {
+		display: block;
+		overflow: hidden;
+		border-radius: 4px;
+		aspect-ratio: 1 / 1;
+		background-color: $color-accent-light;
+
+		@media (min-width: 641px) {
+			aspect-ratio: 4 / 3;
+		}
+
+		img {
+			display: block;
+			width: 100%;
+			height: 100%;
+			object-fit: cover;
+		}
+	}
+}

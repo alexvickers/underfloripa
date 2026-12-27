@@ -4,8 +4,9 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
-// Lead story at the top of the Notícias listing (page-noticias.php).
-$uf_category = function_exists('uf_get_news_primary_category') ? uf_get_news_primary_category() : null;
+// Lead story at the top of Notícias (page-noticias.php) and of the archives
+// (archive.php, which hides the category under that category's own title).
+$uf_category = empty($args['hide_category']) && function_exists('uf_get_news_primary_category') ? uf_get_news_primary_category() : null;
 ?>
 
 <article

@@ -61,3 +61,25 @@ function uf_get_author_avatar_html($author_id, $alt = '', $class = '')
 		'loading' => 'lazy',
 	]);
 }
+
+/**
+ * The author's Instagram address, from the ACF user field "instagram" (a full
+ * URL or a handle, with or without @), or '' when there is none.
+ *
+ * @param int $author_id User ID.
+ * @return string
+ */
+function uf_get_author_instagram_url($author_id)
+{
+	$value = function_exists('get_field') ? trim((string) get_field('instagram', 'user_' . absint($author_id))) : '';
+
+	if ($value === '') {
+		return '';
+	}
+
+	if (preg_match('#^https?://#', $value)) {
+		return $value;
+	}
+
+	return 'https://instagram.com/' . ltrim($value, '/@');
+}
