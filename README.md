@@ -121,7 +121,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-27):** theme 1.27.0, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on the live site. Theme 1.27.1 (a small fix on Coberturas) is waiting to be uploaded. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-27):** theme 1.27.1, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
