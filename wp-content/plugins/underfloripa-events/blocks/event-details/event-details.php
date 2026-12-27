@@ -6,6 +6,7 @@ if (! defined('ABSPATH')) {
 
 // Uses the shared helpers; load them here too so this file never runs without them.
 require_once dirname(__DIR__, 2) . '/includes/helpers.php';
+require_once dirname(__DIR__, 2) . '/includes/calendar.php';
 
 $events = get_query_var('selected_event_ids', []);
 
@@ -116,6 +117,16 @@ $is_own_page = !$is_multiple && is_singular('event') && (int) reset($events) ===
                 <li><strong>Abertura das Portas:</strong> <?php echo esc_html($doors_time); ?></li>
                 <?php if (!empty($min_age)) { ?>
                     <li><strong>Censura:</strong> <?php echo esc_html($min_age); ?></li>
+                <?php } ?>
+
+                <?php
+                $google_calendar_url = uf_get_event_google_calendar_url($event_id);
+                if ($google_calendar_url !== '') { ?>
+                    <li class="event-details__calendar">
+                        <strong>Salvar na agenda:</strong>
+                        <a href="<?php echo esc_attr($google_calendar_url); // esc_url() would delete the line breaks. ?>" target="_blank" rel="noopener nofollow">Google</a>
+                        ou <a href="<?php echo esc_url(uf_get_event_ics_url($event_id)); ?>" rel="nofollow">Apple/Outlook</a>
+                    </li>
                 <?php } ?>
 
                 <?php

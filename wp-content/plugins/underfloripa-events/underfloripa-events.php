@@ -3,7 +3,7 @@
 /**
  * Plugin Name: Underfloripa Events
  * Description: Gerencia e mostra os próximos shows e eventos no Under Floripa.
- * Version: 1.13.0
+ * Version: 1.14.0
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
  * Domain Path: /languages
@@ -326,6 +326,9 @@ require_once plugin_dir_path(__FILE__) . 'includes/event-slug.php';
 
 // Event structured data, meta descriptions and the "Agenda" breadcrumb
 require_once plugin_dir_path(__FILE__) . 'includes/seo.php';
+
+// "Salvar na agenda": Google Calendar link and .ics file
+require_once plugin_dir_path(__FILE__) . 'includes/calendar.php';
 
 // Event import from ticket links (admin only)
 if (is_admin()) {
