@@ -9,13 +9,18 @@ Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
 
 ### Added
 
-- **Events**: a page with this weekend's shows, Friday to Sunday, at `/agenda/fim-de-semana/`, which moves on to the next weekend every Monday by itself. It takes the agenda's city filter and has its own title, description and breadcrumb. Version 1.13.0. (#129)
-- **Theme**: "Todos os shows" and "Neste fim de semana" links at the top of the agenda. Needs Events 1.13.0. Version 1.25.0. (#129)
+- **Theme**: a "Neste fim de semana" section on the home page, between Últimas Notícias and Resenhas, with the weekend's first six shows and a link to the weekend page. It is left out when the weekend has no shows. New file `template-parts/home/weekend.php`. Version 1.26.0. (#PRNUM)
 
 ### Changed
 
 - **Revisor**: the Claude API key field moved from the Revisor's settings to **Configurações do site**, in a "Claude (IA)" box. The saved key carries over. The field only accepts keys that start with `sk-ant-`. New file `includes/class-uf-revisor-site-settings.php`. Version 1.5.0. (#116)
-- **Repo**: docs brought up to date: what is live, a suggested order for the open work, shelved ideas, and the Editorial Desk's roadmap paused while the editors try it. (#126)
+
+## [Theme 1.25.0 and Events 1.13.0] - 2026-12-27
+
+### Added
+
+- **Events**: a page with this weekend's shows, Friday to Sunday, at `/agenda/fim-de-semana/`, which moves on to the next weekend every Monday by itself. It takes the agenda's city filter and has its own title, description and breadcrumb. Version 1.13.0. (#129)
+- **Theme**: "Todos os shows" and "Neste fim de semana" links at the top of the agenda. Needs Events 1.13.0. Version 1.25.0. (#129)
 
 ## [Editorial 1.10.0] - 2026-12-27
 
@@ -272,6 +277,7 @@ Repository documentation only; nothing to upload to the site.
 
 ### Changed
 
+- **Repo**: docs brought up to date: what is live, a suggested order for the open work, shelved ideas, and the Editorial Desk's roadmap paused while the editors try it. (#126)
 - **Repo**: docs brought up to date. The Editorial Desk's README is reorganized and has its own roadmap; the Revisor has its own `README.md`; the root README keeps short entries that link to them and says what is live; `CLAUDE.md` covers the plugin READMEs and the Editorial Desk's rules. (#124)
 - **Repo**: docs cleaned up after theme 1.19.0: the README roadmap lists only open work (finished items removed, history stays in this changelog), the Rank Math PRO settings item dropped now that PRO is gone, the finished wp-admin settings removed, and new decisions (no PRO, no photo credit field, no visible tags, CSS before scripts) in the README and `CLAUDE.md`. (#94)
 - **Repo**: backlog item to serve the site over HTTP/2 or HTTP/3 (PageSpeed flags HTTP/1.1), with where to switch it on at the host and Cloudflare as a fallback. (#89)

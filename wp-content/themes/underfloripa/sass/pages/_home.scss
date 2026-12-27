@@ -31,6 +31,20 @@
 	}
 }
 
+// This weekend's shows (template-parts/home/weekend.php): the agenda's rows.
+.home-section.weekend {
+	.title h2 {
+		@include uf-label;
+		font-size: $fs-h2;
+		white-space: normal; // the longest section title: wraps on small phones
+	}
+
+	.agenda-list {
+		margin-top: 0;
+		border-top: 2px solid $color-dark;
+	}
+}
+
 // Phones: every gap between sections comes from the sections' own padding, so
 // an ad slot that stays empty adds no space, and a filled one gets the same
 // space above and below.

@@ -13,6 +13,7 @@ get_header(); ?>
         <?php uf_the_ad('8781032206'); // AdSense: Under Floripa 2025 - Homepage Top ?>
 
         <?php get_template_part('template-parts/home/latest-news'); ?>
+        <?php get_template_part('template-parts/home/weekend'); ?>
         <?php get_template_part('template-parts/home/reviews'); ?>
         <?php get_template_part('template-parts/home/coberturas'); ?>
         <?php get_template_part('template-parts/home/colunas'); ?>
