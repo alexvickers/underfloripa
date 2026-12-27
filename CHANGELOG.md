@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Fixed
 
-- **Theme**: on Coberturas, every fifth photo fills the whole row on a computer, as designed. The minified styles dropped that rule. Version 1.27.1. (#PR)
+- **Theme**: on Coberturas, every fifth photo fills the whole row on a computer, as designed. The minified styles dropped that rule. Version 1.27.1. (#134)
 
 ## [Theme 1.27.0] - 2026-12-27
 
