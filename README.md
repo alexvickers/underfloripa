@@ -6,8 +6,8 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.24.1 |
-| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.12.2 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.25.0 |
+| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.13.0 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.1.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
@@ -41,7 +41,7 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - `acf-json/`: the theme's ACF field groups ("Detalhes do Álbum", for the album review block), loaded automatically.
 - `template-parts/`: post cards (`content-*.php`), home page sections (`home/`: `destaques.php`, `latest-news.php`, `reviews.php`, `coberturas.php`, `colunas.php`), block templates (`blocks/`).
 - `page-noticias.php`: the Notícias page (`/noticias/`, page template "Notícias"). One lead story (`template-parts/content-news-lead.php`) and then a compact list (`template-parts/content-news-item.php`: thumbnail, one category, headline, two-line excerpt, date and author); "load more" appends more compact items. The page and its "load more" share `uf_get_noticias_query_args()` (`inc/noticias.php`), which leaves out Resenhas, Colunas and Coberturas and all their sub-categories (for example "Indispensáveis" and "Singles Singulares"); the list shows Rank Math's primary category (`uf_get_news_primary_category()`). A category filter on top (`template-parts/news-filter.php`: Todas, Música, Shows, Cinema, TV & Streaming, Literatura, Arte & Exposições) links to the category pages, which use the same lead, list and filter (`archive.php`, `uf_is_noticias_filter_category()`). Plain links, no script; the categories are set in `uf_get_noticias_filter_slugs()` and empty ones are left out.
-- `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields. The agenda is a dated list: a heading per month and per date, then one row per show (doors time, title, line-up, venue and city, small poster), with every upcoming show on one page and no "load more" script. On phones the event page keeps an "Ingressos" bar fixed to the bottom of the screen (CSS only). Agenda rows carry no microdata; the event's structured data is on its own page (events plugin).
+- `archive-event.php` and `single-event.php`: the agenda (`/agenda`) and single event pages, built on the events plugin's fields. The agenda is a dated list: a heading per month and per date, then one row per show (doors time, title, line-up, venue and city, small poster), with every upcoming show on one page and no "load more" script. The same template shows the weekend page (`/agenda/fim-de-semana/`), with links on top to switch between the two. On phones the event page keeps an "Ingressos" bar fixed to the bottom of the screen (CSS only). Agenda rows carry no microdata; the event's structured data is on its own page (events plugin).
 - Pink (`$color-accent`) is the site's flare: the bar under the logo is plain pink (rainbow in June), and the solid pink label is kept for the Destaques and the home page's lead story. Other lists show the category as small pink text (`uf-category-label` mixin), and the home sections' "Todas as …" are pink text links (`.section-link`).
 - `404.php`: the missing page ("Página não encontrada": search, links to the home page, agenda and Resenhas, and the six latest stories). It only shows when Rank Math's Redirections "Fallback Behavior" is "Default 404".
 - Cookie banner: Complianz's banner is restyled in `sass/components/_cookie-banner.scss` (dark brown, pink "Aceitar", outlined "Rejeitar" the same size, Archivo Condensed buttons and Heebo text, a bar along the bottom on phones). Colours, fonts and layout come from the theme; the banner text, its buttons and its position stay Complianz settings. Keep the position "bottom right" and the type "Opt-in", which the CSS is built for.
@@ -84,7 +84,7 @@ The plugins' admin texts follow each user's profile language (Usuários › Perf
 
 ### Underfloripa Events
 
-Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, a widget that remembers the visitor's city and offers "Perto de mim", and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
+Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), this weekend's shows at `/agenda/fim-de-semana/`, the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, a widget that remembers the visitor's city and offers "Perto de mim", and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
 
 Features, requirements, fields, supported ticket sites, files and deploy steps are in the plugin's own [README](wp-content/plugins/underfloripa-events/README.md).
 
@@ -115,7 +115,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-26):** theme 1.24.1, Events 1.12.2, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.9.1 are on `main`. The live site has the same theme and Editorial Desk, and Events 1.12.0, so Events 1.12.2 is still to be uploaded. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-27):** theme 1.25.0, Events 1.13.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on `main`. The live site has the same Editorial Desk, theme 1.24.1 and Events 1.12.2, so the new theme and Events are still to be uploaded (Events first). The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
@@ -123,10 +123,9 @@ This roadmap is for the website. Plugins with their own keep it in their README:
 
 A proposal from the docs review of 2026-12-26, **not decided**. Each item is described in the sections below.
 
-1. Upload Events 1.12.2, and Revisor 1.5.0 if it isn't live yet.
+1. Upload Events 1.13.0 and theme 1.25.0, and Revisor 1.5.0 if it isn't live yet.
 2. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
 3. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
-4. "Adicionar à agenda" and the weekend page (Phase G). Both use event data the site already has.
 
 The Instagram carousel can start once its Canva backgrounds and font names are ready and the host is known to have Imagick.
 
@@ -143,8 +142,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 **New features (Phase G)**
 
 - [ ] Artist pages (an artist taxonomy).
-- [ ] "Adicionar à agenda" (add to calendar) on event pages.
-- [ ] A weekend page: what's on this weekend.
+- [ ] "Adicionar à agenda" (add to calendar) on event pages. A nice to have (Alexandre, 2026-12-27).
 - [ ] A weekly email.
 - [ ] Filters on the Resenhas page.
 

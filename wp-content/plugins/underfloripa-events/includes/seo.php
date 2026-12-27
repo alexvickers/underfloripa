@@ -275,5 +275,9 @@ function uf_agenda_breadcrumb_label($crumbs) {
 		}
 	}
 
+	if (uf_is_weekend_agenda()) {
+		$crumbs[] = ['Fim de semana', uf_get_weekend_url()];
+	}
+
 	return $crumbs;
 }

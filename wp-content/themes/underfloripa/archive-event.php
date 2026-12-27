@@ -4,6 +4,10 @@ if (! defined('ABSPATH')) {
     exit;
 }
 
+// The weekend page (/agenda/fim-de-semana/) is this same list with only the
+// events from Friday to Sunday (events plugin, includes/agenda.php).
+$is_weekend = function_exists('uf_is_weekend_agenda') && uf_is_weekend_agenda();
+
 get_header(); ?>
 
 <div class="site-container events">
@@ -23,14 +27,31 @@ get_header(); ?>
                 <h1><?php the_archive_title(); ?></h1>
                 <div class="archive-description"><?php the_archive_description(); ?></div>
 
+                <?php // The whole agenda or this weekend, keeping the city. Plain links, same look as the Notícias filter. ?>
+                <?php if (function_exists('uf_get_weekend_url')) :
+                    $tab_city = uf_get_agenda_city() ? uf_get_agenda_city()->slug : '';
+                ?>
+                    <nav class="news-filter" aria-label="Filtrar a agenda por data">
+                        <ul>
+                            <li><a href="<?php echo esc_url(uf_get_agenda_url($tab_city)); ?>"<?php echo $is_weekend ? '' : ' aria-current="page"'; ?>>Todos os shows</a></li>
+                            <li><a href="<?php echo esc_url(uf_get_weekend_url($tab_city)); ?>"<?php echo $is_weekend ? ' aria-current="page"' : ''; ?>>Neste fim de semana</a></li>
+                        </ul>
+                    </nav>
+                <?php endif; ?>
+
                 <?php
                 // City and venue selectors: a plain GET form, so it works without
                 // JavaScript and every view has its own shareable URL
-                // (/agenda/?cidade=slug, /agenda/?cidade=slug&local=slug).
+                // (/agenda/?cidade=slug, /agenda/?cidade=slug&local=slug). The weekend
+                // page lists the cities with shows this weekend and has no venue selector.
                 $agenda_city  = function_exists('uf_get_agenda_city') ? uf_get_agenda_city() : null;
                 $agenda_venue = ($agenda_city && function_exists('uf_get_agenda_venue')) ? uf_get_agenda_venue($agenda_city) : null;
                 $cities       = function_exists('uf_get_cities_with_upcoming_events') ? uf_get_cities_with_upcoming_events() : [];
-                $venues       = ($agenda_city && function_exists('uf_get_venues_with_upcoming_events')) ? uf_get_venues_with_upcoming_events($agenda_city->slug) : [];
+                if ($is_weekend) {
+                    $cities = uf_get_weekend_cities();
+                }
+                $agenda_link  = $is_weekend ? 'uf_get_weekend_url' : 'uf_get_agenda_url';
+                $venues       = (!$is_weekend && $agenda_city && function_exists('uf_get_venues_with_upcoming_events')) ? uf_get_venues_with_upcoming_events($agenda_city->slug) : [];
 
                 // Keep the current city in the list even when it has no upcoming events.
                 $agenda_city_name = $agenda_city
@@ -41,13 +62,13 @@ get_header(); ?>
                 }
 
                 if (count($cities) > 1 || $agenda_city) : ?>
-                    <form class="agenda-city-filter" method="get" action="<?php echo esc_url(uf_get_agenda_url()); ?>">
+                    <form class="agenda-city-filter" method="get" action="<?php echo esc_url($agenda_link()); ?>">
                         <div class="agenda-city-filter__field">
                             <label for="agenda-city"><?php esc_html_e('Cidade', 'underfloripa'); ?></label>
                             <select id="agenda-city" name="cidade">
                                 <option value=""><?php esc_html_e('Todas as cidades', 'underfloripa'); ?></option>
                                 <?php foreach ($cities as $slug => $name) : ?>
-                                    <option value="<?php echo esc_attr($slug); ?>" data-url="<?php echo esc_url(uf_get_agenda_url($slug)); ?>" <?php selected($agenda_city ? $agenda_city->slug : '', $slug); ?>><?php echo esc_html($name); ?></option>
+                                    <option value="<?php echo esc_attr($slug); ?>" data-url="<?php echo esc_url($agenda_link($slug)); ?>" <?php selected($agenda_city ? $agenda_city->slug : '', $slug); ?>><?php echo esc_html($name); ?></option>
                                 <?php endforeach; ?>
                             </select>
                         </div>
@@ -87,6 +108,9 @@ get_header(); ?>
                     $agenda_venue ? $agenda_venue['id'] : 0
                 )
                 : ['post__in' => [0]];
+            if ($is_weekend) {
+                $args = uf_get_weekend_query_args($agenda_city ? $agenda_city->slug : '');
+            }
 
             $events = new WP_Query($args);
             $days   = function_exists('uf_get_events_by_date') ? uf_get_events_by_date($events) : [];
@@ -125,7 +149,18 @@ get_header(); ?>
                 </div>
                 <?php
                 wp_reset_postdata();
-            elseif ($agenda_city) : ?>
+            elseif ($is_weekend) : ?>
+                <p class="agenda-empty">
+                    <?php
+                    echo esc_html(
+                        $agenda_city
+                            ? sprintf('Nenhum show marcado em %s neste fim de semana.', uf_format_city_name($agenda_city_name))
+                            : 'Nenhum show marcado para este fim de semana por enquanto.'
+                    );
+                    ?>
+                    <a href="<?php echo esc_url(uf_get_agenda_url($agenda_city ? $agenda_city->slug : '')); ?>">Ver os próximos shows</a>
+                </p>
+            <?php elseif ($agenda_city) : ?>
                 <p class="agenda-empty">
                     <?php
                     printf(

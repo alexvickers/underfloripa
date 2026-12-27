@@ -455,6 +455,107 @@ function uf_get_agenda_query_args($paged = 1, $city_slug = '', $venue_id = 0) {
 }
 
 /**
+ * The weekend the "Neste fim de semana" page covers, Friday to Sunday: the
+ * coming one from Monday to Thursday, the current one from Friday to Sunday.
+ *
+ * @param DateTimeInterface|null $now The moment to count from; defaults to now, in the site's timezone.
+ * @return array{0: string, 1: string} Friday and Sunday (Ymd).
+ */
+function uf_get_weekend_range($now = null) {
+	$now    = DateTimeImmutable::createFromFormat('!Ymd', $now ? $now->format('Ymd') : current_time('Ymd'));
+	$offset = 5 - (int) $now->format('N'); // Friday is 5; Saturday and Sunday count back to it.
+	$friday = $now->modify(sprintf('%+d days', $offset));
+
+	return [$friday->format('Ymd'), $friday->modify('+2 days')->format('Ymd')];
+}
+
+/**
+ * Query arguments for this weekend's events that are still to come (days
+ * already gone are left out), optionally for one city.
+ *
+ * @param string $city_slug A venue_city term slug, or '' for all cities.
+ * @return array
+ */
+function uf_get_weekend_query_args($city_slug = '') {
+	$args = uf_get_agenda_query_args(1, $city_slug);
+	if (isset($args['meta_query'])) {
+		// On top of "today or later" and the city.
+		$args['meta_query'][] = [
+			'key'     => 'event_date',
+			'value'   => uf_get_weekend_range(),
+			'compare' => 'BETWEEN',
+			'type'    => 'NUMERIC',
+		];
+	}
+	return $args;
+}
+
+/**
+ * Cities with events this weekend, for the weekend page's city selector.
+ * A merged city's events count for its main city.
+ *
+ * @return array<string, string> City names keyed by slug, sorted by name.
+ */
+function uf_get_weekend_cities() {
+	static $cities = null;
+	if ($cities !== null) {
+		return $cities;
+	}
+
+	$cities = [];
+	$query  = new WP_Query(uf_get_weekend_query_args());
+	foreach ($query->posts as $event) {
+		$terms = get_the_terms((int) get_post_meta($event->ID, 'venue_post', true), 'venue_city');
+		if (is_wp_error($terms) || empty($terms)) {
+			continue;
+		}
+		$slug          = uf_get_main_city_slug($terms[0]->slug);
+		$cities[$slug] = uf_get_city_name($slug, $terms[0]->name);
+	}
+	uasort($cities, function ($a, $b) {
+		return strcasecmp(remove_accents($a), remove_accents($b));
+	});
+
+	return $cities;
+}
+
+/**
+ * Whether the current page is the weekend page (/agenda/fim-de-semana/).
+ *
+ * @return bool
+ */
+function uf_is_weekend_agenda() {
+	return is_post_type_archive('event') && (bool) get_query_var('uf_weekend');
+}
+
+/**
+ * URL of the weekend page, optionally for one city.
+ *
+ * @param string $city_slug A venue_city term slug, or '' for all cities.
+ * @return string
+ */
+function uf_get_weekend_url($city_slug = '') {
+	$url = trailingslashit(uf_get_agenda_url()) . user_trailingslashit('fim-de-semana');
+	return $city_slug !== '' ? add_query_arg('cidade', $city_slug, $url) : $url;
+}
+
+/**
+ * The weekend's dates in Portuguese: "1 a 3 de janeiro", or "30 de janeiro a
+ * 1 de fevereiro" across two months.
+ *
+ * @return string
+ */
+function uf_format_weekend_range() {
+	list($from, $to) = array_map(function ($ymd) {
+		// "3 de janeiro de 2027" without the year.
+		return implode(' de ', array_slice(explode(' de ', uf_format_event_date_long($ymd)), 0, 2));
+	}, uf_get_weekend_range());
+
+	list($from_day, $from_month) = explode(' de ', $from);
+	return ($from_month === explode(' de ', $to)[1] ? $from_day : $from) . ' a ' . $to;
+}
+
+/**
  * Events grouped by date for the agenda list, earliest doors first within a
  * date and events without a doors time last.
  *
