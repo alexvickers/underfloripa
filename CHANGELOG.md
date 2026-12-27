@@ -5,12 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
-Merged to `main`, not yet on the live site (for Revisor 1.5.0, not confirmed).
+## [Theme 1.26.0 and Events 1.14.0] - 2026-12-27
 
 ### Added
 
 - **Events**: "Salvar na agenda" links in the event details, for Google Calendar and for Apple Calendar or Outlook, on upcoming events. New file `includes/calendar.php`. Version 1.14.0. (#131)
 - **Theme**: a "Neste fim de semana" section on the home page, between Últimas Notícias and Resenhas, with the weekend's first six shows and a link to the weekend page. It is left out when the weekend has no shows. New file `template-parts/home/weekend.php`. Version 1.26.0. (#130)
+
+## [Revisor 1.5.0] - 2026-12-27
 
 ### Changed
 
