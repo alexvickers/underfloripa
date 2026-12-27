@@ -12,6 +12,22 @@
 	.review-filter {
 		margin: 1.5rem 0 1rem;
 
+		// Phones, where the row is swiped: the chosen genre comes right after
+		// "Todos os gêneros", so it is never off-screen.
+		@include respond-to(md) {
+			li {
+				order: 3;
+			}
+
+			li:has([aria-current="page"]) {
+				order: 2;
+			}
+
+			li:first-child {
+				order: 1;
+			}
+		}
+
 		a {
 			border-color: rgba($color-offwhite, 0.45);
 			color: $color-offwhite;
