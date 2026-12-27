@@ -12,9 +12,11 @@
 	}
 }
 
-// Review cards (template-parts/review-card.php): home page "Resenhas" and
-// "Outras Resenhas" at the end of a review.
+// Review cards (template-parts/review-card.php): home page "Resenhas", "Outras
+// Resenhas" at the end of a review, and the Resenhas and genre pages
+// (.review-wall, whose columns are in pages/_resenha-archive.scss).
 .review-grid,
+.review-wall,
 .related-reviews {
 	.review-cards {
 		display: grid;
@@ -47,6 +49,7 @@
 			overflow: hidden;
 			border-radius: 4px;
 			box-shadow: 0 1px 3px rgba(0, 0, 0, 0.08);
+			background-color: $color-dark; // a review without a cover
 
 			img {
 				width: 100% !important;
@@ -97,9 +100,10 @@
 	}
 }
 
-// Phones: the home page keeps two covers per row, so the 8 reviews don't push
-// the sections below them too far down.
-.review-grid .review-cards {
+// Phones: the home page and the archive keep two covers per row, so the page
+// stays short.
+.review-grid .review-cards,
+.review-wall .review-cards {
 	@media (max-width: 640px) {
 		grid-template-columns: repeat(2, minmax(0, 1fr));
 		gap: 1.5rem 1rem;
