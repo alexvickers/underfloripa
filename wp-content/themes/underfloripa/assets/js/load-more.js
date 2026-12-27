@@ -35,6 +35,8 @@ const loadMorePosts = () => {
     day: my_ajax_obj.day || 0,
     post_type: my_ajax_obj.post_type,
     is_noticias: my_ajax_obj.is_noticias || 0,
+    genero: my_ajax_obj.genero || "",
+    ordem: my_ajax_obj.ordem || "",
   });
 
   if (ajaxAction === "load_more_search" && my_ajax_obj.search_query) {

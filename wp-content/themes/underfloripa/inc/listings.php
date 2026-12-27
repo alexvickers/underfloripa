@@ -10,7 +10,8 @@ if (! defined('ABSPATH')) {
  * - coverage: Coberturas, photos first (category-coberturas.php)
  * - column:   one column, such as Singles Singulares (template-parts/archive-coluna.php)
  * - news:     Notícias and its categories (page-noticias.php, archive.php)
- * - reviews:  Gêneros, a grid of Resenhas cards (archive.php)
+ * - reviews:  Resenhas (category-resenhas.php, with its filter and sorting in
+ *             inc/reviews-archive.php) and Gêneros (archive.php), a grid of covers
  * - archive:  everything else: tags, authors, dates, Entrevistas, Crônicas...
  *             (archive.php, author.php), a compact list
  *
@@ -103,6 +104,9 @@ function uf_get_listing_layout($term = null)
 	if ($term->slug === 'coberturas') {
 		return 'coverage';
 	}
+	if ($term->slug === 'resenhas') {
+		return 'reviews';
+	}
 	if (uf_get_category_column($term->term_id)) {
 		return 'column';
 	}
@@ -112,8 +116,8 @@ function uf_get_listing_layout($term = null)
 
 /**
  * Card template for the current post in a listing, for the page and its "load
- * more". Reviews keep the Resenhas card everywhere but in the news lists,
- * which don't have any.
+ * more". Among other stories, reviews are Resenhas cards laid out as rows; the
+ * news lists don't have any.
  *
  * @param string $layout From uf_get_listing_layout().
  * @return string Suffix for get_template_part('template-parts/content', ...).
@@ -125,6 +129,9 @@ function uf_get_listing_template($layout)
 	}
 	if ($layout === 'column') {
 		return 'coluna';
+	}
+	if ($layout === 'reviews') {
+		return 'review-cover';
 	}
 	if ($layout !== 'news' && has_category('resenhas')) {
 		return 'resenha';
@@ -143,8 +150,11 @@ function uf_get_listing_request_data()
 {
 	$object = get_queried_object();
 	$is_term = $object instanceof WP_Term;
+	$reviews = is_category('resenhas') ? uf_get_reviews_view() : ['genre' => '', 'sort' => ''];
 
 	return [
+		'genero'   => $reviews['genre'],
+		'ordem'    => $reviews['sort'],
 		'taxonomy' => $is_term ? $object->taxonomy : '',
 		'term_id'  => $is_term ? $object->term_id : 0,
 		'year'     => is_date() ? (int) get_query_var('year') : 0,
@@ -183,6 +193,13 @@ function uf_get_listing_request_args($request)
 				'terms'    => $term_id,
 			],
 		];
+	}
+
+	// Resenhas: the page's own genre filter and order.
+	if ($term && $term->taxonomy === 'category' && $term->slug === 'resenhas') {
+		$view_args         = uf_get_reviews_query_args(uf_get_reviews_view($request));
+		$args['tax_query'] = array_merge($args['tax_query'], $view_args['tax_query'] ?? []);
+		$args             += $view_args;
 	}
 
 	if (! empty($request['author_id'])) {
