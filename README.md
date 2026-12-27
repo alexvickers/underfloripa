@@ -115,7 +115,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-27):** theme 1.26.0, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on `main`. The live site has the same Editorial Desk, theme 1.25.0 and Events 1.13.0, so theme 1.26.0 and Events 1.14.0 are still to be uploaded. The upload of Revisor 1.5.0 is not confirmed. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-27):** theme 1.26.0, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.1.0 and Editorial Desk 1.10.0 are on `main` and on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
@@ -123,9 +123,8 @@ This roadmap is for the website. Plugins with their own keep it in their README:
 
 A proposal from the docs review of 2026-12-26, **not decided**. Each item is described in the sections below.
 
-1. Upload theme 1.26.0 and Events 1.14.0, and Revisor 1.5.0 if it isn't live yet.
-2. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
-3. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
+1. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
+2. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
 
 The Instagram carousel can start once its Canva backgrounds and font names are ready and the host is known to have Imagick.
 
