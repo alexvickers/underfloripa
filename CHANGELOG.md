@@ -5,6 +5,16 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Share**: Instagram carousel for album reviews, in the same **Montar carrossel** window: cover, short text with two band photos, and "Para quem curte". Artist, album, label, year and cover come from the review; Claude writes the texts and the caption, and the window names the suggested artists that the review doesn't mention. New file `includes/carousel-review.php`. The three new art files are not in the repository. Version 1.4.0. (#PRNUM)
+
+### Changed
+
+- **Share**: small headlines on the carousels have lighter wear, so they stay readable. Version 1.4.0. (#PRNUM)
+
+## [Share 1.3.1] - 2026-12-27
+
 ### Changed
 
 - **Share**: the Singles Singulares carousel's caption follows the structure and tone of the ones Alexandre writes: opening, genres, artists, invitation and always five hashtags (#SinglesSingulares, three for the edition, #UnderFloripa), instead of a list of songs. Version 1.3.1. (#146)

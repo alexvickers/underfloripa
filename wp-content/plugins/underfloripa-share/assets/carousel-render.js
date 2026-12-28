@@ -24,12 +24,22 @@
 		{ cover: [ 267, 511, -1.8 ], band: [ 276, 1076, 5.6 ] }
 	];
 
+	// Polaroids of the album review's slides: centre, tilt and size.
+	var REVIEW_COVER = [ 540, 584, 0, 656 / FRAME_W ];
+	var REVIEW_BANDS = { band: [ 320, 957, 4.9, 470 / FRAME_W ], band2: [ 805, 1093, -3.5, 470 / FRAME_W ] };
+
+	// Art files each carousel needs.
+	var ART = {
+		singles: [ 'cover', 'single', 'closing', 'polaroid', 'underline', 'worn' ],
+		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid', 'worn' ]
+	};
+
 	// Text column of a single's slide.
 	var COL_X = 781;
 	var COL_W = 424;
 
-	var assets = null;
-	var loading = null;
+	var assets = {};
+	var loading = {};
 
 	function loadImage( src ) {
 		return new Promise( function ( resolve, reject ) {
@@ -51,16 +61,16 @@
 	}
 
 	/**
-	 * Loads the art and the fonts once.
+	 * Loads the art and the fonts of one carousel type once.
 	 *
-	 * config.art: URLs of cover, single, closing, polaroid, underline and worn.
+	 * config.art: URLs by name, see ART.
 	 * config.fonts: URLs of body, and either headline (Zuume Rough) or fallback and fallbackExt (Anton).
 	 */
-	function load( config ) {
-		if ( loading ) {
-			return loading;
+	function load( config, type ) {
+		if ( loading[ type ] ) {
+			return loading[ type ];
 		}
-		var names = [ 'cover', 'single', 'closing', 'polaroid', 'underline', 'worn' ];
+		var names = ART[ type ];
 		var fonts = [ loadFont( 'UF Carousel Body', config.fonts.body ) ];
 		if ( config.fonts.headline ) {
 			fonts.push( loadFont( 'UF Carousel Headline', config.fonts.headline ) );
@@ -68,22 +78,22 @@
 			fonts.push( loadFont( 'UF Carousel Headline', config.fonts.fallback ) );
 			fonts.push( loadFont( 'UF Carousel Headline Ext', config.fonts.fallbackExt ) );
 		}
-		loading = Promise.all( [
+		loading[ type ] = Promise.all( [
 			Promise.all( names.map( function ( name ) {
 				return loadImage( config.art[ name ] );
 			} ) ),
 			Promise.all( fonts )
 		] ).then( function ( loaded ) {
-			assets = { ownFont: !! config.fonts.headline };
+			assets.ownFont = !! config.fonts.headline;
 			names.forEach( function ( name, i ) {
 				assets[ name ] = loaded[ 0 ][ i ];
 			} );
 		} );
 		// Let the next attempt start over after a network error.
-		loading.catch( function () {
-			loading = null;
+		loading[ type ].catch( function () {
+			loading[ type ] = null;
 		} );
-		return loading;
+		return loading[ type ];
 	}
 
 	function bodyFont( size ) {
@@ -159,6 +169,8 @@
 		l.rect( 0, size * 0.5, WIDTH, size * 0.85 );
 		l.clip();
 		l.globalCompositeOperation = 'destination-out';
+		// The wear has a fixed size, so on small letters it would eat them.
+		l.globalAlpha = size < 65 ? 0.35 : 1;
 		l.drawImage( assets.worn, -( ( seed * 137 ) % 400 ), -( ( seed * 71 ) % 300 ), 1536, 768 );
 		ctx.drawImage( layer, 0, baseline - size * 1.35 );
 	}
@@ -202,6 +214,7 @@
 		ctx.save();
 		ctx.translate( place[ 0 ], place[ 1 ] );
 		ctx.rotate( place[ 2 ] * Math.PI / 180 );
+		ctx.scale( place[ 3 ] || 1, place[ 3 ] || 1 );
 		ctx.save();
 		ctx.beginPath();
 		ctx.rect( -PHOTO_W / 2, -PHOTO_H / 2, PHOTO_W, PHOTO_H );
@@ -322,11 +335,113 @@
 		return problems;
 	}
 
+	function drawReviewCover( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'review-cover' ], 0, 0, WIDTH, HEIGHT );
+		polaroid( ctx, REVIEW_COVER, slide.cover, false );
+
+		// Artist: one line, or two smaller ones in the same space.
+		var max = assets.ownFont ? 126 : 105;
+		var artist = String( slide.artist || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, artist, 900, max, Math.round( max * 0.62 ), 1 );
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, headlineFont, artist, 900, Math.round( max * 0.62 ), Math.round( max * 0.3 ), 2 );
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'artist' );
+		}
+		fit.lines.forEach( function ( line, i ) {
+			headline( ctx, line, 540, 1060 - ( fit.lines.length - 1 - i ) * fit.size * 1.08, fit.size, i + 1 );
+		} );
+
+		// Album, on the pink stroke.
+		var albumMax = assets.ownFont ? 67 : 56;
+		var album = String( slide.album || '' ).toLocaleUpperCase( 'pt-BR' );
+		fit = fitText( ctx, headlineFont, album, 500, albumMax, Math.round( albumMax * 0.7 ), 1 );
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, headlineFont, album, 860, Math.round( albumMax * 0.7 ), Math.round( albumMax * 0.4 ), 1 );
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'album' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 540, 1104 + fit.size * 0.43, fit.size, 7 );
+
+		fit = fitText( ctx, bodyFont, slide.details, 860, 50, 30, 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'details' );
+		}
+		bodyLines( ctx, fit, 530, 1222, Math.round( fit.size * 1.2 ) );
+		return problems;
+	}
+
+	function drawReviewText( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'review-text' ], 0, 0, WIDTH, HEIGHT );
+		polaroid( ctx, REVIEW_BANDS.band, slide.band, true );
+		polaroid( ctx, REVIEW_BANDS.band2, slide.band2, true );
+
+		var max = assets.ownFont ? 72 : 60;
+		var title = String( slide.headline || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, title, 850, max, Math.round( max * 0.6 ), 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'headline' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 540, 146 + fit.size * 0.43, fit.size, 2 );
+
+		// Text: as large as the space above the photos allows, in the middle of it when short.
+		var top = 228;
+		var bottom = 650;
+		var size = 46;
+		var lines;
+		var lineHeight;
+		for ( ;; ) {
+			ctx.font = bodyFont( size );
+			lineHeight = Math.round( size * 1.17 );
+			lines = wrap( ctx, slide.text, 884 );
+			if ( size <= 30 || ( lines.length * lineHeight <= bottom - top && widest( ctx, lines ) <= 884 ) ) {
+				break;
+			}
+			size -= 1;
+		}
+		var spare = bottom - top - lines.length * lineHeight;
+		if ( spare < 0 ) {
+			problems.push( 'text' );
+		}
+		bodyLines( ctx, { size: size, lines: lines }, 540, top + Math.max( 0, spare ) / 2 + size * 0.95, lineHeight );
+		return problems;
+	}
+
+	function drawReviewClosing( ctx, slide ) {
+		ctx.drawImage( assets[ 'review-closing' ], 0, 0, WIDTH, HEIGHT );
+		var lines = String( slide.names || '' ).split( '\n' ).filter( function ( line ) {
+			return line.trim();
+		} );
+		var size = 56;
+		for ( ; size > 34; size -= 1 ) {
+			ctx.font = bodyFont( size );
+			if ( widest( ctx, lines ) <= 580 ) {
+				break;
+			}
+		}
+		ctx.font = bodyFont( size );
+		var fits = widest( ctx, lines ) <= 600 && lines.length <= 5;
+		bodyLines( ctx, { size: size, lines: lines }, 555, 420 - ( lines.length - 1 ) * 28, 56 );
+		return fits ? [] : [ 'names' ];
+	}
+
+	/** Where each photo of a slide goes. */
+	function frames( slide, index ) {
+		if ( 'single' === slide.type ) {
+			return LAYOUTS[ ( index || 0 ) % LAYOUTS.length ];
+		}
+		return { 'review-cover': { cover: REVIEW_COVER }, 'review-text': REVIEW_BANDS }[ slide.type ] || {};
+	}
+
 	/**
 	 * Draws one slide. load() must have finished.
 	 *
 	 * @param {HTMLCanvasElement} canvas Canvas; its size is set here.
-	 * @param {Object}            slide  type: cover, single or closing, plus its texts and photos.
+	 * @param {Object}            slide  type (cover, single, closing, review-cover, review-text or review-closing), plus its texts and photos.
 	 * @param {number}            index  Position among the singles, for the polaroids' tilt.
 	 * @return {string[]} Fields whose text does not fit.
 	 */
@@ -344,16 +459,26 @@
 		if ( 'single' === slide.type ) {
 			return drawSingle( ctx, slide, index || 0 );
 		}
+		if ( 'review-cover' === slide.type ) {
+			return drawReviewCover( ctx, slide );
+		}
+		if ( 'review-text' === slide.type ) {
+			return drawReviewText( ctx, slide );
+		}
+		if ( 'review-closing' === slide.type ) {
+			return drawReviewClosing( ctx, slide );
+		}
 		ctx.drawImage( assets.closing, 0, 0, WIDTH, HEIGHT );
 		return [];
 	}
 
-	/** Which photo is at a point of a single's slide: 'cover', 'band' or ''. */
-	function photoAt( index, x, y ) {
-		var layout = LAYOUTS[ index % LAYOUTS.length ];
+	/** Name of the photo at a point of a slide, or ''. */
+	function photoAt( slide, index, x, y ) {
+		var layout = frames( slide, index );
 		var found = '';
-		[ 'cover', 'band' ].forEach( function ( name ) {
-			if ( Math.abs( x - layout[ name ][ 0 ] ) <= FRAME_W / 2 && Math.abs( y - layout[ name ][ 1 ] ) <= FRAME_H / 2 ) {
+		Object.keys( layout ).forEach( function ( name ) {
+			var scale = layout[ name ][ 3 ] || 1;
+			if ( Math.abs( x - layout[ name ][ 0 ] ) <= scale * FRAME_W / 2 && Math.abs( y - layout[ name ][ 1 ] ) <= scale * FRAME_H / 2 ) {
 				found = name;
 			}
 		} );
@@ -361,12 +486,14 @@
 	}
 
 	/** Position of a photo after dragging it by dx, dy slide pixels. */
-	function move( photo, dx, dy ) {
+	function move( slide, index, name, dx, dy ) {
+		var photo = slide[ name ];
 		var box = photoBox( photo );
+		var scale = frames( slide, index )[ name ][ 3 ] || 1;
 		function clamp( value, slack, delta ) {
 			return slack < 1 ? 0 : Math.max( -1, Math.min( 1, ( value || 0 ) + delta / slack ) );
 		}
-		return { x: clamp( photo.x, box.slackX, dx ), y: clamp( photo.y, box.slackY, dy ) };
+		return { x: clamp( photo.x, box.slackX, dx / scale ), y: clamp( photo.y, box.slackY, dy / scale ) };
 	}
 
 	window.ufCarouselRender = {

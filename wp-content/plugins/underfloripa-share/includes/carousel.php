@@ -1,7 +1,9 @@
 <?php
 /**
- * Instagram carousel of the Singles Singulares column: reads the singles from
- * the post, keeps the editor's changes and gets the covers. The slides are
+ * Instagram carousels. The album review's own parts are in includes/carousel-review.php.
+ *
+ * Reads the post (for the Singles Singulares column, its singles), keeps the
+ * editor's changes and gets the singles' covers. The slides are
  * drawn in the browser (assets/carousel-render.js), so the host needs no image
  * library.
  */
@@ -25,13 +27,54 @@ function uf_carousel_user_can() {
 }
 
 /**
- * Category whose posts get the carousel.
+ * Category of the Singles Singulares column.
  *
  * @return WP_Term|null
  */
 function uf_carousel_get_category() {
 	$term = get_category_by_slug( 'singles-singulares' );
 	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Categories whose posts get a carousel, and which one.
+ *
+ * @return string[] Carousel type (singles or review) by category ID.
+ */
+function uf_carousel_get_types() {
+	$types = array();
+	foreach ( array( 'singles-singulares' => 'singles', 'resenhas' => 'review' ) as $slug => $type ) {
+		$term = get_category_by_slug( $slug );
+		if ( $term instanceof WP_Term ) {
+			$types[ $term->term_id ] = $type;
+		}
+	}
+	return $types;
+}
+
+/**
+ * Which carousel a post gets.
+ *
+ * @param WP_Post $post Post.
+ * @return string singles, review or empty.
+ */
+function uf_carousel_get_type( $post ) {
+	foreach ( uf_carousel_get_types() as $category => $type ) {
+		if ( has_category( $category, $post ) ) {
+			return $type;
+		}
+	}
+	return '';
+}
+
+/**
+ * Photos of each item, by carousel type.
+ *
+ * @param string $type singles or review.
+ * @return string[]
+ */
+function uf_carousel_get_photo_names( $type ) {
+	return 'review' === $type ? array( 'cover', 'band', 'band2' ) : array( 'cover', 'band' );
 }
 
 /**
@@ -204,10 +247,14 @@ function uf_carousel_clean_photo( $photo ) {
 /**
  * Cleans a carousel sent by the editor.
  *
- * @param array $data Raw carousel.
+ * @param array  $data Raw carousel.
+ * @param string $type singles or review.
  * @return array
  */
-function uf_carousel_clean( array $data ) {
+function uf_carousel_clean( array $data, $type = 'singles' ) {
+	if ( 'review' === $type ) {
+		return uf_carousel_review_clean( $data );
+	}
 	$items = array();
 	foreach ( array_slice( array_values( (array) ( $data['items'] ?? array() ) ), 0, UF_CAROUSEL_MAX_ITEMS ) as $item ) {
 		$item    = (array) $item;
@@ -221,6 +268,7 @@ function uf_carousel_clean( array $data ) {
 		);
 	}
 	return array(
+		'type'     => 'singles',
 		'number'   => substr( preg_replace( '/\D/', '', (string) ( $data['number'] ?? '' ) ), 0, 4 ),
 		'subtitle' => sanitize_textarea_field( (string) ( $data['subtitle'] ?? '' ) ),
 		'caption'  => sanitize_textarea_field( (string) ( $data['caption'] ?? '' ) ),
@@ -235,6 +283,9 @@ function uf_carousel_clean( array $data ) {
  * @return array
  */
 function uf_carousel_from_post( $post ) {
+	if ( 'review' === uf_carousel_get_type( $post ) ) {
+		return uf_carousel_review_from_post( $post );
+	}
 	$items = array();
 	foreach ( uf_carousel_parse_items( $post->post_content ) as $item ) {
 		$items[] = array(
@@ -261,7 +312,7 @@ function uf_carousel_from_post( $post ) {
  */
 function uf_carousel_with_urls( array $carousel ) {
 	foreach ( $carousel['items'] as &$item ) {
-		foreach ( array( 'cover', 'band' ) as $name ) {
+		foreach ( uf_carousel_get_photo_names( $carousel['type'] ) as $name ) {
 			$id                   = $item[ $name ]['id'];
 			$item[ $name ]['url'] = $id ? (string) wp_get_attachment_image_url( $id, 'large' ) : '';
 		}
@@ -329,9 +380,8 @@ function uf_carousel_register_routes() {
 	};
 	$get_post = static function ( WP_REST_Request $request ) {
 		$post = get_post( (int) $request['id'] );
-		$term = uf_carousel_get_category();
-		if ( ! $post || ! $term || ! has_category( $term->term_id, $post ) ) {
-			return new WP_Error( 'uf_carousel_post', __( 'Este post não é da coluna Singles Singulares. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
+		if ( ! $post || '' === uf_carousel_get_type( $post ) ) {
+			return new WP_Error( 'uf_carousel_post', __( 'Este post não é uma resenha nem da coluna Singles Singulares. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
 		}
 		return $post;
 	};
@@ -351,7 +401,9 @@ function uf_carousel_register_routes() {
 						return $post;
 					}
 					$saved = $request['fresh'] ? null : get_post_meta( $post->ID, UF_CAROUSEL_META, true );
-					$saved = is_array( $saved ) && ! empty( $saved['items'] ) ? uf_carousel_clean( $saved ) : null;
+					// Carousels saved before 1.4.0 have no type: they are all from the singles column.
+					$type  = uf_carousel_get_type( $post );
+					$saved = is_array( $saved ) && ! empty( $saved['items'] ) && ( $saved['type'] ?? 'singles' ) === $type ? uf_carousel_clean( $saved, $type ) : null;
 					return uf_carousel_with_urls( $saved ? $saved : uf_carousel_from_post( $post ) );
 				},
 			),
@@ -364,7 +416,7 @@ function uf_carousel_register_routes() {
 					if ( is_wp_error( $post ) ) {
 						return $post;
 					}
-					update_post_meta( $post->ID, UF_CAROUSEL_META, wp_slash( uf_carousel_clean( (array) $request['carousel'] ) ) );
+					update_post_meta( $post->ID, UF_CAROUSEL_META, wp_slash( uf_carousel_clean( (array) $request['carousel'], uf_carousel_get_type( $post ) ) ) );
 					return array( 'saved' => true );
 				},
 			),
@@ -419,13 +471,13 @@ function uf_carousel_enqueue_editor_assets() {
 		return;
 	}
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
-	$term   = uf_carousel_get_category();
-	if ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type || ! $term ) {
+	$types  = uf_carousel_get_types();
+	if ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type || ! $types ) {
 		return;
 	}
 
 	$art = array( 'worn' => uf_carousel_get_file_url( 'worn.webp' ) );
-	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline' ) as $name ) {
+	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing' ) as $name ) {
 		$art[ $name ] = uf_carousel_get_file_url( 'art/' . $name . '.webp' );
 	}
 	// The original headline font is a paid one, so it is not in the public repository.
@@ -449,7 +501,7 @@ function uf_carousel_enqueue_editor_assets() {
 		'uf-carousel-editor',
 		'ufCarousel',
 		array(
-			'category' => $term->term_id,
+			'types'    => (object) $types,
 			'hasArt'   => count( array_filter( $art ) ) === count( $art ),
 			'art'      => $art,
 			'fonts'    => array(
