@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Changed
+
+- **Theme**: the site's pink is a touch darker (`#dc006e` instead of `#e60073`), so pink text on the light background and light text on pink pass PageSpeed's contrast check (4.5:1). Version 1.29.2. (#NN)
+
 ## [Theme 1.29.1] - 2026-12-27
 
 ### Changed
