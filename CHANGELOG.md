@@ -5,6 +5,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+## [Theme 1.29.1] - 2026-12-27
+
 ### Changed
 
 - **Theme**: pages with their own search box (search results and the missing page) no longer repeat it in the sidebar. Version 1.29.1. (#141)
