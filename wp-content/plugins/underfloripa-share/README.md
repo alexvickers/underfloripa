@@ -56,7 +56,7 @@ A cover with the guest, one slide per album and a last slide with the question t
 
 - **Guest**: name and band come from the title ("Os cinco discos indispensáveis de Name (Band)"). Their photo is the post's featured image; it is also the dark background of the last slide. The label at the top of the albums ("Essenciais: Leozinho (tapete tapete)") uses the nickname, when the column has one, and can be edited.
 - **Albums**: each one ends at its player, like the singles, so honourable mentions without a player stay out. Titles come both as "Artist — Album" and "Album — Artist": the part in italics is the album, and Claude checks it. Covers come from the player.
-- **The guest's words** are a quote, so they are never rewritten. Up to 210 characters (`UF_CAROUSEL_PICKS_QUOTE`) they go on the slide as they are; Claude only cuts the longer ones, and the window warns when a cut changed any word (`uf_carousel_picks_is_cut()`).
+- **The guest's words** are a quote, so they are never rewritten. Up to 170 characters (`UF_CAROUSEL_PICKS_QUOTE`) they go on the slide as they are; Claude only cuts the longer ones, and the window warns when a cut changed any word (`uf_carousel_picks_is_cut()`).
 - **Year and label** aren't in the posts. Claude fills them in from memory and leaves them empty when unsure, so they must be checked before posting; the window says so.
 
 ### Saving and drawing

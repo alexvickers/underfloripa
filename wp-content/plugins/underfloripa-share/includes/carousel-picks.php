@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 /** Longest quote, in characters, that goes on a slide as it is. Claude cuts the others. */
-const UF_CAROUSEL_PICKS_QUOTE = 210;
+const UF_CAROUSEL_PICKS_QUOTE = 170;
 
 /**
  * The guest, from titles such as "Os cinco discos indispensáveis de Name (Band)".
