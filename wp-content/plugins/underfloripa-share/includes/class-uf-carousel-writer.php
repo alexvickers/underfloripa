@@ -39,14 +39,20 @@ class UF_Carousel_Writer {
 	 * Writes the texts of a post's carousel.
 	 *
 	 * @param WP_Post $post Column or review.
-	 * @return array|WP_Error See write_singles() and write_review().
+	 * @return array|WP_Error See write_singles(), write_review() and write_picks().
 	 */
 	public static function write( $post ) {
 		$problem = self::setup_problem();
 		if ( '' !== $problem ) {
 			return self::error( $problem, 400 );
 		}
-		return 'review' === uf_carousel_get_type( $post ) ? self::write_review( $post ) : self::write_singles( $post );
+		switch ( uf_carousel_get_type( $post ) ) {
+			case 'review':
+				return self::write_review( $post );
+			case 'picks':
+				return self::write_picks( $post );
+		}
+		return self::write_singles( $post );
 	}
 
 	/**
@@ -111,36 +117,92 @@ class UF_Carousel_Writer {
 		);
 	}
 
+	/**
+	 * @param WP_Post $post Indispensáveis column.
+	 * @return array|WP_Error [ 'subtitle', 'caption', 'tag', 'items' => [ [ 'source', 'artist', 'album', 'year', 'label', 'text', 'altered' => whether the text is more than a cut of the guest's words ] ] ]
+	 */
+	private static function write_picks( $post ) {
+		$discs = uf_carousel_picks_parse( $post->post_content );
+		if ( ! $discs ) {
+			return self::error( __( 'Não encontrei discos neste post. Cada um precisa de um título, um texto e o player do Spotify ou do YouTube. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+		$answer = self::call_claude( self::picks_system_prompt(), self::picks_user_prompt( $post, $discs ), self::picks_schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		$by_number = array();
+		foreach ( (array) ( $answer['discos'] ?? array() ) as $disc ) {
+			if ( is_array( $disc ) ) {
+				$by_number[ (int) ( $disc['numero'] ?? 0 ) ] = $disc;
+			}
+		}
+		$items = array();
+		foreach ( $discs as $i => $disc ) {
+			$written = $by_number[ $i + 1 ] ?? array();
+			$body    = trim( (string) preg_replace( '/\s+/u', ' ', $disc['body'] ) );
+			// These are somebody's words, so a quote that already fits is never rewritten.
+			$text    = mb_strlen( $body ) <= UF_CAROUSEL_PICKS_QUOTE ? $body : self::clean( $written['fala'] ?? '' );
+			$year    = self::clean( $written['ano'] ?? '' );
+			$items[] = array(
+				'source'  => $disc['source'],
+				'artist'  => self::clean( $written['artista'] ?? '' ) ?: $disc['artist'],
+				'album'   => self::clean( $written['disco'] ?? '' ) ?: $disc['album'],
+				'year'    => preg_match( '/^\d{4}$/', $year ) ? $year : '',
+				'label'   => self::clean( $written['gravadora'] ?? '' ),
+				'text'    => $text,
+				'altered' => ! uf_carousel_picks_is_cut( $text, $body ),
+			);
+		}
+		$guest = uf_carousel_picks_get_guest( $post );
+		return array(
+			'subtitle' => self::clean( $answer['subtitulo'] ?? '' ),
+			'caption'  => self::caption(
+				$answer['legenda'] ?? '',
+				(array) ( $answer['hashtags'] ?? array() ),
+				array( 'DiscosIndispensáveis' ),
+				array( 'MúsicaIndependente', 'Discos', 'Música' ),
+				'IlhaDeserta'
+			),
+			'tag'      => uf_carousel_picks_get_tag( self::clean( $answer['apelido'] ?? '' ) ?: $guest['guest'], $guest['group'] ),
+			'items'    => $items,
+		);
+	}
+
 	private static function clean( $text ) {
 		return trim( sanitize_textarea_field( is_string( $text ) ? $text : '' ) );
 	}
 
 	/**
 	 * Caption with exactly five hashtags on its last line, whatever the model sent:
-	 * the fixed ones first, the site's last and the model's between them.
+	 * the fixed ones first and last, and the model's between them.
 	 *
 	 * @param mixed    $text     Caption.
 	 * @param array    $hashtags Hashtags picked by the model.
 	 * @param string[] $first    Hashtags that always come first.
 	 * @param string[] $usual    Hashtags that complete the list when some are missing.
+	 * @param string   $last     Hashtag that always comes last.
 	 * @return string
 	 */
-	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ) ) {
+	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ), $last = 'UnderFloripa' ) {
 		// Hashtags belong only on the last line, so any in the text go.
 		$text = preg_replace( '/[ \t]*#[\p{L}\p{N}_]+/u', '', self::clean( $text ) );
 		$text = trim( preg_replace( '/\n{3,}/', "\n\n", $text ) );
 		if ( '' === $text ) {
 			return '';
 		}
-		$tags = array();
+		$lower = static function ( $tag ) {
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
+		};
+		$tags  = array();
 		foreach ( array_merge( $first, $hashtags, $usual ) as $tag ) {
 			$tag = self::hashtag( $tag );
-			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
-			if ( '' !== $key && 'underfloripa' !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
+			$key = $lower( $tag );
+			if ( '' !== $key && $lower( $last ) !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
 				$tags[ $key ] = '#' . $tag;
 			}
 		}
-		return $text . "\n\n" . implode( ' ', $tags ) . ' #UnderFloripa';
+		return $text . "\n\n" . implode( ' ', $tags ) . ' #' . $last;
 	}
 
 	/**
@@ -291,6 +353,103 @@ class UF_Carousel_Writer {
 			'required'             => array( 'subtitulo', 'singles', 'legenda', 'hashtags' ),
 			'additionalProperties' => false,
 		);
+	}
+
+	public static function picks_schema() {
+		$string = array( 'type' => 'string' );
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'apelido'   => $string,
+				'subtitulo' => $string,
+				'discos'    => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'                 => 'object',
+						'properties'           => array(
+							'numero'    => array( 'type' => 'integer' ),
+							'artista'   => $string,
+							'disco'     => $string,
+							'ano'       => $string,
+							'gravadora' => $string,
+							'fala'      => $string,
+						),
+						'required'             => array( 'numero', 'artista', 'disco', 'ano', 'gravadora', 'fala' ),
+						'additionalProperties' => false,
+					),
+				),
+				'legenda'   => $string,
+				'hashtags'  => array( 'type' => 'array', 'items' => $string ),
+			),
+			'required'             => array( 'apelido', 'subtitulo', 'discos', 'legenda', 'hashtags' ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function picks_system_prompt() {
+		return <<<'PROMPT'
+Você prepara os textos do carrossel de Instagram da "Indispensáveis", a coluna do Under Floripa, uma publicação brasileira sobre música, em que uma pessoa convidada escolhe os discos que levaria para uma ilha deserta. Você recebe a coluna já publicada e devolve textos curtos para os cards.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji.
+- Use só informações que estão na coluna. As únicas exceções são "ano" e "gravadora", explicados abaixo.
+- Mantenha a grafia oficial dos nomes de artistas, bandas e discos. Se a coluna escreve um nome em minúsculas, como tapete tapete, mantenha.
+
+"apelido": como a coluna chama a pessoa convidada depois de apresentá-la: o apelido, se houver (por exemplo, "Leozinho"), ou o nome artístico. Se a coluna usar só o nome completo ou o primeiro nome, devolva o nome completo do título. Sem o nome da banda.
+
+"subtitulo" (capa do carrossel):
+- Uma frase de até 85 caracteres dizendo quem escolheu os discos e o que essa pessoa faz, se a coluna disser.
+- Exemplo: "Cinco discos indispensáveis escolhidos pelo Leozinho, sintetista da tapete tapete."
+- Se a coluna não deixar claro o gênero da pessoa, escreva a frase sem artigo antes do nome: "escolhidos por".
+
+"discos": um item para cada disco recebido, com o mesmo "numero".
+- "artista" e "disco": alguns títulos vêm como "Artista — Disco" e outros como "Disco — Artista". Use o texto e o que você sabe para pôr cada um no lugar certo.
+- "ano": ano do lançamento original do disco, com quatro dígitos, e não o de uma reedição.
+- "gravadora": selo ou gravadora do lançamento original, só o nome, curto. Exemplo: "Island Records".
+- Se não tiver certeza do ano ou da gravadora, devolva uma string vazia. É muito melhor deixar em branco do que errar.
+- "fala": as palavras da pessoa convidada sobre o disco, com no máximo 170 caracteres. É uma citação: você só pode cortar. Escolha as frases mais fortes e pessoais e tire o resto, mantendo a ordem e cada palavra como está, na primeira pessoa. Não troque, não acrescente e não resuma com palavras suas. Pode cortar um trecho do meio de uma frase se ela continuar correta e com o mesmo sentido. Sem aspas em volta e sem reticências nos cortes. Se a fala já tiver até 170 caracteres, devolva-a inteira.
+- Exemplo. Original: "Pra mim, esse é o melhor álbum do universo Spinetta, com destaque para “A Estos Hombres Tristes”. A melancolia das letras associada a andamentos bem criativos não me deixa enjoar do álbum nunca." Fala: "Pra mim, esse é o melhor álbum do universo Spinetta. A melancolia das letras associada a andamentos bem criativos não me deixa enjoar do álbum nunca."
+
+"legenda" (texto do post no Instagram): três ou quatro blocos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags.
+1. Duas ou três frases que criam uma cena divertida na ilha deserta a partir do clima da seleção e do que a pessoa disse sobre os discos, e põem essa pessoa dentro da cena, citada pelo nome. Pode abrir com uma pergunta ("E se…") ou com uma observação ("Tem gente que…"). Exagere na imaginação, não nos fatos.
+2. Uma frase que começa com "Convidamos", com o nome da pessoa, o que ela faz e sua banda ou ligação com a cena, se a coluna disser, "para escolher cinco discos" (ou a quantidade recebida) e um final que retoma a brincadeira do primeiro bloco.
+3. Opcional, quando os discos e as palavras da pessoa derem assunto: uma ou duas frases sobre o clima da seleção, com os artistas citados em texto corrido e o que cada um traz, sem inventar o que a coluna não diz sobre a pessoa. Sem isso, pule este bloco.
+4. Uma frase que convida a arrastar para ver as escolhas da pessoa e termina com uma pergunta para o leitor responder nos comentários, sobre os discos que levaria.
+- Tom de conversa, com humor e um pouco de ironia, como nos exemplos. A publicação fala como "a gente". Não cite os títulos dos discos: eles estão nos cards. Não mande ler a coluna nem clicar no link da bio. Não use @ nem invente perfis: quem publica troca os nomes pelos perfis.
+- Os exemplos mostram o tom e a estrutura. Os fatos vêm da coluna recebida, e a cena e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo sem o bloco 3:
+"""
+E se a ilha deserta não fosse exatamente deserta, mas o cenário de uma viagem psicodélica sem volta? Entre alucinações, pistas de dança imaginárias e pores do sol que parecem durar uma eternidade, Carlos, o Verdadeiro já tem a trilha sonora para atravessar essa experiência — mesmo que encontre uma planta meio suspeita pelo caminho.
+
+Convidamos Carlos, o Verdadeiro, músico, produtor e feat. dos shows da tapete tapete, para escolher cinco discos que não poderiam ficar de fora dessa aventura/roubada.
+
+Arraste para conferir as escolhas do Carlos, o Verdadeiro, e conta pra gente: quais cinco discos você salvaria antes de ser abandonado numa ilha deserta?
+"""
+- Exemplo com o bloco 3:
+"""
+Tem gente que escolheria cinco discos para espantar a solidão de uma ilha deserta. Outros prefeririam uma trilha sonora para mergulhar de cabeça nela. Pelo visto, Leozinho pertence ao segundo grupo.
+
+Convidamos Leozinho, que pilota os sintetizadores da tapete tapete, para escolher cinco discos que não poderiam ficar de fora dessa aventura/roubada.
+
+Na mala sonora, temos a melancolia argentina do Almendra, o isolamento eletrônico do Portishead, as viagens instrumentais de Arthur Verocai, as experimentações do Radiohead e as atmosferas sombrias do Joy Division. Tem sintetizador para criar outros mundos, música para fugir da ilha e discos que parecem acompanhar uma vida inteira.
+
+Arraste para conferir as escolhas do Leozinho e conta pra gente: quais cinco discos você salvaria antes de ser abandonado numa ilha deserta?
+"""
+
+"hashtags": três hashtags, sem o #, com acentos e iniciais maiúsculas: primeiro a banda da pessoa convidada ou aquela a que a coluna a liga (sem nenhuma, o nome artístico), depois a cena ou o gênero e a origem dela, se a coluna disser. Exemplo: "TapeteTapete", "MúsicaIndependente", "CenaCatarinense". Não inclua DiscosIndispensáveis nem IlhaDeserta, que entram sozinhas.
+PROMPT;
+	}
+
+	public static function picks_user_prompt( $post, array $discs ) {
+		$parts = array( '<titulo>' . uf_share_plain_text( get_the_title( $post ) ) . '</titulo>' );
+		if ( '' !== $discs[0]['intro'] ) {
+			$parts[] = '<introducao>' . $discs[0]['intro'] . '</introducao>';
+		}
+		foreach ( $discs as $i => $disc ) {
+			$parts[] = '<disco numero="' . ( $i + 1 ) . '">' . "\n" . trim( $disc['line'] . "\n" . $disc['body'] ) . "\n</disco>";
+		}
+		$parts[] = 'Escreva os textos do carrossel desta coluna, com ' . count( $discs ) . ' discos.';
+		return implode( "\n\n", $parts );
 	}
 
 	public static function review_schema() {

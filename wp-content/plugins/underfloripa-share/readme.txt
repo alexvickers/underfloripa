@@ -1,10 +1,10 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.5.0
+Stable tag: 1.6.0
 License: GPL-2.0-or-later
 
-Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram da coluna Singles Singulares e das resenhas de discos.
+Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram das colunas Singles Singulares e Indispensáveis e das resenhas de discos.
 
 == Instalação ==
 1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
@@ -28,3 +28,8 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * Nos posts da categoria Resenhas, o mesmo painel monta três cards: capa, texto com duas fotos da banda e "Para quem curte".
 * Artista, álbum, gravadora e ano vêm do bloco de resenha. A capa é a imagem destacada do post.
 * Em "Para quem curte", o Claude pode sugerir artistas que não estão na resenha. A janela mostra quais são: confira antes de postar.
+
+== Carrossel da Indispensáveis ==
+* Nos posts da categoria Indispensáveis, o painel monta a capa com a foto do convidado (a imagem destacada do post), um card para cada disco e o card final.
+* As capas dos discos vêm do player. A fala do convidado só é cortada quando é longa, nunca reescrita.
+* O ano e a gravadora não estão no post: o Claude preenche de memória. Confira antes de postar.
