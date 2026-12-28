@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.6.0
+- **Version:** 1.7.0
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -24,11 +24,11 @@ WhatsApp has no official API for posting to groups, communities or channels, and
 
 **Administrators only**, because the texts use the paid Claude key: nobody else sees the panel, and its REST routes refuse them (`uf_carousel_user_can()`).
 
-Posts in the `singles-singulares`, `resenhas` and `indispensaveis` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in several of them gets the first one in this order.
+Posts in the `singles-singulares`, `resenhas`, `indispensaveis` and `entrevistas` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in several of them gets the first one in this order.
 
 In every type:
 
-- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. For Indispensáveis: #DiscosIndispensáveis, three that Claude picks (the guest's band first) and #IlhaDeserta, as in Alexandre's own posts. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. For Indispensáveis: #DiscosIndispensáveis, three that Claude picks (the guest's band first) and #IlhaDeserta, as in Alexandre's own posts. For an interview: the interviewee and four that Claude picks, also as in Alexandre's posts. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
 - **Photos**: from the media library. Drag a photo on the slide to frame it, or zoom. Band photos turn black and white automatically.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
 
@@ -60,6 +60,15 @@ A cover with the guest, one slide per album and a last slide with the question t
 - **Year and label** aren't in the posts. Claude fills them in from memory and leaves them empty when unsure, so they must be checked before posting; the window says so.
 - **Caption**: three or four paragraphs in the structure and tone of Alexandre's own posts: a playful desert island scene with the guest in it, who they are, sometimes a line on what the artists bring, and the question to the readers. Swap in the guest's @ by hand.
 
+### Interviews
+
+Four slides: the cover, two of the interviewee's lines with a photo each, and "Quer saber mais?" with what the conversation covers.
+
+- **Interviewee and headline**: from titles such as "Name: headline" or "Under Floripa entrevista: Name (SC)". Titles come in many shapes, so Claude confirms the name and writes the headline.
+- **The interviewee's words** are a quote: Claude has to copy them word for word, and the window warns when a line isn't in the interview exactly like that (`uf_carousel_interview_has_quote()`). The check can't tell who said it, so read the line in the post when in doubt.
+- **Photos**: the featured image on the cover, then the interview's own images in order, with square ones (usually album covers) last. The frames are tall and narrow, so portrait photos work best.
+- **Caption**: two paragraphs in the structure and tone of Alexandre's own posts, plus the fixed invitation to read the interview on the site (`UF_Carousel_Writer::interview_caption()`). Swap in the interviewee's @ by hand.
+
 ### Saving and drawing
 
 Changes are saved by themselves in the post meta `_uf_carousel`. **Recomeçar a partir do post** reads the post again and starts over.
@@ -68,7 +77,7 @@ The slides are drawn in the browser (`assets/carousel-render.js`), so the host n
 
 ### Art and headline font
 
-The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
+The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis, and `interview-cover.webp`, `interview-quote-a.webp`, `interview-quote-b.webp`, `interview-closing.webp` (1080×1350) and `frame.webp` (the tall frame, transparent) for interviews; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
 
 Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 instead of the paid Zuume Rough Bold of the Canva designs). Fixed labels such as "RESENHA" and "LINK NA BIO!" are not in the art: they are drawn in the same font, from `LABELS` in `assets/carousel-render.js`. Body text is Special Elite. Anton (OFL) and Special Elite (Apache 2.0) are in `assets/carousel/fonts/`.
 
@@ -77,7 +86,7 @@ Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 inst
 - `underfloripa-share.php`: bootstrap.
 - `includes/message.php`: WhatsApp message and link. `includes/admin.php`: REST field `uf_whatsapp_share` for editors, editor assets, row action. `includes/preview-image.php`: preview image.
 - `includes/carousel.php`: carousel types, reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for administrators only) and editor assets.
-- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes).
+- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes). `includes/carousel-interview.php`: the same for interviews (interviewee, photos, quotes).
 - `includes/class-uf-carousel-writer.php`: the request to Claude.
 - `assets/editor.js`, `assets/editor.css`: WhatsApp panels. `assets/carousel-editor.js`, `assets/carousel-editor.css`: carousel window. `assets/carousel-render.js`: draws the slides. All plain JS.
 - `includes/i18n.php` and `languages/`: admin texts in Portuguese and English.

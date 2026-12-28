@@ -38,8 +38,8 @@ class UF_Carousel_Writer {
 	/**
 	 * Writes the texts of a post's carousel.
 	 *
-	 * @param WP_Post $post Column or review.
-	 * @return array|WP_Error See write_singles(), write_review() and write_picks().
+	 * @param WP_Post $post Column, review or interview.
+	 * @return array|WP_Error See write_singles(), write_review(), write_picks() and write_interview().
 	 */
 	public static function write( $post ) {
 		$problem = self::setup_problem();
@@ -51,6 +51,8 @@ class UF_Carousel_Writer {
 				return self::write_review( $post );
 			case 'picks':
 				return self::write_picks( $post );
+			case 'interview':
+				return self::write_interview( $post );
 		}
 		return self::write_singles( $post );
 	}
@@ -169,19 +171,53 @@ class UF_Carousel_Writer {
 		);
 	}
 
+	/**
+	 * @param WP_Post $post Interview.
+	 * @return array|WP_Error [ 'artist', 'headline', 'intro', 'closing', 'caption', 'items' => [ [ 'quote', 'text', 'altered' => whether the quote is not in the interview word for word ] ] ]
+	 */
+	private static function write_interview( $post ) {
+		$text = uf_carousel_review_get_text( $post );
+		if ( '' === $text ) {
+			return self::error( __( 'Esta entrevista ainda não tem texto. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+		$answer = self::call_claude( self::interview_system_prompt(), self::interview_user_prompt( $post, $text ), self::interview_schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		$items = array();
+		foreach ( array_slice( (array) ( $answer['falas'] ?? array() ), 0, UF_CAROUSEL_INTERVIEW_QUOTES ) as $written ) {
+			$quote   = (string) preg_replace( '/^[\s"“”]+|[\s"“”]+$/u', '', self::clean( $written['fala'] ?? '' ) );
+			$items[] = array(
+				'quote'   => $quote,
+				'text'    => self::clean( $written['texto'] ?? '' ),
+				'altered' => ! uf_carousel_interview_has_quote( $quote, $text ),
+			);
+		}
+		$artist = self::clean( $answer['artista'] ?? '' ) ?: uf_carousel_interview_get_subject( $post )['artist'];
+		return array(
+			'artist'   => $artist,
+			'headline' => self::clean( $answer['chamada'] ?? '' ),
+			'intro'    => self::clean( $answer['abertura'] ?? '' ),
+			'closing'  => self::clean( $answer['encerramento'] ?? '' ),
+			'caption'  => self::interview_caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ), $artist ),
+			'items'    => $items,
+		);
+	}
+
 	private static function clean( $text ) {
 		return trim( sanitize_textarea_field( is_string( $text ) ? $text : '' ) );
 	}
 
 	/**
 	 * Caption with exactly five hashtags on its last line, whatever the model sent:
-	 * the fixed ones first and last, and the model's between them.
+	 * the fixed ones first and last, if any, and the model's between them.
 	 *
 	 * @param mixed    $text     Caption.
 	 * @param array    $hashtags Hashtags picked by the model.
 	 * @param string[] $first    Hashtags that always come first.
 	 * @param string[] $usual    Hashtags that complete the list when some are missing.
-	 * @param string   $last     Hashtag that always comes last.
+	 * @param string   $last     Hashtag that always comes last, or an empty string.
 	 * @return string
 	 */
 	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ), $last = 'UnderFloripa' ) {
@@ -195,14 +231,15 @@ class UF_Carousel_Writer {
 			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
 		};
 		$tags  = array();
+		$room  = '' === $last ? 5 : 4;
 		foreach ( array_merge( $first, $hashtags, $usual ) as $tag ) {
 			$tag = self::hashtag( $tag );
 			$key = $lower( $tag );
-			if ( '' !== $key && $lower( $last ) !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
+			if ( '' !== $key && $lower( $last ) !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < $room ) {
 				$tags[ $key ] = '#' . $tag;
 			}
 		}
-		return $text . "\n\n" . implode( ' ', $tags ) . ' #' . $last;
+		return $text . "\n\n" . implode( ' ', $tags ) . ( '' !== $last ? ' #' . $last : '' );
 	}
 
 	/**
@@ -233,6 +270,31 @@ class UF_Carousel_Writer {
 				}
 			),
 			array( 'Resenha', 'NovaMúsica', 'Disco', 'Música' )
+		);
+	}
+
+	/**
+	 * Caption of an interview, in the format of Alexandre's posts: the model's text,
+	 * the invitation to read it on the site and the hashtags, the interviewee's first.
+	 *
+	 * @param mixed  $text     The model's text.
+	 * @param array  $hashtags Hashtags picked by the model.
+	 * @param string $artist   Interviewee.
+	 * @return string
+	 */
+	public static function interview_caption( $text, array $hashtags, $artist ) {
+		$text = self::clean( $text );
+		if ( '' === $text ) {
+			return '';
+		}
+		// Several people, or a very long name, make a hashtag nobody reads.
+		$first = false === strpos( $artist, ',' ) && mb_strlen( self::hashtag( $artist ) ) <= 30 ? array( $artist ) : array();
+		return self::caption(
+			$text . "\n\nLeia a entrevista completa no site.\nO link tá na bio.",
+			$hashtags,
+			$first,
+			array( 'Entrevista', 'Música', 'UnderFloripa', 'Shows', 'MúsicaAoVivo' ),
+			''
 		);
 	}
 
@@ -449,6 +511,87 @@ PROMPT;
 			$parts[] = '<disco numero="' . ( $i + 1 ) . '">' . "\n" . trim( $disc['line'] . "\n" . $disc['body'] ) . "\n</disco>";
 		}
 		$parts[] = 'Escreva os textos do carrossel desta coluna, com ' . count( $discs ) . ' discos.';
+		return implode( "\n\n", $parts );
+	}
+
+	public static function interview_schema() {
+		$string = array( 'type' => 'string' );
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'artista'      => $string,
+				'chamada'      => $string,
+				'abertura'     => $string,
+				'falas'        => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'                 => 'object',
+						'properties'           => array(
+							'fala'  => $string,
+							'texto' => $string,
+						),
+						'required'             => array( 'fala', 'texto' ),
+						'additionalProperties' => false,
+					),
+				),
+				'encerramento' => $string,
+				'legenda'      => $string,
+				'hashtags'     => array( 'type' => 'array', 'items' => $string ),
+			),
+			'required'             => array( 'artista', 'chamada', 'abertura', 'falas', 'encerramento', 'legenda', 'hashtags' ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function interview_system_prompt() {
+		return <<<'PROMPT'
+Você escreve os textos do carrossel de Instagram das entrevistas do Under Floripa, uma publicação brasileira sobre música. Você recebe a entrevista já publicada e devolve textos curtos para os cards, que dão vontade de ler a conversa inteira.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji.
+- Use só informações que estão na entrevista. Não acrescente fatos, datas, gêneros nem opiniões, e não exagere o que a pessoa disse.
+- Escreva em terceira pessoa. A única exceção é "fala", que é uma citação.
+- Se a entrevista não deixar claro o gênero da pessoa, escreva sem marcá-lo.
+- Tom direto e caloroso. Evite clichês de divulgação ("imperdível", "não perca"). Trate com respeito temas como racismo, luto e violência, sem sensacionalismo.
+- Corrija erros de português, menos em "fala", e mantenha a grafia oficial dos nomes de artistas, discos e músicas.
+
+"artista" (título dos cards): nome de quem foi entrevistado, pessoa ou banda, como o público conhece, sem cidade nem estado. Se forem várias pessoas, separe com vírgulas e "e". Se a pessoa fala por uma banda, use o nome que o título destaca.
+
+"chamada" (primeiro card): uma frase de impacto de até 40 caracteres, sem ponto final e sem o nome da pessoa. Se o título da entrevista já trouxer uma, aproveite. Exemplo, do título "Stefanie: luta de décadas e respostas afiadas!": "Luta de décadas, respostas afiadas".
+
+"abertura" (primeiro card): uma frase de 90 a 140 caracteres que apresenta a pessoa e o que marca sua trajetória, com o nome dela. Exemplo: "Com mais de duas décadas no rap nacional, Stefanie construiu uma trajetória marcada pela resistência e pela força de suas experiências."
+
+"falas": exatamente dois itens, na ordem em que aparecem na entrevista e sobre assuntos diferentes.
+- "fala": de 25 a 90 caracteres, copiados da entrevista palavra por palavra, em um trecho seguido, sem cortar nada no meio, corrigir nem juntar frases. Tem que ser dita pela pessoa entrevistada, nunca por quem entrevista nem pelo texto da matéria. Escolha frases fortes, que se entendem sozinhas e não distorcem o que a pessoa quis dizer. As que a matéria destaca em intertítulos costumam ser boas. Sem aspas em volta.
+- "texto": de 90 a 170 caracteres, em uma ou duas frases, com o contexto da fala: do que a pessoa estava falando e por que importa. Não repita a fala. Se houver mais de uma pessoa entrevistada, diga quem falou.
+- Exemplo. Fala: "O hip hop é muito forte, o hip hop é muito poderoso." Texto: "Para Stefanie, o rap carrega um poder transformador: provocar reflexão, questionar estruturas e abrir espaço para novas perspectivas."
+- Exemplo. Fala: "Não… não vai ser desconfortável pra gente. Eu sei meu valor, sei minha história." Texto: "Em “Desconforto”, Stefanie transforma uma experiência de racismo vivida ainda na infância em uma música sobre identidade e autoestima."
+
+"encerramento" (último card, embaixo de "Quer saber mais?"): uma frase de 130 a 220 caracteres com os assuntos da conversa, para quem quer ler tudo. Exemplo: "Stefanie fala sobre sua trajetória no rap, as referências que moldaram sua carreira e as histórias por trás de BUNMI em uma conversa sobre música, identidade, racismo, maternidade e o poder transformador da arte."
+
+"legenda" (texto do post no Instagram): dois parágrafos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags. O convite para ler no site e as hashtags entram sozinhos: não os escreva.
+1. Duas frases: uma que apresenta a trajetória da pessoa e o que está em jogo nela, e outra com o nome da pessoa e os assuntos de que ela fala.
+2. Uma ou duas frases sobre um disco, música, show ou história da conversa que dê vontade de ler. Nomes de músicas entre aspas.
+- A publicação fala como "a gente". Não use @ nem invente perfis: quem publica troca os nomes pelos perfis. Não copie as frases dos cards.
+- O exemplo mostra o tom e a estrutura. Os fatos vêm da entrevista recebida, e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo:
+"""
+Mais de duas décadas de rap, experiências transformadas em música e uma trajetória construída na contramão de muitos dos lugares que ainda tentam limitar a arte feita por mulheres negras. Stefanie fala sobre o poder transformador do hip hop, racismo, maternidade, consciência racial e as referências que ajudaram a formar sua trajetória.
+
+A rapper também revisita as histórias por trás de BUNMI, seu primeiro álbum solo, e de faixas como “Desconforto”, em que transforma uma experiência vivida na infância em uma mensagem de identidade e autoestima.
+"""
+
+"hashtags": cinco hashtags, da mais para a menos importante, sem o #, com acentos e iniciais maiúsculas: primeiro o disco, projeto ou festival de que a conversa trata, se houver, depois o gênero musical e a origem do artista. Exemplo: "BUNMI", "RapNacional", "HipHop", "MúsicaBrasileira", "RapFeminino". Não inclua o nome de quem foi entrevistado, que entra sozinho, a não ser que sejam várias pessoas.
+PROMPT;
+	}
+
+	public static function interview_user_prompt( $post, $text ) {
+		$parts = array( '<titulo>' . uf_share_plain_text( get_the_title( $post ) ) . '</titulo>' );
+		if ( '' !== trim( $post->post_excerpt ) ) {
+			$parts[] = '<resumo>' . uf_share_plain_text( $post->post_excerpt ) . '</resumo>';
+		}
+		$parts[] = "<entrevista>\n" . $text . "\n</entrevista>";
+		$parts[] = 'Escreva os textos do carrossel desta entrevista.';
 		return implode( "\n\n", $parts );
 	}
 
