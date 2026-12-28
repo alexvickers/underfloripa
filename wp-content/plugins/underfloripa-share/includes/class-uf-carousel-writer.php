@@ -36,14 +36,47 @@ class UF_Carousel_Writer {
 	}
 
 	/**
-	 * @param WP_Post $post Column.
-	 * @return array|WP_Error [ 'subtitle' => string, 'caption' => string, 'items' => [ [ 'source', 'artist', 'song', 'text' ] ] ]
+	 * Writes the texts of a post's carousel.
+	 *
+	 * @param WP_Post $post Column or review.
+	 * @return array|WP_Error See write_singles() and write_review().
 	 */
 	public static function write( $post ) {
 		$problem = self::setup_problem();
 		if ( '' !== $problem ) {
 			return self::error( $problem, 400 );
 		}
+		return 'review' === uf_carousel_get_type( $post ) ? self::write_review( $post ) : self::write_singles( $post );
+	}
+
+	/**
+	 * @param WP_Post $post Review.
+	 * @return array|WP_Error [ 'caption', 'headline', 'text', 'names' (one per line), 'outside' => names the review doesn't mention ]
+	 */
+	private static function write_review( $post ) {
+		$text = uf_carousel_review_get_text( $post );
+		if ( '' === $text ) {
+			return self::error( __( 'Esta resenha ainda não tem texto. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+		$answer = self::call_claude( self::review_system_prompt(), self::review_user_prompt( $post, $text ), self::review_schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+		$names = uf_carousel_review_clean_names( implode( "\n", array_filter( (array) ( $answer['para_quem_curte'] ?? array() ), 'is_string' ) ) );
+		return array(
+			'caption'  => self::caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ), 'Resenha' ),
+			'headline' => self::clean( $answer['chamada'] ?? '' ),
+			'text'     => self::clean( $answer['texto'] ?? '' ),
+			'names'    => $names,
+			'outside'  => '' === $names ? array() : uf_carousel_review_get_outside_names( explode( "\n", $names ), $text ),
+		);
+	}
+
+	/**
+	 * @param WP_Post $post Column.
+	 * @return array|WP_Error [ 'subtitle' => string, 'caption' => string, 'items' => [ [ 'source', 'artist', 'song', 'text' ] ] ]
+	 */
+	private static function write_singles( $post ) {
 		$singles = uf_carousel_parse_items( $post->post_content );
 		if ( ! $singles ) {
 			return self::error( __( 'Não encontrei singles neste post. Cada um precisa de um texto seguido do player do Spotify ou do YouTube. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
@@ -83,21 +116,24 @@ class UF_Carousel_Writer {
 
 	/**
 	 * Caption with exactly five hashtags on its last line, whatever the model sent:
-	 * the column's first, the site's last and three about this edition between them.
+	 * the series' first, the site's last and three about this post between them.
 	 *
-	 * @param mixed $text     Caption.
-	 * @param array $hashtags The three hashtags in the middle.
+	 * @param mixed  $text     Caption.
+	 * @param array  $hashtags The three hashtags in the middle.
+	 * @param string $first    The first hashtag, without the #.
 	 * @return string
 	 */
-	public static function caption( $text, array $hashtags ) {
+	public static function caption( $text, array $hashtags, $first = 'SinglesSingulares' ) {
 		// Hashtags belong only on the last line, so any in the text go.
 		$text = preg_replace( '/[ \t]*#[\p{L}\p{N}_]+/u', '', self::clean( $text ) );
 		$text = trim( preg_replace( '/\n{3,}/', "\n\n", $text ) );
 		if ( '' === $text ) {
 			return '';
 		}
-		$tags  = array( 'singlessingulares' => '#SinglesSingulares' );
-		$usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' );
+		$tags  = array( strtolower( $first ) => '#' . $first );
+		$usual = 'Resenha' === $first
+			? array( 'Música', 'Disco', 'Lançamento' )
+			: array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' );
 		foreach ( array_merge( $hashtags, $usual ) as $tag ) {
 			$tag = preg_replace( '/[^\p{L}\p{N}_]+/u', '', is_string( $tag ) ? $tag : '' );
 			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
@@ -208,6 +244,73 @@ class UF_Carousel_Writer {
 			'required'             => array( 'subtitulo', 'singles', 'legenda', 'hashtags' ),
 			'additionalProperties' => false,
 		);
+	}
+
+	public static function review_schema() {
+		$string = array( 'type' => 'string' );
+		$list   = array( 'type' => 'array', 'items' => $string );
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'chamada'         => $string,
+				'texto'           => $string,
+				'para_quem_curte' => $list,
+				'legenda'         => $string,
+				'hashtags'        => $list,
+			),
+			'required'             => array( 'chamada', 'texto', 'para_quem_curte', 'legenda', 'hashtags' ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function review_system_prompt() {
+		return <<<'PROMPT'
+Você escreve os textos do carrossel de Instagram das resenhas de discos do Under Floripa, uma publicação brasileira sobre música. Você recebe a resenha já escrita e devolve textos curtos para os cards. A opinião é de quem assina a resenha: você condensa o que essa pessoa disse, com a mesma energia, sem inventar nem suavizar as críticas.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji.
+- Use só informações e opiniões que estão na resenha. A única exceção é "para_quem_curte", explicada abaixo.
+- Escreva em terceira pessoa ou de forma impessoal, mesmo quando a resenha usa "eu".
+- Tom direto, caloroso, de quem indica música para um amigo. Evite clichês de divulgação ("imperdível", "não perca").
+- Corrija erros de português da resenha, mas mantenha a grafia oficial dos nomes de artistas, discos e músicas.
+
+"chamada" (título do segundo card):
+- Uma frase de impacto que resume o disco, com no máximo 32 caracteres, terminada em ponto. Não use o nome do artista nem do disco.
+- Exemplo: "Punk pra encarar o caos."
+
+"texto" (segundo card):
+- De 220 a 330 caracteres, em duas ou três frases: como o disco soa, do que ele fala e o que fica dele. Não dê a nota e não repita a chamada.
+- Exemplo: "Entre riffs frenéticos, melodias mais elaboradas e letras que acertam em cheio as contradições do nosso tempo, o quarteto português transforma o terror cotidiano em música. Mas, no meio de tanta revolta, também há espaço para encontrar alento e lembrar que ninguém precisa enfrentar tudo sozinho."
+
+"para_quem_curte" (terceiro card):
+- Cinco nomes de artistas ou bandas, só o nome, para quem gosta deles descobrir este disco.
+- Comece pelos que a resenha cita como influência ou semelhança. Não use os que ela cita por contraste, nem o próprio artista, seus integrantes ou os projetos deles.
+- Se faltarem nomes, complete com artistas reais e conhecidos de som muito próximo ao que a resenha descreve. Se não tiver certeza de que um nome existe e combina, deixe a lista menor.
+
+"legenda" (texto do post no Instagram): três blocos curtos separados por uma linha em branco, em texto corrido, sem listas e sem hashtags.
+1. Uma ou duas frases que apresentam o disco, com o nome do artista e do disco, e dão vontade de saber mais.
+2. Uma ou duas frases com o que a resenha destaca: som, letras, faixas ou o momento da banda.
+3. Um convite para ler a resenha completa no site, pelo link da bio, falando com o leitor ("você").
+- Tom de conversa, com opinião e ritmo. Não use @ nem invente perfis. Não copie as frases do "texto".
+
+"hashtags": três hashtags que combinem com o gênero e a origem do artista, sem o #, com acentos e iniciais maiúsculas. Exemplo: "Punk", "MúsicaPortuguesa", "RockAlternativo". Não inclua Resenha nem UnderFloripa, que entram sozinhas.
+PROMPT;
+	}
+
+	public static function review_user_prompt( $post, $text ) {
+		$album = uf_carousel_review_get_album( $post );
+		$parts = array( '<titulo>' . uf_share_plain_text( get_the_title( $post ) ) . '</titulo>' );
+		foreach ( array( 'artista' => 'artist', 'disco' => 'album', 'ano' => 'year', 'gravadora' => 'label' ) as $tag => $key ) {
+			if ( '' !== $album[ $key ] ) {
+				$parts[] = "<$tag>" . $album[ $key ] . "</$tag>";
+			}
+		}
+		$parts[] = "<resenha>\n" . $text . "\n</resenha>";
+		if ( '' !== $album['description'] ) {
+			$parts[] = '<conclusao>' . $album['description'] . '</conclusao>';
+		}
+		$parts[] = 'Escreva os textos do carrossel desta resenha.';
+		return implode( "\n\n", $parts );
 	}
 
 	public static function system_prompt() {

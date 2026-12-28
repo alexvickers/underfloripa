@@ -1,10 +1,10 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.3.1
+Stable tag: 1.4.0
 License: GPL-2.0-or-later
 
-Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta o carrossel de Instagram da coluna Singles Singulares.
+Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram da coluna Singles Singulares e das resenhas de discos.
 
 == Instalação ==
 1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
@@ -23,3 +23,8 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * As capas vêm do player. Escolha a foto de cada banda e arraste no card para enquadrar.
 * "Baixar imagens" salva os cards prontos. "Copiar legenda" copia o texto do post.
 * Os textos usam a chave da API do plugin Revisor Under Floripa.
+
+== Carrossel das resenhas ==
+* Nos posts da categoria Resenhas, o mesmo painel monta três cards: capa, texto com duas fotos da banda e "Para quem curte".
+* Artista, álbum, gravadora e ano vêm do bloco de resenha. A capa é a imagem destacada do post.
+* Em "Para quem curte", o Claude pode sugerir artistas que não estão na resenha. A janela mostra quais são: confira antes de postar.
