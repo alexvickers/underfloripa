@@ -35,8 +35,8 @@
 		return Promise.reject();
 	}
 
-	/** Photos of each item, by carousel type. */
-	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ] };
+	/** Photos of each item, by carousel type. An Indispensáveis carousel also has one of its own: the guest's. */
+	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ], picks: [ 'cover' ] };
 
 	/** Position of each photo as the server stores it, without the loaded image. */
 	function forServer( carousel ) {
@@ -57,6 +57,27 @@
 						cover: photo( item.cover ),
 						band: photo( item.band ),
 						band2: photo( item.band2 )
+					};
+				} )
+			};
+		}
+		if ( 'picks' === carousel.type ) {
+			return {
+				guest: carousel.guest,
+				group: carousel.group,
+				tag: carousel.tag,
+				subtitle: carousel.subtitle,
+				caption: carousel.caption,
+				photo: photo( carousel.photo ),
+				items: carousel.items.map( function ( item ) {
+					return {
+						artist: item.artist,
+						album: item.album,
+						year: item.year,
+						label: item.label,
+						text: item.text,
+						source: item.source,
+						cover: photo( item.cover )
 					};
 				} )
 			};
@@ -85,6 +106,15 @@
 				return Object.assign( {}, carousel.items[ 0 ], { type: type } );
 			} );
 		}
+		if ( 'picks' === carousel.type ) {
+			var shared = { count: carousel.items.length, photo: carousel.photo };
+			return [ Object.assign( { type: 'picks-cover', guest: carousel.guest, group: carousel.group, subtitle: carousel.subtitle }, shared ) ].concat(
+				carousel.items.map( function ( item ) {
+					return Object.assign( { type: 'picks-disc', tag: carousel.tag }, item );
+				} ),
+				[ Object.assign( { type: 'picks-closing' }, shared ) ]
+			);
+		}
 		return [ { type: 'cover', subtitle: carousel.subtitle, number: carousel.number } ].concat(
 			carousel.items.map( function ( item ) {
 				return Object.assign( { type: 'single' }, item );
@@ -93,12 +123,17 @@
 		);
 	}
 
+	function slug( text ) {
+		return text.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase()
+			.replace( /[^a-z0-9]+/g, '-' ).replace( /^-|-$/g, '' ).slice( 0, 60 );
+	}
+
 	function fileName( carousel, index ) {
 		var name = 'singles-singulares-' + ( carousel.number || 'x' );
 		if ( 'review' === carousel.type ) {
-			name = 'resenha-' + ( ( carousel.items[ 0 ].artist + '-' + carousel.items[ 0 ].album )
-				.normalize( 'NFD' ).replace( /[\u0300-\u036f]/g, '' ).toLowerCase()
-				.replace( /[^a-z0-9]+/g, '-' ).replace( /^-|-$/g, '' ).slice( 0, 60 ) || 'disco' );
+			name = 'resenha-' + ( slug( carousel.items[ 0 ].artist + '-' + carousel.items[ 0 ].album ) || 'disco' );
+		} else if ( 'picks' === carousel.type ) {
+			name = 'indispensaveis-' + ( slug( carousel.guest ) || 'x' );
 		}
 		return name + '-' + ( index < 9 ? '0' : '' ) + ( index + 1 ) + '.jpg';
 	}
@@ -302,7 +337,16 @@
 			}, silent );
 		}
 
+		/** Changes a photo of an item or, without a key, of the carousel itself. */
 		function changePhoto( key, name, values, silent ) {
+			if ( ! key ) {
+				change( function ( current ) {
+					var update = {};
+					update[ name ] = Object.assign( {}, current[ name ], values );
+					return update;
+				}, silent );
+				return;
+			}
 			changeItem( key, function ( item ) {
 				var update = {};
 				update[ name ] = Object.assign( {}, item[ name ], values );
@@ -332,7 +376,9 @@
 				setCarousel( withKeys( data ) );
 				outsideState[ 1 ]( [] );
 				if ( ! data.items.length ) {
-					setNotice( { status: 'warning', text: t( 'Não encontrei singles neste post. Cada um precisa de um texto seguido do player do Spotify ou do YouTube. Salve o post e tente de novo.' ) } );
+					setNotice( { status: 'warning', text: 'picks' === data.type
+						? t( 'Não encontrei discos neste post. Cada um precisa de um título, um texto e o player do Spotify ou do YouTube. Salve o post e tente de novo.' )
+						: t( 'Não encontrei singles neste post. Cada um precisa de um texto seguido do player do Spotify ou do YouTube. Salve o post e tente de novo.' ) } );
 				}
 			} ).catch( fail ).then( function () {
 				if ( alive.current ) {
@@ -355,8 +401,8 @@
 			if ( ! carousel ) {
 				return;
 			}
-			carousel.items.forEach( function ( item ) {
-				PHOTOS[ carousel.type ].forEach( function ( name ) {
+			carousel.items.concat( carousel.photo ? [ carousel ] : [] ).forEach( function ( item ) {
+				( item === carousel ? [ 'photo' ] : PHOTOS[ carousel.type ] ).forEach( function ( name ) {
 					var photo = item[ name ];
 					if ( photo.img || photo.loading || photo.failed || ( ! photo.url && ( 'cover' !== name || ! item.source ) ) ) {
 						return;
@@ -406,6 +452,7 @@
 					return {
 						subtitle: texts.subtitle,
 						caption: texts.caption,
+						tag: texts.tag,
 						// Match by player, so singles the editor moved or removed stay that way.
 						items: current.items.map( function ( item, i ) {
 							var at = written.findIndex( function ( w ) {
@@ -419,7 +466,7 @@
 							}
 							var w = written[ at ];
 							written[ at ] = null;
-							return Object.assign( {}, item, { artist: w.artist, song: w.song, text: w.text } );
+							return Object.assign( {}, item, w, { source: item.source } );
 						} )
 					};
 				} );
@@ -518,6 +565,131 @@
 			);
 		}
 
+		/** Name of an item, with the buttons to move and remove it. */
+		function itemHead( item, i, name ) {
+			return el(
+				'div',
+				{ className: 'uf-carousel__title' },
+				el( 'h3', null, ( i + 1 ) + '. ' + name ),
+				el( C.Button, { size: 'small', icon: 'arrow-up-alt2', label: t( 'Mover para cima' ), disabled: 0 === i, onClick: function () { moveItem( i, -1 ); } } ),
+				el( C.Button, { size: 'small', icon: 'arrow-down-alt2', label: t( 'Mover para baixo' ), disabled: i === carousel.items.length - 1, onClick: function () { moveItem( i, 1 ); } } ),
+				el( C.Button, {
+					size: 'small',
+					icon: 'trash',
+					label: t( 'Tirar do carrossel' ),
+					onClick: function () {
+						change( function ( current ) {
+							return { items: current.items.filter( function ( other ) { return other.key !== item.key; } ) };
+						} );
+					}
+				} )
+			);
+		}
+
+		/** Slides of an Indispensáveis column, with their fields. */
+		function picksSlides() {
+			var slides = slidesOf( carousel );
+			function ownField( key ) {
+				return function ( value ) {
+					change( function () {
+						var update = {};
+						update[ key ] = value;
+						return update;
+					} );
+				};
+			}
+			return [
+				el(
+					'div',
+					{ className: 'uf-carousel__slide', key: 'cover' },
+					el( Preview, {
+						slide: slides[ 0 ],
+						index: 0,
+						label: t( 'Card de abertura' ),
+						onMove: function ( photo, position ) {
+							changePhoto( '', photo, position );
+						}
+					} ),
+					el(
+						'div',
+						{ className: 'uf-carousel__fields' },
+						el( 'h3', null, t( 'Abertura' ) ),
+						el( 'div', { className: 'uf-carousel__pair' },
+							el( C.TextControl, { label: t( 'Convidado' ), value: carousel.guest, __nextHasNoMarginBottom: true, onChange: ownField( 'guest' ) } ),
+							el( C.TextControl, { label: t( 'Banda' ), value: carousel.group, __nextHasNoMarginBottom: true, onChange: ownField( 'group' ) } )
+						),
+						el( C.TextareaControl, { label: t( 'Frase de abertura' ), value: carousel.subtitle, rows: 3, __nextHasNoMarginBottom: true, onChange: ownField( 'subtitle' ) } ),
+						el( C.TextControl, { label: t( 'Faixa no topo dos discos' ), value: carousel.tag, __nextHasNoMarginBottom: true, onChange: ownField( 'tag' ) } ),
+						el( PhotoControl, {
+							label: t( 'Foto do convidado' ),
+							photo: carousel.photo,
+							failedText: t( 'Não consegui abrir a foto. Escolha outra.' ),
+							onChange: function ( values ) {
+								changePhoto( '', 'photo', values );
+							}
+						} ),
+						el( 'p', { className: 'uf-carousel__note' }, t( 'Arraste a foto no card para ajustar o enquadramento. Ela fica em preto e branco sozinha e aparece também no fundo do card final.' ) )
+					)
+				)
+			].concat(
+				carousel.items.map( function ( item, i ) {
+					var name = item.artist || t( 'Disco' ) + ' ' + ( i + 1 );
+					function field( key ) {
+						return function ( value ) {
+							var update = {};
+							update[ key ] = value;
+							if ( 'text' === key ) {
+								update.altered = false;
+							}
+							changeItem( item.key, update );
+						};
+					}
+					return el(
+						'div',
+						{ className: 'uf-carousel__slide', key: item.key },
+						el( Preview, {
+							slide: slides[ i + 1 ],
+							index: i,
+							label: name,
+							onMove: function ( photo, position ) {
+								changePhoto( item.key, photo, position );
+							}
+						} ),
+						el(
+							'div',
+							{ className: 'uf-carousel__fields' },
+							itemHead( item, i, name ),
+							el( 'div', { className: 'uf-carousel__pair' },
+								el( C.TextControl, { label: t( 'Artista' ), value: item.artist, __nextHasNoMarginBottom: true, onChange: field( 'artist' ) } ),
+								el( C.TextControl, { label: t( 'Álbum' ), value: item.album, __nextHasNoMarginBottom: true, onChange: field( 'album' ) } )
+							),
+							el( 'div', { className: 'uf-carousel__pair' },
+								el( C.TextControl, { label: t( 'Ano' ), value: item.year, inputMode: 'numeric', __nextHasNoMarginBottom: true, onChange: field( 'year' ) } ),
+								el( C.TextControl, { label: t( 'Gravadora' ), value: item.label, __nextHasNoMarginBottom: true, onChange: field( 'label' ) } )
+							),
+							el( 'p', { className: 'uf-carousel__note' }, t( 'O ano e a gravadora não estão no post: o Claude preenche de memória, então confira.' ) ),
+							el( C.TextareaControl, { label: t( 'Fala do convidado' ), value: item.text, rows: 4, __nextHasNoMarginBottom: true, onChange: field( 'text' ) } ),
+							item.altered ? el( 'p', { className: 'uf-carousel__warning' }, t( 'O Claude mudou palavras da fala, além de cortar. Compare com o post.' ) ) : null,
+							el( PhotoControl, {
+								label: t( 'Capa do álbum' ),
+								photo: item.cover,
+								failedText: t( 'Não consegui buscar a capa. Escolha uma imagem.' ),
+								onChange: function ( values ) {
+									changePhoto( item.key, 'cover', values );
+								}
+							} )
+						)
+					);
+				} ),
+				[ el(
+					'div',
+					{ className: 'uf-carousel__slide', key: 'closing' },
+					el( Preview, { slide: slides[ slides.length - 1 ], index: 0, label: t( 'Card final' ) } ),
+					el( 'div', { className: 'uf-carousel__fields' }, captionBox() )
+				) ]
+			);
+		}
+
 		/** Slides of an album review, with their fields. */
 		function reviewSlides() {
 			var slides = slidesOf( carousel );
@@ -599,8 +771,9 @@
 		}
 
 		var isReview = 'review' === carousel.type;
+		var isPicks = 'picks' === carousel.type;
 		var missing = isReview ? 0 : carousel.items.filter( function ( item ) {
-			return ! item.text || ! item.cover.img || ! item.band.img;
+			return ! item.text || ! item.cover.img || ( item.band && ! item.band.img );
 		} ).length;
 		var working = 'load' === busy || 'write' === busy || 'download' === busy;
 
@@ -637,12 +810,13 @@
 				isReview && ( ! carousel.items[ 0 ].text || PHOTOS.review.some( function ( name ) { return ! carousel.items[ 0 ][ name ].img; } ) )
 					? el( 'span', { className: 'uf-carousel__note' }, t( 'Falta texto ou foto em algum card.' ) )
 					: null,
-				missing ? el( 'span', { className: 'uf-carousel__note' }, wp.i18n.sprintf( t( 'Singles com texto ou foto faltando: %d' ), missing ) ) : null
+				missing ? el( 'span', { className: 'uf-carousel__note' }, wp.i18n.sprintf( isPicks ? t( 'Discos com texto ou capa faltando: %d' ) : t( 'Singles com texto ou foto faltando: %d' ), missing ) ) : null
 			),
 			config.aiProblem ? el( 'p', { className: 'uf-carousel__note' }, config.aiProblem ) : null,
 			notice ? el( C.Notice, { status: notice.status, onRemove: function () { setNotice( null ); } }, notice.text ) : null,
 			isReview ? reviewSlides() : null,
-			isReview ? null : el(
+			isPicks ? picksSlides() : null,
+			isReview || isPicks ? null : el(
 				'div',
 				{ className: 'uf-carousel__slide' },
 				el( Preview, {
@@ -677,7 +851,7 @@
 					} )
 				)
 			),
-			isReview ? null : carousel.items.map( function ( item, i ) {
+			isReview || isPicks ? null : carousel.items.map( function ( item, i ) {
 				var name = item.artist || t( 'Single' ) + ' ' + ( i + 1 );
 				function field( key ) {
 					return function ( value ) {
@@ -700,23 +874,7 @@
 					el(
 						'div',
 						{ className: 'uf-carousel__fields' },
-						el(
-							'div',
-							{ className: 'uf-carousel__title' },
-							el( 'h3', null, ( i + 1 ) + '. ' + name ),
-							el( C.Button, { size: 'small', icon: 'arrow-up-alt2', label: t( 'Mover para cima' ), disabled: 0 === i, onClick: function () { moveItem( i, -1 ); } } ),
-							el( C.Button, { size: 'small', icon: 'arrow-down-alt2', label: t( 'Mover para baixo' ), disabled: i === carousel.items.length - 1, onClick: function () { moveItem( i, 1 ); } } ),
-							el( C.Button, {
-								size: 'small',
-								icon: 'trash',
-								label: t( 'Tirar do carrossel' ),
-								onClick: function () {
-									change( function ( current ) {
-										return { items: current.items.filter( function ( other ) { return other.key !== item.key; } ) };
-									} );
-								}
-							} )
-						),
+						itemHead( item, i, name ),
 						el( 'div', { className: 'uf-carousel__pair' },
 							el( C.TextControl, { label: t( 'Artista' ), value: item.artist, __nextHasNoMarginBottom: true, onChange: field( 'artist' ) } ),
 							el( C.TextControl, { label: t( 'Música' ), value: item.song, __nextHasNoMarginBottom: true, onChange: field( 'song' ) } )
@@ -744,7 +902,7 @@
 					)
 				);
 			} ),
-			isReview ? null : el(
+			isReview || isPicks ? null : el(
 				'div',
 				{ className: 'uf-carousel__slide' },
 				el( Preview, { slide: { type: 'closing' }, label: t( 'Card final' ) } ),
@@ -773,7 +931,11 @@
 			el( C.Button, { variant: 'secondary', onClick: function () { openState[ 1 ]( true ); } }, t( 'Montar carrossel' ) ),
 			openState[ 0 ]
 				? el( C.Modal, {
-					title: 'review' === props.type ? t( 'Carrossel da resenha' ) : t( 'Carrossel da Singles Singulares' ),
+					title: {
+						singles: t( 'Carrossel da Singles Singulares' ),
+						review: t( 'Carrossel da resenha' ),
+						picks: t( 'Carrossel da Indispensáveis' )
+					}[ props.type ],
 					className: 'uf-carousel-modal',
 					shouldCloseOnClickOutside: false,
 					onRequestClose: function () {
@@ -787,11 +949,13 @@
 	function CarouselPlugin() {
 		var type = useSelect( function ( select ) {
 			var categories = ( select( 'core/editor' ).getCurrentPostAttribute( 'categories' ) || [] ).map( Number );
-			// Same order as the server: a post in both categories is a singles column.
 			var found = categories.map( function ( id ) {
 				return config.types[ id ];
 			} );
-			return found.indexOf( 'singles' ) >= 0 ? 'singles' : ( found.indexOf( 'review' ) >= 0 ? 'review' : '' );
+			// Same order as the server: a post in several of these categories gets the first carousel.
+			return [ 'singles', 'review', 'picks' ].filter( function ( type ) {
+				return found.indexOf( type ) >= 0;
+			} )[ 0 ] || '';
 		}, [] );
 		if ( ! type ) {
 			return null;

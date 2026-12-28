@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.5.0
+- **Version:** 1.6.0
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -24,11 +24,11 @@ WhatsApp has no official API for posting to groups, communities or channels, and
 
 **Administrators only**, because the texts use the paid Claude key: nobody else sees the panel, and its REST routes refuse them (`uf_carousel_user_can()`).
 
-Posts in the `singles-singulares` and `resenhas` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in both is a singles column.
+Posts in the `singles-singulares`, `resenhas` and `indispensaveis` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in several of them gets the first one in this order.
 
-In both types:
+In every type:
 
-- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; for Indispensáveis, #Indispensáveis and three that Claude picks; then #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
 - **Photos**: from the media library. Drag a photo on the slide to frame it, or zoom. Band photos turn black and white automatically.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
 
@@ -50,13 +50,24 @@ Three slides:
 
 The caption follows Alexandre's own posts (`UF_Carousel_Writer::review_caption()`): "Resenha | Artist – Album", a paragraph about the writer and the artist, one about the album, and the fixed invitation to read the review on the site. The writer (the post's author) and the artist appear by name; swap in their @ by hand.
 
+### Indispensáveis
+
+A cover with the guest, one slide per album and a last slide with the question to the readers.
+
+- **Guest**: name and band come from the title ("Os cinco discos indispensáveis de Name (Band)"). Their photo is the post's featured image; it is also the dark background of the last slide. The label at the top of the albums ("Essenciais: Leozinho (tapete tapete)") uses the nickname, when the column has one, and can be edited.
+- **Albums**: each one ends at its player, like the singles, so honourable mentions without a player stay out. Titles come both as "Artist — Album" and "Album — Artist": the part in italics is the album, and Claude checks it. Covers come from the player.
+- **The guest's words** are a quote, so they are never rewritten. Up to 210 characters (`UF_CAROUSEL_PICKS_QUOTE`) they go on the slide as they are; Claude only cuts the longer ones, and the window warns when a cut changed any word (`uf_carousel_picks_is_cut()`).
+- **Year and label** aren't in the posts. Claude fills them in from memory and leaves them empty when unsure, so they must be checked before posting; the window says so.
+
+### Saving and drawing
+
 Changes are saved by themselves in the post meta `_uf_carousel`. **Recomeçar a partir do post** reads the post again and starts over.
 
 The slides are drawn in the browser (`assets/carousel-render.js`), so the host needs no image library. Text shrinks to fit, and the window says when it still doesn't.
 
 ### Art and headline font
 
-The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
+The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
 
 Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 instead of the paid Zuume Rough Bold of the Canva designs). Fixed labels such as "RESENHA" and "LINK NA BIO!" are not in the art: they are drawn in the same font, from `LABELS` in `assets/carousel-render.js`. Body text is Special Elite. Anton (OFL) and Special Elite (Apache 2.0) are in `assets/carousel/fonts/`.
 
@@ -65,7 +76,7 @@ Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 inst
 - `underfloripa-share.php`: bootstrap.
 - `includes/message.php`: WhatsApp message and link. `includes/admin.php`: REST field `uf_whatsapp_share` for editors, editor assets, row action. `includes/preview-image.php`: preview image.
 - `includes/carousel.php`: carousel types, reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for administrators only) and editor assets.
-- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning).
+- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes).
 - `includes/class-uf-carousel-writer.php`: the request to Claude.
 - `assets/editor.js`, `assets/editor.css`: WhatsApp panels. `assets/carousel-editor.js`, `assets/carousel-editor.css`: carousel window. `assets/carousel-render.js`: draws the slides. All plain JS.
 - `includes/i18n.php` and `languages/`: admin texts in Portuguese and English.

@@ -1,6 +1,7 @@
 <?php
 /**
- * Instagram carousels. The album review's own parts are in includes/carousel-review.php.
+ * Instagram carousels. The album review's own parts are in
+ * includes/carousel-review.php, and the Indispensáveis column's in includes/carousel-picks.php.
  *
  * Reads the post (for the Singles Singulares column, its singles), keeps the
  * editor's changes and gets the singles' covers. The slides are
@@ -39,11 +40,11 @@ function uf_carousel_get_category() {
 /**
  * Categories whose posts get a carousel, and which one.
  *
- * @return string[] Carousel type (singles or review) by category ID.
+ * @return string[] Carousel type (singles, review or picks) by category ID.
  */
 function uf_carousel_get_types() {
 	$types = array();
-	foreach ( array( 'singles-singulares' => 'singles', 'resenhas' => 'review' ) as $slug => $type ) {
+	foreach ( array( 'singles-singulares' => 'singles', 'resenhas' => 'review', 'indispensaveis' => 'picks' ) as $slug => $type ) {
 		$term = get_category_by_slug( $slug );
 		if ( $term instanceof WP_Term ) {
 			$types[ $term->term_id ] = $type;
@@ -56,7 +57,7 @@ function uf_carousel_get_types() {
  * Which carousel a post gets.
  *
  * @param WP_Post $post Post.
- * @return string singles, review or empty.
+ * @return string singles, review, picks or empty.
  */
 function uf_carousel_get_type( $post ) {
 	foreach ( uf_carousel_get_types() as $category => $type ) {
@@ -70,11 +71,15 @@ function uf_carousel_get_type( $post ) {
 /**
  * Photos of each item, by carousel type.
  *
- * @param string $type singles or review.
+ * @param string $type singles, review or picks.
  * @return string[]
  */
 function uf_carousel_get_photo_names( $type ) {
-	return 'review' === $type ? array( 'cover', 'band', 'band2' ) : array( 'cover', 'band' );
+	$names = array(
+		'review' => array( 'cover', 'band', 'band2' ),
+		'picks'  => array( 'cover' ),
+	);
+	return $names[ $type ] ?? array( 'cover', 'band' );
 }
 
 /**
@@ -125,7 +130,7 @@ function uf_carousel_get_player_url( $url ) {
  * The post's blocks in reading order, with groups and columns opened up.
  *
  * @param array $blocks Parsed blocks.
- * @return array[] Each with 'type' (heading, text, image or player) and its value.
+ * @return array[] Each with 'type' (heading, text, image or player), its value and, for texts, its html.
  */
 function uf_carousel_flatten_blocks( array $blocks ) {
 	$out = array();
@@ -142,7 +147,7 @@ function uf_carousel_flatten_blocks( array $blocks ) {
 		} else {
 			$text = uf_share_plain_text( $html );
 			if ( '' !== $text ) {
-				$out[] = array( 'type' => 'core/heading' === $block['blockName'] ? 'heading' : 'text', 'value' => $text );
+				$out[] = array( 'type' => 'core/heading' === $block['blockName'] ? 'heading' : 'text', 'value' => $text, 'html' => $html );
 			}
 		}
 	}
@@ -173,7 +178,7 @@ function uf_carousel_split_title( $line ) {
  * The singles in a column. Each one ends at its player.
  *
  * @param string $content Post content.
- * @return array[] Each with artist, song, line (the title), intro (text before it), body, source (player link) and image (attachment ID).
+ * @return array[] Each with artist, song, line (the title), line_html, intro (text before it), body, source (player link) and image (attachment ID).
  */
 function uf_carousel_parse_items( $content ) {
 	$items = array();
@@ -206,16 +211,18 @@ function uf_carousel_parse_items( $content ) {
 				break;
 			}
 		}
+		$html  = $title ? $texts[ $start ]['html'] : '';
 		$texts = array_column( $texts, 'value' );
 		if ( $texts ) {
 			$items[] = array(
-				'artist' => $title ? $title[0] : '',
-				'song'   => $title ? $title[1] : '',
-				'line'   => $title ? $texts[ $start ] : '',
-				'intro'  => implode( "\n", array_slice( $texts, 0, $start ) ),
-				'body'   => implode( "\n", array_slice( $texts, $title ? $start + 1 : 0 ) ),
-				'source' => $part['value'],
-				'image'  => $image,
+				'artist'    => $title ? $title[0] : '',
+				'song'      => $title ? $title[1] : '',
+				'line'      => $title ? $texts[ $start ] : '',
+				'line_html' => $html,
+				'intro'     => implode( "\n", array_slice( $texts, 0, $start ) ),
+				'body'      => implode( "\n", array_slice( $texts, $title ? $start + 1 : 0 ) ),
+				'source'    => $part['value'],
+				'image'     => $image,
 			);
 		}
 		$texts = array();
@@ -248,12 +255,15 @@ function uf_carousel_clean_photo( $photo ) {
  * Cleans a carousel sent by the editor.
  *
  * @param array  $data Raw carousel.
- * @param string $type singles or review.
+ * @param string $type singles, review or picks.
  * @return array
  */
 function uf_carousel_clean( array $data, $type = 'singles' ) {
 	if ( 'review' === $type ) {
 		return uf_carousel_review_clean( $data );
+	}
+	if ( 'picks' === $type ) {
+		return uf_carousel_picks_clean( $data );
 	}
 	$items = array();
 	foreach ( array_slice( array_values( (array) ( $data['items'] ?? array() ) ), 0, UF_CAROUSEL_MAX_ITEMS ) as $item ) {
@@ -283,8 +293,12 @@ function uf_carousel_clean( array $data, $type = 'singles' ) {
  * @return array
  */
 function uf_carousel_from_post( $post ) {
-	if ( 'review' === uf_carousel_get_type( $post ) ) {
+	$type = uf_carousel_get_type( $post );
+	if ( 'review' === $type ) {
 		return uf_carousel_review_from_post( $post );
+	}
+	if ( 'picks' === $type ) {
+		return uf_carousel_picks_from_post( $post );
 	}
 	$items = array();
 	foreach ( uf_carousel_parse_items( $post->post_content ) as $item ) {
@@ -311,6 +325,10 @@ function uf_carousel_from_post( $post ) {
  * @return array
  */
 function uf_carousel_with_urls( array $carousel ) {
+	if ( isset( $carousel['photo'] ) ) {
+		$id                       = $carousel['photo']['id'];
+		$carousel['photo']['url'] = $id ? (string) wp_get_attachment_image_url( $id, 'large' ) : '';
+	}
 	foreach ( $carousel['items'] as &$item ) {
 		foreach ( uf_carousel_get_photo_names( $carousel['type'] ) as $name ) {
 			$id                   = $item[ $name ]['id'];
@@ -321,7 +339,7 @@ function uf_carousel_with_urls( array $carousel ) {
 }
 
 /**
- * The single's cover, from the player's public oEmbed data.
+ * Cover of a single or an album, from the player's public oEmbed data.
  *
  * It goes through the site because the browser can't export a canvas that has
  * an image from another address.
@@ -330,7 +348,7 @@ function uf_carousel_with_urls( array $carousel ) {
  * @return string|WP_Error The image as a data: address.
  */
 function uf_carousel_get_cover( $source ) {
-	$error  = new WP_Error( 'uf_carousel_cover', __( 'Não consegui buscar a capa deste single. Escolha uma imagem.', 'underfloripa-share' ), array( 'status' => 404 ) );
+	$error  = new WP_Error( 'uf_carousel_cover', __( 'Não consegui buscar a capa. Escolha uma imagem.', 'underfloripa-share' ), array( 'status' => 404 ) );
 	$source = uf_carousel_get_player_url( $source );
 	if ( '' === $source ) {
 		return $error;
@@ -381,7 +399,7 @@ function uf_carousel_register_routes() {
 	$get_post = static function ( WP_REST_Request $request ) {
 		$post = get_post( (int) $request['id'] );
 		if ( ! $post || '' === uf_carousel_get_type( $post ) ) {
-			return new WP_Error( 'uf_carousel_post', __( 'Este post não é uma resenha nem da coluna Singles Singulares. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
+			return new WP_Error( 'uf_carousel_post', __( 'Este post não é uma resenha nem das colunas Singles Singulares e Indispensáveis. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
 		}
 		return $post;
 	};
@@ -477,7 +495,7 @@ function uf_carousel_enqueue_editor_assets() {
 	}
 
 	$art = array();
-	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing' ) as $name ) {
+	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing', 'picks-cover', 'picks-disc', 'picks-closing' ) as $name ) {
 		$art[ $name ] = uf_carousel_get_file_url( 'art/' . $name . '.webp' );
 	}
 

@@ -28,10 +28,16 @@
 	var REVIEW_COVER = [ 540, 584, 0, 656 / FRAME_W ];
 	var REVIEW_BANDS = { band: [ 320, 957, 4.9, 470 / FRAME_W ], band2: [ 805, 1093, -3.5, 470 / FRAME_W ] };
 
+	// Polaroids of the Indispensáveis: the guest on the cover, partly off the slide, and each album.
+	var PICKS_GUEST = [ 312, 1191, 4, 1.5 ];
+	var PICKS_DISC = [ 278, 549, -1.8, 535 / FRAME_W ];
+	var NUMBERS = [ '', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez' ];
+
 	// Art files each carousel needs.
 	var ART = {
 		singles: [ 'cover', 'single', 'closing', 'polaroid', 'underline' ],
-		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid' ]
+		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid' ],
+		picks: [ 'picks-cover', 'picks-disc', 'picks-closing', 'polaroid', 'underline' ]
 	};
 
 	// Fixed labels of each art file: text, centre, baseline and size.
@@ -40,13 +46,15 @@
 		single: [ [ 'Singles Singulares', 540, 140, 58 ] ],
 		closing: [ [ 'Ouça. Descubra.', 540, 246, 83 ], [ 'Compartilhe.', 540, 354, 83 ], [ 'Link na bio!', 566, 1009, 85 ] ],
 		'review-cover': [ [ 'Resenha', 540, 140, 59 ] ],
+		'picks-cover': [ [ 'Indispensáveis', 540, 140, 59 ] ],
+		'picks-closing': [ [ 'Ouça. Descubra.', 540, 246, 83 ], [ 'Compartilhe.', 540, 354, 83 ], [ 'Link na bio!', 566, 1009, 85 ] ],
 		'review-closing': [ [ 'Para quem curte:', 540, 172, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ]
 	};
 
 	// Space between the headline font's letters, as a part of the size.
 	var HEADLINE_TRACKING = -0.012;
 
-	// Text column of a single's slide.
+	// Text column of the slides of a single and of an album.
 	var COL_X = 781;
 	var COL_W = 424;
 
@@ -273,17 +281,18 @@
 		return fit.fits ? [] : [ 'subtitle' ];
 	}
 
-	function drawSingle( ctx, slide, index ) {
-		var problems = [];
-		var layout = LAYOUTS[ index % LAYOUTS.length ];
-		ctx.drawImage( assets.single, 0, 0, WIDTH, HEIGHT );
-		labels( ctx, 'single' );
-		polaroid( ctx, layout.cover, slide.cover, false );
-		polaroid( ctx, layout.band, slide.band, true );
-
+	/**
+	 * Artist over the pink stroke, and the song or album under it.
+	 *
+	 * @param {number}   baseline Baseline of the artist's first line.
+	 * @param {string}   field    Name of the title's field, for the problems.
+	 * @param {string[]} problems Gets the fields whose text does not fit.
+	 * @return {number} Baseline of the title's last line.
+	 */
+	function drawNames( ctx, artist, title, baseline, field, problems ) {
 		// Artist: one line over the pink stroke, or the first line over it and the rest below.
 		var max = 84;
-		var artist = String( slide.artist || '' ).toLocaleUpperCase( 'pt-BR' );
+		artist = String( artist || '' ).toLocaleUpperCase( 'pt-BR' );
 		var fit = fitText( ctx, headlineFont, artist, COL_W, max, Math.round( max * 0.72 ), 1 );
 		if ( ! fit.fits ) {
 			fit = fitText( ctx, headlineFont, artist, COL_W, max, Math.round( max * 0.66 ), 2 );
@@ -296,30 +305,39 @@
 		}
 		var several = fit.lines.length > 1;
 		var step = Math.round( fit.size * 1.12 );
-		var y = 299;
+		var y = baseline;
 		fit.lines.forEach( function ( line, i ) {
 			if ( i > 0 ) {
 				y += step + ( 1 === i ? 30 : 0 );
 			}
 			headline( ctx, line, COL_X, y, fit.size );
 		} );
-		ctx.drawImage( assets.underline, 557, several ? 307 : 298 );
+		ctx.drawImage( assets.underline, 557, baseline + ( several ? 8 : -1 ) );
 
-		// Song.
-		var song = fitText( ctx, bodyFont, slide.song, COL_W, 66, 56, 1 );
-		if ( ! song.fits ) {
-			song = fitText( ctx, bodyFont, slide.song, COL_W, 66, 46, 2 );
+		var name = fitText( ctx, bodyFont, title, COL_W, 66, 56, 1 );
+		if ( ! name.fits ) {
+			name = fitText( ctx, bodyFont, title, COL_W, 66, 46, 2 );
 		}
-		if ( ! song.fits ) {
-			song = fitText( ctx, bodyFont, slide.song, COL_W, 46, 30, 3 );
+		if ( ! name.fits ) {
+			name = fitText( ctx, bodyFont, title, COL_W, 46, 30, 3 );
 		}
-		if ( ! song.fits ) {
-			problems.push( 'song' );
+		if ( ! name.fits ) {
+			problems.push( field );
 		}
-		var songStep = Math.round( song.size * 1.12 );
-		y = several ? y + 26 + song.size * 0.8 : 328 + song.size * 0.8;
-		bodyLines( ctx, song, COL_X, y, songStep );
-		y += ( song.lines.length - 1 ) * songStep;
+		var nameStep = Math.round( name.size * 1.12 );
+		y = several ? y + 26 + name.size * 0.8 : baseline + 29 + name.size * 0.8;
+		bodyLines( ctx, name, COL_X, y, nameStep );
+		return y + ( name.lines.length - 1 ) * nameStep;
+	}
+
+	function drawSingle( ctx, slide, index ) {
+		var problems = [];
+		var layout = LAYOUTS[ index % LAYOUTS.length ];
+		ctx.drawImage( assets.single, 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'single' );
+		polaroid( ctx, layout.cover, slide.cover, false );
+		polaroid( ctx, layout.band, slide.band, true );
+		var y = drawNames( ctx, slide.artist, slide.song, 299, 'song', problems );
 
 		// Text: as large as the space above the logo allows.
 		var top = y + 40;
@@ -442,19 +460,162 @@
 		return fits ? [] : [ 'names' ];
 	}
 
+	function drawPicksCover( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'picks-cover' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'picks-cover' );
+		polaroid( ctx, PICKS_GUEST, slide.photo, true );
+		headline( ctx, ( NUMBERS[ slide.count ] || String( slide.count ) ) + ( 1 === slide.count ? ' disco com' : ' discos com' ), 540, 300, 85 );
+
+		// Guest and, below, their band. Without a band the name takes the whole space.
+		var group = String( slide.group || '' ).toLocaleUpperCase( 'pt-BR' );
+		var guest = String( slide.guest || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, guest, 900, group ? 110 : 130, group ? 70 : 90, 1 );
+		var baseline = group ? 432 : 456;
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, headlineFont, guest, 900, group ? 62 : 84, 40, 2 );
+			baseline = group ? 382 : 430;
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'guest' );
+		}
+		// A cedilla would touch the band's name.
+		if ( group && /Ç/.test( fit.lines[ fit.lines.length - 1 ] ) ) {
+			baseline -= 8;
+		}
+		fit.lines.forEach( function ( line, i ) {
+			headline( ctx, line, 540, baseline + i * fit.size * 1.08, fit.size );
+		} );
+		if ( group ) {
+			fit = fitText( ctx, headlineFont, '(' + group + ')', 860, 76, 40, 1 );
+			if ( ! fit.fits ) {
+				problems.push( 'group' );
+			}
+			headline( ctx, fit.lines.join( ' ' ), 540, 524, fit.size );
+		}
+
+		fit = fitText( ctx, bodyFont, slide.subtitle, 890, 44, 38, 2 );
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, bodyFont, slide.subtitle, 890, 42, 32, 3 );
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'subtitle' );
+		}
+		var lineHeight = Math.round( fit.size * 1.18 );
+		bodyLines( ctx, fit, 540, 659 - ( fit.lines.length - 1 ) * lineHeight / 2, lineHeight );
+		return problems;
+	}
+
+	function drawPicksDisc( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'picks-disc' ], 0, 0, WIDTH, HEIGHT );
+		polaroid( ctx, PICKS_DISC, slide.cover, false );
+
+		var tag = fitText( ctx, headlineFont, String( slide.tag || '' ).toLocaleUpperCase( 'pt-BR' ), 780, 59, 36, 1 );
+		if ( ! tag.fits ) {
+			problems.push( 'tag' );
+		}
+		headline( ctx, tag.lines.join( ' ' ), 540, 115 + tag.size * 0.43, tag.size );
+
+		// Year and label share what is left beside the cover. Either can be empty.
+		var y = drawNames( ctx, slide.artist, slide.album, 402, 'album', problems );
+		var details = [];
+		if ( slide.year ) {
+			details.push( fitText( ctx, bodyFont, '(' + slide.year + ')', COL_W, 46, 34, 1 ) );
+		}
+		if ( slide.label ) {
+			var label = fitText( ctx, bodyFont, slide.label, COL_W, 42, 34, 1 );
+			details.push( label.fits ? label : fitText( ctx, bodyFont, slide.label, COL_W, 38, 28, 2 ) );
+		}
+		function heightOf( list ) {
+			return list.reduce( function ( sum, detail ) {
+				return sum + detail.lines.length * detail.size * 1.15;
+			}, 0 );
+		}
+		var bottom = 822;
+		if ( y + heightOf( details ) + 16 > bottom ) {
+			// Long names leave little space: both go on one line.
+			details = [ fitText( ctx, bodyFont, [ slide.year, slide.label ].filter( Boolean ).join( ' • ' ), COL_W, 40, 26, 1 ) ];
+		}
+		var gap = details.length ? Math.min( 62, ( bottom - y - heightOf( details ) ) / details.length ) : 0;
+		if ( gap < 0 || details.some( function ( detail ) { return ! detail.fits; } ) ) {
+			problems.push( 'details' );
+		}
+		details.forEach( function ( detail ) {
+			y += Math.max( 0, gap ) + detail.size;
+			bodyLines( ctx, detail, COL_X, y, detail.size * 1.15 );
+			y += ( detail.lines.length - 1 ) * detail.size * 1.15 + detail.size * 0.15;
+		} );
+
+		// The guest's words, beside the quotation mark and above the logo.
+		var size = 46;
+		var lines;
+		var lineHeight;
+		for ( ;; ) {
+			ctx.font = bodyFont( size );
+			lineHeight = Math.round( size * 1.24 );
+			lines = wrap( ctx, slide.text, 836 );
+			if ( size <= 32 || ( ( lines.length - 1 ) * lineHeight <= 290 && widest( ctx, lines ) <= 836 ) ) {
+				break;
+			}
+			size -= 1;
+		}
+		var block = ( lines.length - 1 ) * lineHeight;
+		if ( block > 290 ) {
+			problems.push( 'text' );
+		}
+		// Starts at the same height on every slide, lower when very short and higher when long.
+		bodyLines( ctx, { size: size, lines: lines }, 541, Math.min( lines.length < 3 ? 1007 : 950, 1180 - block ), lineHeight );
+		return problems;
+	}
+
+	function drawPicksClosing( ctx, slide ) {
+		ctx.fillStyle = '#262626';
+		ctx.fillRect( 0, 0, WIDTH, HEIGHT );
+		var photo = slide.photo;
+		if ( photo && photo.img ) {
+			var w = photo.img.naturalWidth;
+			var h = photo.img.naturalHeight;
+			var scale = Math.max( WIDTH / w, HEIGHT / h );
+			ctx.drawImage(
+				grey( photo.img ),
+				( WIDTH - w * scale ) / 2 * ( 1 - ( photo.x || 0 ) ),
+				( HEIGHT - h * scale ) / 2 * ( 1 - ( photo.y || 0 ) ),
+				w * scale,
+				h * scale
+			);
+			ctx.fillStyle = 'rgba(8, 8, 8, 0.76)';
+			ctx.fillRect( 0, 0, WIDTH, HEIGHT );
+		}
+		ctx.drawImage( assets[ 'picks-closing' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'picks-closing' );
+		var question = 1 === slide.count
+			? 'Qual é o disco que você levaria\npara uma ilha deserta?'
+			: 'Quais são os ' + ( NUMBERS[ slide.count ] || slide.count ) + ' discos que levaria\npara uma ilha deserta?';
+		bodyLines( ctx, { size: 43, lines: question.split( '\n' ) }, 540, 456, 51 );
+		bodyLines( ctx, { size: 43, lines: [ 'Conta pra gente nos comentários.' ] }, 540, 609, 51 );
+		bodyLines( ctx, { size: 59, lines: [ 'Leia a matéria completa em', 'UnderFloripa.com.br' ] }, 540, 752, 64 );
+		return [];
+	}
+
 	/** Where each photo of a slide goes. */
 	function frames( slide, index ) {
 		if ( 'single' === slide.type ) {
 			return LAYOUTS[ ( index || 0 ) % LAYOUTS.length ];
 		}
-		return { 'review-cover': { cover: REVIEW_COVER }, 'review-text': REVIEW_BANDS }[ slide.type ] || {};
+		return {
+			'review-cover': { cover: REVIEW_COVER },
+			'review-text': REVIEW_BANDS,
+			'picks-cover': { photo: PICKS_GUEST },
+			'picks-disc': { cover: PICKS_DISC }
+		}[ slide.type ] || {};
 	}
 
 	/**
 	 * Draws one slide. load() must have finished.
 	 *
 	 * @param {HTMLCanvasElement} canvas Canvas; its size is set here.
-	 * @param {Object}            slide  type (cover, single, closing, review-cover, review-text or review-closing), plus its texts and photos.
+	 * @param {Object}            slide  type (cover, single, closing, or one with review- or picks- in front), plus its texts and photos.
 	 * @param {number}            index  Position among the singles, for the polaroids' tilt.
 	 * @return {string[]} Fields whose text does not fit.
 	 */
@@ -480,6 +641,15 @@
 		}
 		if ( 'review-closing' === slide.type ) {
 			return drawReviewClosing( ctx, slide );
+		}
+		if ( 'picks-cover' === slide.type ) {
+			return drawPicksCover( ctx, slide );
+		}
+		if ( 'picks-disc' === slide.type ) {
+			return drawPicksDisc( ctx, slide );
+		}
+		if ( 'picks-closing' === slide.type ) {
+			return drawPicksClosing( ctx, slide );
 		}
 		ctx.drawImage( assets.closing, 0, 0, WIDTH, HEIGHT );
 		labels( ctx, 'closing' );

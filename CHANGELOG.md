@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Share**: Instagram carousel for the Indispensáveis column, in the same **Montar carrossel** window: cover with the guest's photo, one slide per album and a last slide with the question to the readers. Guest, albums and covers come from the post. The guest's words are only cut, never rewritten, and the window warns if a cut changed any word. Claude also suggests the year and label, to be checked. New file `includes/carousel-picks.php`. The three new art files are not in the repository. Version 1.6.0. (#PR)
+
+## [Share 1.5.0] - 2026-12-27
+
 ### Changed
 
 - **Share**: the carousels' headlines are in clean Anton, without the worn-ink texture, and the fixed labels ("RESENHA", "SINGLES SINGULARES", "LINK NA BIO!" and the others) are now drawn in the same font instead of being part of the art. The art files changed, so upload the whole zip. Version 1.5.0. (#149)
