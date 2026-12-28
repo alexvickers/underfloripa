@@ -1,0 +1,670 @@
+/* Compartilhar Under Floripa: Instagram carousel in the post editor. Plain JS, no build step. */
+( function ( wp ) {
+	'use strict';
+
+	var el = wp.element.createElement;
+	var useState = wp.element.useState;
+	var useEffect = wp.element.useEffect;
+	var useRef = wp.element.useRef;
+	var useSelect = wp.data.useSelect;
+	var C = wp.components;
+	var editorPkg = wp.editor || {};
+	var editPostPkg = wp.editPost || {};
+	var PluginPostPublishPanel = editorPkg.PluginPostPublishPanel || editPostPkg.PluginPostPublishPanel;
+	var PluginDocumentSettingPanel = editorPkg.PluginDocumentSettingPanel || editPostPkg.PluginDocumentSettingPanel;
+	var render = window.ufCarouselRender;
+	var config = window.ufCarousel;
+
+	// Portuguese text, or English for users with an English profile (includes/i18n.php).
+	function t( text ) {
+		return wp.i18n.__( text, 'underfloripa-share' );
+	}
+
+	function api( postId, path, options ) {
+		return wp.apiFetch( Object.assign( { path: '/uf-share/v1/carousel/' + postId + path }, options || {} ) );
+	}
+
+	function message( error ) {
+		return ( error && error.message ) || t( 'Algo deu errado. Tente de novo.' );
+	}
+
+	function copyText( text ) {
+		if ( window.navigator.clipboard && window.isSecureContext ) {
+			return window.navigator.clipboard.writeText( text );
+		}
+		return Promise.reject();
+	}
+
+	/** Position of each photo as the server stores it, without the loaded image. */
+	function forServer( carousel ) {
+		function photo( p ) {
+			return { id: p.id || 0, zoom: p.zoom || 1, x: p.x || 0, y: p.y || 0 };
+		}
+		return {
+			number: carousel.number,
+			subtitle: carousel.subtitle,
+			caption: carousel.caption,
+			items: carousel.items.map( function ( item ) {
+				return {
+					artist: item.artist,
+					song: item.song,
+					text: item.text,
+					source: item.source,
+					cover: photo( item.cover ),
+					band: photo( item.band )
+				};
+			} )
+		};
+	}
+
+	/** All slides, in order. */
+	function slidesOf( carousel ) {
+		return [ { type: 'cover', subtitle: carousel.subtitle, number: carousel.number } ].concat(
+			carousel.items.map( function ( item ) {
+				return Object.assign( { type: 'single' }, item );
+			} ),
+			[ { type: 'closing' } ]
+		);
+	}
+
+	function fileName( carousel, index ) {
+		return 'singles-singulares-' + ( carousel.number || 'x' ) + '-' + ( index < 9 ? '0' : '' ) + ( index + 1 ) + '.jpg';
+	}
+
+	function toBlob( slide, index ) {
+		var canvas = document.createElement( 'canvas' );
+		render.draw( canvas, slide, index - 1 );
+		return new Promise( function ( resolve, reject ) {
+			canvas.toBlob( function ( blob ) {
+				if ( blob ) {
+					resolve( blob );
+				} else {
+					reject( new Error( t( 'Não consegui gerar a imagem.' ) ) );
+				}
+			}, 'image/jpeg', 0.93 );
+		} );
+	}
+
+	function download( blob, name ) {
+		var url = URL.createObjectURL( blob );
+		var a = document.createElement( 'a' );
+		a.href = url;
+		a.download = name;
+		document.body.appendChild( a );
+		a.click();
+		document.body.removeChild( a );
+		setTimeout( function () {
+			URL.revokeObjectURL( url );
+		}, 60000 );
+	}
+
+	function wait( ms ) {
+		return new Promise( function ( resolve ) {
+			setTimeout( resolve, ms );
+		} );
+	}
+
+	/** Preview of one slide. Photos can be dragged inside their frames. */
+	function Preview( props ) {
+		var ref = useRef( null );
+		var drag = useRef( null );
+		var problemState = useState( '' );
+		var problems = problemState[ 0 ];
+
+		useEffect( function () {
+			problemState[ 1 ]( render.draw( ref.current, props.slide, props.index ).join() );
+		} );
+
+		function point( event ) {
+			var box = ref.current.getBoundingClientRect();
+			var scale = render.WIDTH / box.width;
+			return { x: ( event.clientX - box.left ) * scale, y: ( event.clientY - box.top ) * scale };
+		}
+
+		var handlers = props.onMove ? {
+			onPointerDown: function ( event ) {
+				var p = point( event );
+				var name = render.photoAt( props.index, p.x, p.y );
+				if ( name && props.slide[ name ].img ) {
+					drag.current = { name: name, x: p.x, y: p.y };
+					ref.current.setPointerCapture( event.pointerId );
+					event.preventDefault();
+				}
+			},
+			onPointerMove: function ( event ) {
+				if ( ! drag.current ) {
+					return;
+				}
+				var p = point( event );
+				var name = drag.current.name;
+				props.onMove( name, render.move( props.slide[ name ], p.x - drag.current.x, p.y - drag.current.y ) );
+				drag.current = { name: name, x: p.x, y: p.y };
+			},
+			onPointerUp: function () {
+				drag.current = null;
+			},
+			onPointerCancel: function () {
+				drag.current = null;
+			}
+		} : {};
+
+		return el(
+			'div',
+			{ className: 'uf-carousel__preview' },
+			el( 'canvas', Object.assign( {
+				ref: ref,
+				role: 'img',
+				'aria-label': props.label,
+				className: props.onMove ? 'is-draggable' : ''
+			}, handlers ) ),
+			problems ? el( 'p', { className: 'uf-carousel__warning', role: 'status' }, t( 'O texto não cabe neste card. Encurte um pouco.' ) ) : null
+		);
+	}
+
+	/** Buttons and zoom of one photo. */
+	function PhotoControl( props ) {
+		var photo = props.photo;
+
+		function choose() {
+			var frame = window.wp.media( {
+				title: props.label,
+				library: { type: 'image' },
+				multiple: false,
+				button: { text: t( 'Usar esta imagem' ) }
+			} );
+			frame.on( 'select', function () {
+				var file = frame.state().get( 'selection' ).first().toJSON();
+				var size = ( file.sizes && file.sizes.large ) || file;
+				props.onChange( { id: file.id, url: size.url, img: null, failed: false, zoom: 1, x: 0, y: 0 } );
+			} );
+			frame.open();
+		}
+
+		return el(
+			'div',
+			{ className: 'uf-carousel__photo' },
+			el(
+				'div',
+				{ className: 'uf-carousel__photo-head' },
+				el( 'strong', null, props.label ),
+				photo.loading ? el( C.Spinner ) : null,
+				el( C.Button, { variant: 'secondary', size: 'compact', onClick: choose }, photo.img ? t( 'Trocar' ) : t( 'Escolher imagem' ) )
+			),
+			photo.failed ? el( 'p', { className: 'uf-carousel__warning' }, props.failedText ) : null,
+			photo.img
+				? el( C.RangeControl, {
+					label: t( 'Zoom' ),
+					value: photo.zoom || 1,
+					min: 1,
+					max: 3,
+					step: 0.05,
+					withInputField: false,
+					__nextHasNoMarginBottom: true,
+					onChange: function ( value ) {
+						props.onChange( { zoom: value } );
+					}
+				} )
+				: null
+		);
+	}
+
+	function Carousel( props ) {
+		var postId = props.postId;
+		var dataState = useState( null );
+		var carousel = dataState[ 0 ];
+		var setCarousel = dataState[ 1 ];
+		var busyState = useState( '' );
+		var busy = busyState[ 0 ];
+		var setBusy = busyState[ 1 ];
+		var noticeState = useState( null );
+		var notice = noticeState[ 0 ];
+		var setNotice = noticeState[ 1 ];
+		var saveTimer = useRef( null );
+		var pending = useRef( null );
+		var alive = useRef( true );
+
+		function fail( error ) {
+			if ( alive.current ) {
+				setNotice( { status: 'error', text: message( error ) } );
+			}
+		}
+
+		function save() {
+			clearTimeout( saveTimer.current );
+			if ( ! pending.current ) {
+				return Promise.resolve();
+			}
+			var data = pending.current;
+			pending.current = null;
+			return api( postId, '', { method: 'POST', data: { carousel: data } } ).catch( function ( error ) {
+				// Keep it for the next attempt unless something newer is waiting.
+				pending.current = pending.current || data;
+				fail( error );
+			} );
+		}
+
+		/** Changes the carousel and saves it a moment later. */
+		function change( update, silent ) {
+			setCarousel( function ( current ) {
+				if ( ! current ) {
+					return current;
+				}
+				var next = Object.assign( {}, current, update( current ) );
+				if ( ! silent ) {
+					pending.current = forServer( next );
+					clearTimeout( saveTimer.current );
+					saveTimer.current = setTimeout( save, 1500 );
+				}
+				return next;
+			} );
+		}
+
+		function changeItem( key, update, silent ) {
+			change( function ( current ) {
+				return {
+					items: current.items.map( function ( item ) {
+						return item.key === key ? Object.assign( {}, item, 'function' === typeof update ? update( item ) : update ) : item;
+					} )
+				};
+			}, silent );
+		}
+
+		function changePhoto( key, name, values, silent ) {
+			changeItem( key, function ( item ) {
+				var update = {};
+				update[ name ] = Object.assign( {}, item[ name ], values );
+				return update;
+			}, silent );
+		}
+
+		function withKeys( data ) {
+			data.items = data.items.map( function ( item, i ) {
+				return Object.assign( {}, item, { key: Date.now() + '-' + i } );
+			} );
+			return data;
+		}
+
+		function open( fresh ) {
+			setBusy( 'load' );
+			setNotice( null );
+			return Promise.all( [
+				api( postId, fresh ? '?fresh=1' : '' ),
+				render.load( config )
+			] ).then( function ( results ) {
+				if ( ! alive.current ) {
+					return;
+				}
+				setCarousel( withKeys( results[ 0 ] ) );
+				if ( ! results[ 0 ].items.length ) {
+					setNotice( { status: 'warning', text: t( 'Não encontrei singles neste post. Cada um precisa de um texto seguido do player do Spotify ou do YouTube. Salve o post e tente de novo.' ) } );
+				}
+			} ).catch( fail ).then( function () {
+				if ( alive.current ) {
+					setBusy( '' );
+				}
+			} );
+		}
+
+		useEffect( function () {
+			alive.current = true;
+			open( false );
+			return function () {
+				save();
+				alive.current = false;
+			};
+		}, [] );
+
+		// Load whatever photo is chosen but not loaded yet.
+		useEffect( function () {
+			if ( ! carousel ) {
+				return;
+			}
+			carousel.items.forEach( function ( item ) {
+				[ 'cover', 'band' ].forEach( function ( name ) {
+					var photo = item[ name ];
+					if ( photo.img || photo.loading || photo.failed || ( ! photo.url && ( 'band' === name || ! item.source ) ) ) {
+						return;
+					}
+					changePhoto( item.key, name, { loading: true }, true );
+					( photo.url
+						? render.loadImage( photo.url )
+						: api( postId, '/cover?source=' + encodeURIComponent( item.source ) ).then( function ( result ) {
+							return render.loadImage( result.image );
+						} )
+					).then( function ( img ) {
+						changePhoto( item.key, name, { img: img, loading: false }, true );
+					}, function () {
+						changePhoto( item.key, name, { loading: false, failed: true }, true );
+					} );
+				} );
+			} );
+		} );
+
+		function write() {
+			var hasTexts = carousel.subtitle || carousel.caption || carousel.items.some( function ( item ) {
+				return item.text;
+			} );
+			// A second click on the button confirms.
+			if ( hasTexts && 'confirm' !== busy ) {
+				setBusy( 'confirm' );
+				return;
+			}
+			setBusy( 'write' );
+			setNotice( null );
+			api( postId, '/texts', { method: 'POST' } ).then( function ( texts ) {
+				if ( ! alive.current ) {
+					return;
+				}
+				change( function ( current ) {
+					var written = texts.items.slice();
+					return {
+						subtitle: texts.subtitle,
+						caption: texts.caption,
+						// Match by player, so singles the editor moved or removed stay that way.
+						items: current.items.map( function ( item, i ) {
+							var at = written.findIndex( function ( w ) {
+								return w && ( item.source ? w.source === item.source : ! w.source && w.artist === item.artist );
+							} );
+							if ( at < 0 && ! item.source && texts.items.length === current.items.length && written[ i ] ) {
+								at = i;
+							}
+							if ( at < 0 ) {
+								return item;
+							}
+							var w = written[ at ];
+							written[ at ] = null;
+							return Object.assign( {}, item, { artist: w.artist, song: w.song, text: w.text } );
+						} )
+					};
+				} );
+			} ).catch( fail ).then( function () {
+				if ( alive.current ) {
+					setBusy( '' );
+				}
+			} );
+		}
+
+		function makeFiles() {
+			return Promise.all( slidesOf( carousel ).map( function ( slide, i ) {
+				return toBlob( slide, i ).then( function ( blob ) {
+					return new File( [ blob ], fileName( carousel, i ), { type: 'image/jpeg' } );
+				} );
+			} ) );
+		}
+
+		function downloadAll() {
+			setBusy( 'download' );
+			setNotice( null );
+			save();
+			makeFiles().then( function ( files ) {
+				// On phones the share sheet saves every image to the gallery at once.
+				var touch = window.matchMedia && window.matchMedia( '(pointer: coarse)' ).matches;
+				if ( touch && navigator.canShare && navigator.canShare( { files: files } ) ) {
+					return navigator.share( { files: files } ).catch( function ( error ) {
+						if ( 'AbortError' !== error.name ) {
+							throw error;
+						}
+					} );
+				}
+				return files.reduce( function ( chain, file ) {
+					return chain.then( function () {
+						download( file, file.name );
+						return wait( 350 );
+					} );
+				}, Promise.resolve() );
+			} ).catch( fail ).then( function () {
+				if ( alive.current ) {
+					setBusy( '' );
+				}
+			} );
+		}
+
+		function moveItem( index, by ) {
+			change( function ( current ) {
+				var items = current.items.slice();
+				items.splice( index + by, 0, items.splice( index, 1 )[ 0 ] );
+				return { items: items };
+			} );
+		}
+
+		if ( ! carousel ) {
+			return el(
+				'div',
+				{ className: 'uf-carousel' },
+				notice ? el( C.Notice, { status: notice.status, isDismissible: false }, notice.text ) : el( C.Spinner )
+			);
+		}
+
+		var missing = carousel.items.filter( function ( item ) {
+			return ! item.text || ! item.cover.img || ! item.band.img;
+		} ).length;
+		var working = 'load' === busy || 'write' === busy || 'download' === busy;
+
+		return el(
+			'div',
+			{ className: 'uf-carousel' },
+			el(
+				'div',
+				{ className: 'uf-carousel__bar' },
+				el( C.Button, {
+					variant: 'secondary',
+					onClick: write,
+					isBusy: 'write' === busy,
+					disabled: working || !! config.aiProblem || ! carousel.items.length,
+					accessibleWhenDisabled: true
+				}, 'write' === busy
+					? t( 'Escrevendo…' )
+					: ( 'confirm' === busy ? t( 'Substituir os textos atuais?' ) : t( 'Escrever textos com o Claude' ) ) ),
+				el( C.Button, {
+					variant: 'primary',
+					onClick: downloadAll,
+					isBusy: 'download' === busy,
+					disabled: working || ! carousel.items.length,
+					accessibleWhenDisabled: true
+				}, t( 'Baixar imagens' ) ),
+				el( C.Button, {
+					variant: 'tertiary',
+					disabled: working,
+					accessibleWhenDisabled: true,
+					onClick: function () {
+						open( true );
+					}
+				}, t( 'Recomeçar a partir do post' ) ),
+				missing ? el( 'span', { className: 'uf-carousel__note' }, wp.i18n.sprintf( t( 'Singles com texto ou foto faltando: %d' ), missing ) ) : null
+			),
+			config.aiProblem ? el( 'p', { className: 'uf-carousel__note' }, config.aiProblem ) : null,
+			notice ? el( C.Notice, { status: notice.status, onRemove: function () { setNotice( null ); } }, notice.text ) : null,
+			el(
+				'div',
+				{ className: 'uf-carousel__slide' },
+				el( Preview, {
+					slide: { type: 'cover', subtitle: carousel.subtitle, number: carousel.number },
+					label: t( 'Card de abertura' )
+				} ),
+				el(
+					'div',
+					{ className: 'uf-carousel__fields' },
+					el( 'h3', null, t( 'Abertura' ) ),
+					el( C.TextControl, {
+						label: t( 'Número da edição' ),
+						value: carousel.number,
+						inputMode: 'numeric',
+						__nextHasNoMarginBottom: true,
+						onChange: function ( value ) {
+							change( function () {
+								return { number: value.replace( /\D/g, '' ).slice( 0, 4 ) };
+							} );
+						}
+					} ),
+					el( C.TextareaControl, {
+						label: t( 'Frase de abertura' ),
+						value: carousel.subtitle,
+						rows: 3,
+						__nextHasNoMarginBottom: true,
+						onChange: function ( value ) {
+							change( function () {
+								return { subtitle: value };
+							} );
+						}
+					} )
+				)
+			),
+			carousel.items.map( function ( item, i ) {
+				var name = item.artist || t( 'Single' ) + ' ' + ( i + 1 );
+				function field( key ) {
+					return function ( value ) {
+						var update = {};
+						update[ key ] = value;
+						changeItem( item.key, update );
+					};
+				}
+				return el(
+					'div',
+					{ className: 'uf-carousel__slide', key: item.key },
+					el( Preview, {
+						slide: Object.assign( { type: 'single' }, item ),
+						index: i,
+						label: name,
+						onMove: function ( photo, position ) {
+							changePhoto( item.key, photo, position );
+						}
+					} ),
+					el(
+						'div',
+						{ className: 'uf-carousel__fields' },
+						el(
+							'div',
+							{ className: 'uf-carousel__title' },
+							el( 'h3', null, ( i + 1 ) + '. ' + name ),
+							el( C.Button, { size: 'small', icon: 'arrow-up-alt2', label: t( 'Mover para cima' ), disabled: 0 === i, onClick: function () { moveItem( i, -1 ); } } ),
+							el( C.Button, { size: 'small', icon: 'arrow-down-alt2', label: t( 'Mover para baixo' ), disabled: i === carousel.items.length - 1, onClick: function () { moveItem( i, 1 ); } } ),
+							el( C.Button, {
+								size: 'small',
+								icon: 'trash',
+								label: t( 'Tirar do carrossel' ),
+								onClick: function () {
+									change( function ( current ) {
+										return { items: current.items.filter( function ( other ) { return other.key !== item.key; } ) };
+									} );
+								}
+							} )
+						),
+						el( 'div', { className: 'uf-carousel__pair' },
+							el( C.TextControl, { label: t( 'Artista' ), value: item.artist, __nextHasNoMarginBottom: true, onChange: field( 'artist' ) } ),
+							el( C.TextControl, { label: t( 'Música' ), value: item.song, __nextHasNoMarginBottom: true, onChange: field( 'song' ) } )
+						),
+						el( C.TextareaControl, { label: t( 'Texto' ), value: item.text, rows: 4, __nextHasNoMarginBottom: true, onChange: field( 'text' ) } ),
+						el( 'div', { className: 'uf-carousel__pair' },
+							el( PhotoControl, {
+								label: t( 'Capa do single' ),
+								photo: item.cover,
+								failedText: t( 'Não consegui buscar a capa. Escolha uma imagem.' ),
+								onChange: function ( values ) {
+									changePhoto( item.key, 'cover', values );
+								}
+							} ),
+							el( PhotoControl, {
+								label: t( 'Foto da banda' ),
+								photo: item.band,
+								failedText: t( 'Não consegui abrir a foto. Escolha outra.' ),
+								onChange: function ( values ) {
+									changePhoto( item.key, 'band', values );
+								}
+							} )
+						),
+						el( 'p', { className: 'uf-carousel__note' }, t( 'Arraste a foto no card para ajustar o enquadramento. A foto da banda fica em preto e branco sozinha.' ) )
+					)
+				);
+			} ),
+			el(
+				'div',
+				{ className: 'uf-carousel__slide' },
+				el( Preview, { slide: { type: 'closing' }, label: t( 'Card final' ) } ),
+				el(
+					'div',
+					{ className: 'uf-carousel__fields' },
+					el( 'h3', null, t( 'Legenda do post' ) ),
+					el( C.TextareaControl, {
+						label: t( 'Legenda' ),
+						hideLabelFromVision: true,
+						value: carousel.caption,
+						rows: 12,
+						__nextHasNoMarginBottom: true,
+						onChange: function ( value ) {
+							change( function () {
+								return { caption: value };
+							} );
+						}
+					} ),
+					el( C.Button, {
+						variant: 'secondary',
+						disabled: ! carousel.caption,
+						onClick: function () {
+							copyText( carousel.caption ).then( function () {
+								setNotice( null );
+								setBusy( 'copied' );
+								setTimeout( function () {
+									if ( alive.current ) {
+										setBusy( function ( now ) { return 'copied' === now ? '' : now; } );
+									}
+								}, 2000 );
+							}, function () {
+								setNotice( { status: 'error', text: t( 'Não deu para copiar. Selecione o texto e copie à mão.' ) } );
+							} );
+						}
+					}, 'copied' === busy ? t( 'Legenda copiada.' ) : t( 'Copiar legenda' ) )
+				)
+			)
+		);
+	}
+
+	function CarouselBox() {
+		var openState = useState( false );
+		var state = useSelect( function ( select ) {
+			var editor = select( 'core/editor' );
+			return { id: editor.getCurrentPostId(), dirty: editor.isEditedPostDirty() };
+		}, [] );
+
+		if ( ! config.hasArt ) {
+			return el( 'p', { className: 'uf-share__note' }, t( 'Faltam as imagens do carrossel. Envie a pasta inteira do plugin Compartilhar.' ) );
+		}
+		return el(
+			'div',
+			null,
+			el( 'p', { className: 'uf-share__note' }, t( 'Monta os cards da coluna com os textos, as capas e as fotos.' ) ),
+			state.dirty ? el( 'p', { className: 'uf-share__note' }, t( 'Há alterações não salvas. O carrossel usa a versão salva do post.' ) ) : null,
+			el( C.Button, { variant: 'secondary', onClick: function () { openState[ 1 ]( true ); } }, t( 'Montar carrossel' ) ),
+			openState[ 0 ]
+				? el( C.Modal, {
+					title: t( 'Carrossel da Singles Singulares' ),
+					className: 'uf-carousel-modal',
+					shouldCloseOnClickOutside: false,
+					onRequestClose: function () {
+						openState[ 1 ]( false );
+					}
+				}, el( Carousel, { postId: state.id } ) )
+				: null
+		);
+	}
+
+	function CarouselPlugin() {
+		var applies = useSelect( function ( select ) {
+			return ( select( 'core/editor' ).getCurrentPostAttribute( 'categories' ) || [] ).indexOf( Number( config.category ) ) >= 0;
+		}, [] );
+		if ( ! applies ) {
+			return null;
+		}
+		return el(
+			wp.element.Fragment,
+			null,
+			PluginPostPublishPanel
+				? el( PluginPostPublishPanel, { title: t( 'Carrossel do Instagram' ), initialOpen: true, className: 'uf-share-panel' }, el( CarouselBox ) )
+				: null,
+			PluginDocumentSettingPanel
+				? el( PluginDocumentSettingPanel, { name: 'uf-carousel', title: t( 'Carrossel do Instagram' ), className: 'uf-share-panel' }, el( CarouselBox ) )
+				: null
+		);
+	}
+
+	wp.plugins.registerPlugin( 'uf-carousel', { render: CarouselPlugin } );
+} )( window.wp );

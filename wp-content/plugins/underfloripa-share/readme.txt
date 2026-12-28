@@ -1,10 +1,10 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
-Requires PHP: 7.4
-Stable tag: 1.2.0
+Requires PHP: 8.1
+Stable tag: 1.3.0
 License: GPL-2.0-or-later
 
-Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Funciona no celular.
+Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta o carrossel de Instagram da coluna Singles Singulares.
 
 == Instalação ==
 1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
@@ -15,3 +15,11 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * Dá para editar a mensagem. "Enviar no WhatsApp" abre o WhatsApp com o texto preenchido: é só escolher o grupo e enviar.
 * Na lista de posts, o link "WhatsApp" embaixo de cada post publicado faz o mesmo com um toque.
 * O plugin não envia nada sozinho: o WhatsApp não tem API oficial para postar em grupos, comunidades ou canais.
+
+== Carrossel da Singles Singulares ==
+* Só administradores veem e usam o carrossel.
+* Nos posts da categoria Singles Singulares, abra o painel "Carrossel do Instagram" na barra lateral e clique em "Montar carrossel".
+* "Escrever textos com o Claude" preenche a frase de abertura, o texto de cada single e a legenda. Dá para editar tudo.
+* As capas vêm do player. Escolha a foto de cada banda e arraste no card para enquadrar.
+* "Baixar imagens" salva os cards prontos. "Copiar legenda" copia o texto do post.
+* Os textos usam a chave da API do plugin Revisor Under Floripa.

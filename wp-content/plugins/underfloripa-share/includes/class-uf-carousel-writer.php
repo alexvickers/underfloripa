@@ -1,0 +1,232 @@
+<?php
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+use Anthropic\Client;
+use Anthropic\Core\Exceptions\APIConnectionException;
+use Anthropic\Core\Exceptions\APIStatusException;
+use Anthropic\Core\Exceptions\AuthenticationException;
+use Anthropic\Core\Exceptions\BadRequestException;
+use Anthropic\Core\Exceptions\NotFoundException;
+use Anthropic\Core\Exceptions\OverloadedException;
+use Anthropic\Core\Exceptions\PermissionDeniedException;
+use Anthropic\Core\Exceptions\RateLimitException;
+use GuzzleHttp\Client as GuzzleClient;
+
+/**
+ * Asks Claude for the short texts of a carousel, from the column's own words.
+ * Uses the Revisor plugin's API key, model and SDK.
+ *
+ * The prompt is in Brazilian Portuguese on purpose: so are the texts.
+ */
+class UF_Carousel_Writer {
+
+	/**
+	 * Why Claude can't write the texts on this site, or an empty string.
+	 */
+	public static function setup_problem() {
+		if ( ! class_exists( 'UF_Revisor_Settings' ) || ! class_exists( Client::class ) ) {
+			return __( 'Para escrever os textos com o Claude, ative o plugin Revisor Under Floripa.', 'underfloripa-share' );
+		}
+		if ( '' === UF_Revisor_Settings::get_api_key() ) {
+			return __( 'Falta a chave da API. Um administrador pode preencher em Configurações do site.', 'underfloripa-share' );
+		}
+		return '';
+	}
+
+	/**
+	 * @param WP_Post $post Column.
+	 * @return array|WP_Error [ 'subtitle' => string, 'caption' => string, 'items' => [ [ 'source', 'artist', 'song', 'text' ] ] ]
+	 */
+	public static function write( $post ) {
+		$problem = self::setup_problem();
+		if ( '' !== $problem ) {
+			return self::error( $problem, 400 );
+		}
+		$singles = uf_carousel_parse_items( $post->post_content );
+		if ( ! $singles ) {
+			return self::error( __( 'Não encontrei singles neste post. Cada um precisa de um texto seguido do player do Spotify ou do YouTube. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+
+		$answer = self::call_claude( self::system_prompt(), self::user_prompt( $post, $singles ), self::schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		$by_number = array();
+		foreach ( (array) ( $answer['singles'] ?? array() ) as $single ) {
+			if ( is_array( $single ) ) {
+				$by_number[ (int) ( $single['numero'] ?? 0 ) ] = $single;
+			}
+		}
+		$items = array();
+		foreach ( $singles as $i => $single ) {
+			$written = $by_number[ $i + 1 ] ?? array();
+			$items[] = array(
+				'source' => $single['source'],
+				'artist' => self::clean( $written['artista'] ?? '' ) ?: $single['artist'],
+				'song'   => self::clean( $written['musica'] ?? '' ) ?: $single['song'],
+				'text'   => self::clean( $written['texto'] ?? '' ),
+			);
+		}
+		return array(
+			'subtitle' => self::clean( $answer['subtitulo'] ?? '' ),
+			'caption'  => self::clean( $answer['legenda'] ?? '' ),
+			'items'    => $items,
+		);
+	}
+
+	private static function clean( $text ) {
+		return trim( sanitize_textarea_field( is_string( $text ) ? $text : '' ) );
+	}
+
+	private static function error( $message, $status ) {
+		return new WP_Error( 'uf_carousel_writer', $message, array( 'status' => $status ) );
+	}
+
+	private static function call_claude( $system, $user, array $schema ) {
+		if ( function_exists( 'set_time_limit' ) ) {
+			@set_time_limit( 200 ); // phpcs:ignore -- writing the texts can take up to a minute.
+		}
+
+		$model  = (string) UF_Revisor_Settings::get( 'model' );
+		$client = new Client(
+			apiKey: UF_Revisor_Settings::get_api_key(),
+			requestOptions: array(
+				'transporter' => new GuzzleClient( array( 'timeout' => 170.0 ) ),
+				'maxRetries'  => 1,
+			),
+			openTelemetry: false,
+		);
+
+		try {
+			$message = $client->beta->messages->create(
+				model: $model,
+				maxTokens: 16000,
+				system: $system,
+				messages: array(
+					array( 'role' => 'user', 'content' => $user ),
+				),
+				outputConfig: array(
+					'effort' => 'medium',
+					'format' => array(
+						'type'   => 'json_schema',
+						'schema' => $schema,
+					),
+				),
+				// If the model declines for policy reasons, the API retries on a substitute model.
+				fallbacks: 'default',
+				betas: array( 'server-side-fallback-2026-07-01' ),
+			);
+		} catch ( AuthenticationException $e ) {
+			return self::error( __( 'A chave da API foi recusada. Um administrador pode conferir em Configurações do site.', 'underfloripa-share' ), 502 );
+		} catch ( PermissionDeniedException $e ) {
+			return self::error( __( 'A chave da API não tem permissão para usar este modelo.', 'underfloripa-share' ), 502 );
+		} catch ( NotFoundException $e ) {
+			return self::error( sprintf( __( 'Modelo "%s" não encontrado. Confira o nome nas configurações do Revisor.', 'underfloripa-share' ), $model ), 502 );
+		} catch ( RateLimitException $e ) {
+			return self::error( __( 'Limite de uso da API atingido. Espere um minuto e tente de novo.', 'underfloripa-share' ), 429 );
+		} catch ( OverloadedException $e ) {
+			return self::error( __( 'A API está sobrecarregada no momento. Tente de novo em alguns minutos.', 'underfloripa-share' ), 503 );
+		} catch ( BadRequestException $e ) {
+			return self::error( sprintf( __( 'A API recusou o pedido: %s', 'underfloripa-share' ), $e->getMessage() ), 502 );
+		} catch ( APIStatusException $e ) {
+			return self::error( sprintf( __( 'Erro da API (%1$s): %2$s', 'underfloripa-share' ), $e->status ?? '?', $e->getMessage() ), 502 );
+		} catch ( APIConnectionException $e ) {
+			return self::error( __( 'Não foi possível conectar à API (tempo esgotado ou rede). Tente de novo.', 'underfloripa-share' ), 504 );
+		} catch ( \Throwable $e ) {
+			return self::error( sprintf( __( 'Erro inesperado: %s', 'underfloripa-share' ), $e->getMessage() ), 500 );
+		}
+
+		if ( 'end_turn' === $message->stopReason ) {
+			foreach ( $message->content as $block ) {
+				if ( 'text' === $block->type ) {
+					$json = json_decode( $block->text, true );
+					if ( is_array( $json ) ) {
+						return $json;
+					}
+				}
+			}
+		}
+		if ( 'refusal' === $message->stopReason ) {
+			return self::error( __( 'O modelo se recusou a escrever sobre este texto.', 'underfloripa-share' ), 422 );
+		}
+		return self::error( __( 'Não consegui ler a resposta do modelo. Tente de novo.', 'underfloripa-share' ), 502 );
+	}
+
+	public static function schema() {
+		$string = array( 'type' => 'string' );
+		return array(
+			'type'                 => 'object',
+			'properties'           => array(
+				'subtitulo' => $string,
+				'singles'   => array(
+					'type'  => 'array',
+					'items' => array(
+						'type'                 => 'object',
+						'properties'           => array(
+							'numero'  => array( 'type' => 'integer' ),
+							'artista' => $string,
+							'musica'  => $string,
+							'texto'   => $string,
+						),
+						'required'             => array( 'numero', 'artista', 'musica', 'texto' ),
+						'additionalProperties' => false,
+					),
+				),
+				'legenda'   => $string,
+			),
+			'required'             => array( 'subtitulo', 'singles', 'legenda' ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function system_prompt() {
+		return <<<'PROMPT'
+Você escreve os textos do carrossel de Instagram da "Singles Singulares", a coluna de singles do Under Floripa, uma publicação brasileira sobre música. Você recebe a coluna já publicada e devolve textos curtos para os cards. A opinião é de quem assina a coluna: você condensa o que essa pessoa disse, com a mesma energia, sem inventar.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji nos cards.
+- Use só informações e opiniões que estão na coluna. Não acrescente fatos, gêneros, comparações, datas nem lugares.
+- Escreva em terceira pessoa ou de forma impessoal, mesmo quando a coluna usa "eu".
+- Tom direto, caloroso, de quem indica música para um amigo. Evite clichês de divulgação ("imperdível", "não perca").
+- Corrija erros de português da coluna, mas mantenha a grafia oficial dos nomes de artistas e músicas.
+
+"subtitulo" (capa do carrossel):
+- Uma ou duas frases curtas que resumem a edição, com no máximo 110 caracteres no total. Se forem duas frases e a primeira tiver até 35 caracteres, separe-as com uma quebra de linha.
+- Se citar a quantidade de lançamentos, conte os singles recebidos.
+- Exemplo: "De Espírito Santo à Suécia.\nCinco lançamentos, estilos diferentes e muita música boa pra descobrir."
+
+"singles": um item para cada single recebido, com o mesmo "numero".
+- "artista": só o nome do artista ou da dupla/parceria, sem cidade, estado ou país. Alguns colunistas escrevem "Artista – Música" e outros "Música – Artista": use o texto para saber qual é qual. Se o título estiver todo em maiúsculas e o texto mostrar a grafia normal do nome, use a do texto.
+- "musica": só o nome da faixa, sem aspas. Se o título listar várias faixas, escolha a que o texto destaca; se nenhuma se destacar, a primeira.
+- "texto": de 120 a 230 caracteres, em uma a três frases, dizendo como a música soa e por que ouvir. Não comece repetindo o nome do artista e da música, que já aparecem logo acima no card.
+- Exemplos de texto:
+  "Rock direto e sem firulas: SOMAA e Rodrigo Lima juntam forças em uma parceria que ainda anuncia o novo álbum do vocalista do Dead Fish."
+  "Folk rock, MPB, indie e ritmos brasileiros se encontram na voz limpa e cristalina de Julia Benford. A faixa mostra uma artista que sabe misturar referências sem perder sua própria identidade."
+
+"legenda" (texto do post no Instagram):
+- Uma abertura curta sobre a edição, uma linha em branco, a lista dos singles (um por linha, no formato Artista – “Música”), uma linha em branco, "Leia a coluna completa em underfloripa.com.br. Link na bio!", uma linha em branco e de 3 a 6 hashtags, sempre com #UnderFloripa e #SinglesSingulares.
+- Não invente perfis: não use @.
+PROMPT;
+	}
+
+	public static function user_prompt( $post, array $singles ) {
+		$parts = array(
+			'<titulo>' . uf_share_plain_text( get_the_title( $post ) ) . '</titulo>',
+		);
+		$intro = uf_share_plain_text( $post->post_excerpt );
+		if ( '' !== $intro ) {
+			$parts[] = '<resumo>' . $intro . '</resumo>';
+		}
+		if ( '' !== $singles[0]['intro'] ) {
+			$parts[] = '<introducao>' . $singles[0]['intro'] . '</introducao>';
+		}
+		foreach ( $singles as $i => $single ) {
+			$parts[] = '<single numero="' . ( $i + 1 ) . '">' . "\n" . trim( $single['line'] . "\n" . $single['body'] ) . "\n</single>";
+		}
+		$parts[] = 'Escreva os textos do carrossel desta coluna, com ' . count( $singles ) . ' singles.';
+		return implode( "\n\n", $parts );
+	}
+}
