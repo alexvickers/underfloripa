@@ -38,10 +38,11 @@ class UF_Carousel_Writer {
 	/**
 	 * Writes the texts of a post's carousel.
 	 *
-	 * @param WP_Post $post Column, review or interview.
-	 * @return array|WP_Error See write_singles(), write_review(), write_picks() and write_interview().
+	 * @param WP_Post $post Column, review, interview or news story.
+	 * @param string  $note What changed since the post, for the news.
+	 * @return array|WP_Error See write_singles(), write_review(), write_picks(), write_interview() and write_news().
 	 */
-	public static function write( $post ) {
+	public static function write( $post, $note = '' ) {
 		$problem = self::setup_problem();
 		if ( '' !== $problem ) {
 			return self::error( $problem, 400 );
@@ -53,6 +54,8 @@ class UF_Carousel_Writer {
 				return self::write_picks( $post );
 			case 'interview':
 				return self::write_interview( $post );
+			case 'news':
+				return self::write_news( $post, $note );
 		}
 		return self::write_singles( $post );
 	}
@@ -205,6 +208,51 @@ class UF_Carousel_Writer {
 		);
 	}
 
+	/**
+	 * @param WP_Post $post News story.
+	 * @param string  $note What changed since the post, or an empty string.
+	 * @return array|WP_Error [ 'headline', 'intro', 'event', 'details', 'caption', 'items' => [ [ 'headline', 'text' ] ] ]
+	 */
+	private static function write_news( $post, $note ) {
+		$text = uf_carousel_review_get_text( $post );
+		if ( '' === $text ) {
+			return self::error( __( 'Esta notícia ainda não tem texto. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+		$events = uf_carousel_news_get_events( $post );
+		$answer = self::call_claude( self::news_system_prompt(), self::news_user_prompt( $post, $text, $events, $note ), self::news_schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		// The site's own details, unless there are none or the note may have changed them.
+		$dates = $events;
+		if ( ! $events || '' !== $note ) {
+			$dates = array();
+			foreach ( array_slice( (array) ( $answer['datas'] ?? array() ), 0, UF_CAROUSEL_NEWS_DATES ) as $written ) {
+				$show = array();
+				foreach ( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos' ) as $key ) {
+					$show[ $key ] = self::clean( $written[ $key ] ?? '' );
+				}
+				if ( '' !== $show['data'] || '' !== $show['local'] ) {
+					$dates[] = $show;
+				}
+			}
+		}
+		return array(
+			'headline' => self::clean( $answer['titulo'] ?? '' ),
+			'intro'    => self::clean( $answer['subtitulo'] ?? '' ),
+			'event'    => self::clean( $answer['evento'] ?? '' ) ?: ( $dates ? uf_carousel_news_get_shared( $events, 'name' ) : 'Quer saber mais?' ),
+			'details'  => $dates ? uf_carousel_news_format_details( $dates ) : self::clean( $answer['resumo'] ?? '' ),
+			'caption'  => self::news_caption( $answer['legenda'] ?? '', $answer['despedida'] ?? '', $dates, (array) ( $answer['hashtags'] ?? array() ) ),
+			'items'    => array(
+				array(
+					'headline' => self::clean( $answer['chamada'] ?? '' ),
+					'text'     => self::clean( $answer['texto'] ?? '' ),
+				),
+			),
+		);
+	}
+
 	private static function clean( $text ) {
 		return trim( sanitize_textarea_field( is_string( $text ) ? $text : '' ) );
 	}
@@ -294,6 +342,35 @@ class UF_Carousel_Writer {
 			$hashtags,
 			$first,
 			array( 'Entrevista', 'Música', 'UnderFloripa', 'Shows', 'MúsicaAoVivo' ),
+			''
+		);
+	}
+
+	/**
+	 * Caption of a news story, in the format of Alexandre's posts: the model's text, the
+	 * show's details, the model's farewell and the hashtags, with #UnderFloripa first.
+	 *
+	 * @param mixed   $text     The model's text.
+	 * @param mixed   $farewell The model's last lines.
+	 * @param array[] $dates    Dates, see uf_carousel_news_get_events().
+	 * @param array   $hashtags Hashtags picked by the model.
+	 * @return string
+	 */
+	public static function news_caption( $text, $farewell, array $dates, array $hashtags ) {
+		$text = self::clean( $text );
+		if ( '' === $text ) {
+			return '';
+		}
+		$details = uf_carousel_news_format_caption_details( $dates );
+		$parts   = array( $text, $details, self::clean( $farewell ) );
+		if ( false === strpos( $details, 'link na bio' ) ) {
+			$parts[] = "Leia a matéria completa no site.\nO link tá na bio.";
+		}
+		return self::caption(
+			implode( "\n\n", array_filter( $parts, 'strlen' ) ),
+			$hashtags,
+			array( 'UnderFloripa' ),
+			$dates ? array( 'Shows', 'MúsicaAoVivo', 'Agenda', 'Música' ) : array( 'Notícias', 'Cultura', 'Arte', 'Brasil' ),
 			''
 		);
 	}
@@ -592,6 +669,131 @@ PROMPT;
 		}
 		$parts[] = "<entrevista>\n" . $text . "\n</entrevista>";
 		$parts[] = 'Escreva os textos do carrossel desta entrevista.';
+		return implode( "\n\n", $parts );
+	}
+
+	public static function news_schema() {
+		$string = array( 'type' => 'string' );
+		$date   = array_fill_keys( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos' ), $string );
+		$fields = array(
+			'titulo'    => $string,
+			'subtitulo' => $string,
+			'chamada'   => $string,
+			'texto'     => $string,
+			'evento'    => $string,
+			'datas'     => array(
+				'type'  => 'array',
+				'items' => array(
+					'type'                 => 'object',
+					'properties'           => $date,
+					'required'             => array_keys( $date ),
+					'additionalProperties' => false,
+				),
+			),
+			'resumo'    => $string,
+			'legenda'   => $string,
+			'despedida' => $string,
+			'hashtags'  => array( 'type' => 'array', 'items' => $string ),
+		);
+		return array(
+			'type'                 => 'object',
+			'properties'           => $fields,
+			'required'             => array_keys( $fields ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function news_system_prompt() {
+		return <<<'PROMPT'
+Você escreve os textos do carrossel de Instagram das notícias do Under Floripa, uma publicação brasileira sobre música e cultura. A maioria é sobre shows. Você recebe a notícia já publicada e devolve textos curtos para os três cards e a legenda do post.
+
+O que você recebe:
+- <hoje>: o dia em que o carrossel vai ao ar.
+- <novidades>, às vezes: o que mudou depois da publicação, escrito pelo editor. Vale mais do que a notícia e do que <shows>: se os dois se contradizem, use a novidade em todos os textos, sem mencionar a correção, a não ser que ela seja notícia (a troca de uma banda, por exemplo).
+- <shows>, às vezes: os dados do site sobre cada show. Vale mais do que a notícia para data, local, horário e ingressos.
+- <noticia>: o texto publicado.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji.
+- Use só informações recebidas. Não acrescente fatos, gêneros musicais, comparações nem opiniões. Se um dado não está lá, deixe de fora.
+- O tempo dos textos é o de <hoje>, não o da publicação. Só diga "hoje" ou "amanhã" se a data do show bater com isso, e não anuncie como futuro o que já passou. Se o show já aconteceu, escreva no passado, sem convite nem ingressos.
+- Não escreva "esgotado", "últimos ingressos" ou "ainda dá tempo de comprar" se isso não foi informado. No dia do show, "ainda dá tempo" pode aparecer se houver venda.
+- Tom direto, próximo, de quem é da cena. Evite clichês de divulgação ("imperdível", "não perca", "promete agitar").
+- Corrija erros de português e mantenha a grafia oficial dos nomes de artistas, casas, discos e filmes.
+
+"titulo" (primeiro card): a notícia em até 50 caracteres, sem ponto final, com o nome do artista ou evento. Se couber, diga também onde ou quando. Exemplo: "Carcasso Fest 4 acontece hoje na Célula Showcase".
+
+"subtitulo" (primeiro card): uma frase de 80 a 125 caracteres que completa o título sem repeti-lo: quem toca, por que importa ou o que muda. Exemplo: "Festival celebra os três anos da marca com Verde Menta, Cranqz, Dreamstation, Left/Leaving e Algo Errado."
+
+"chamada" (segundo card): uma frase de impacto de até 36 caracteres, diferente do título. Exemplo: "Cinco bandas, uma noite de festa."
+
+"texto" (segundo card): de 180 a 290 caracteres, em duas ou três frases, com o principal da notícia: atrações, contexto, novidade. Exemplo: "O Carcasso Fest chega à quarta edição reunindo Verde Menta, Cranqz, Dreamstation, Left/Leaving e Algo Errado, que entra no line-up no lugar da Julieta Social, que precisou cancelar sua participação por motivos de saúde. Nas picapes, Rubiê e Dum Dum Boy (Xando), do blog Neu? Ja!, comandam os intervalos."
+
+"evento" (título do terceiro card): nome curto do show, festival ou turnê, até 24 caracteres, sem cidade, estado nem data. Com muitas atrações, use o nome do evento ou da atração principal. Exemplos: "Carcasso Fest 4", "Banda de Casinha", "Sugar Kane + Zander". Se a notícia não é sobre um show ou evento com data, deixe vazio.
+
+"datas" (terceiro card): uma por show, na ordem, até oito. Se <shows> foi enviado, copie os dados de lá e mude só o que <novidades> muda. Sem <shows>, tire da notícia, que costuma trazer um "Serviço". Deixe vazio o que não foi informado. Se a notícia não é sobre um show ou evento com data e lugar, devolva uma lista vazia.
+- "data": dia e mês, como "18 de dezembro" ou "1 de março". Acrescente " de 2028", por exemplo, só se for em outro ano e faltarem mais de três meses. Para vários dias seguidos: "15 a 17 de março".
+- "local": nome da casa. "endereco": rua, número e bairro, sem a cidade. "cidade": "Florianópolis – SC".
+- "portas": horário no formato "20h" ou "20h30", só o horário.
+- "ingressos": "Ingressos via Nome do Site", "Entrada gratuita", "Ingressos só na hora" ou "Ingressos no site", quando há venda mas não se sabe onde. Vazio se não foi informado ou se já aconteceu.
+
+"resumo" (terceiro card, só quando "datas" está vazia; senão, deixe vazio): uma ou duas frases, de 120 a 200 caracteres, sobre o que mais a matéria conta, para quem quer ler tudo.
+
+"legenda" (texto do post no Instagram): de dois a quatro parágrafos curtos, separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags. Os dados do show (data, local, portas, ingressos), o convite para ler no site e as hashtags entram sozinhos depois: não os escreva em lista.
+1. Uma linha de abertura curta, que prende. No dia do show, comece com "É HOJE!".
+2. A notícia: quem, o quê, onde.
+3. As atrações ou o contexto, com as novidades.
+4. Se houver algo mais que valha, um parágrafo que começa com "E tem mais:".
+
+"despedida" (fim da legenda, depois dos dados do show): uma linha que resume a noite ou a notícia em frases curtas e, depois de uma linha em branco, uma pergunta ou convite curto para comentar, com humor se o assunto permitir. Em assuntos tristes ou sérios, como morte, luto, doença ou violência, nada de humor nem convite: só a primeira linha, com respeito.
+
+- Não use @ nem invente perfis: quem publica troca os nomes pelos perfis. Não copie as frases dos cards.
+- O exemplo mostra o tom e a estrutura. Os fatos vêm da notícia recebida, e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo de "legenda":
+"""
+É HOJE! Ainda dá tempo de garantir seu carcasso.
+
+A Carcasso completa três anos e comemora com a quarta edição do seu festival, reunindo cinco bandas e dois DJs em mais de cinco horas de música na Célula Showcase.
+
+No line-up atualizado, Verde Menta, Cranqz, Dreamstation, Left/Leaving e Algo Errado, que assume a vaga da Julieta Social após o cancelamento da participação da banda por motivos de saúde. Nas picapes, Rubiê e Dum Dum Boy (Xando), do blog Neu? Ja!.
+
+E tem mais: a festa também antecipa uma nova fase da marca, que está prestes a inaugurar seu primeiro espaço físico no Centro de Florianópolis, reunindo café, bar e loja.
+"""
+- Exemplo de "despedida":
+"""
+Três anos de Carcasso. Cinco bandas. Dois DJs. E uma boa desculpa para sair de casa numa sexta-feira.
+
+Bora tomar um carcasso?
+"""
+
+"hashtags": quatro hashtags, da mais para a menos importante, sem o #, com acentos e iniciais maiúsculas: primeiro o artista, a marca ou o evento, depois a cena, o gênero musical ou o assunto. Exemplo: "Carcasso", "CarcassoFest", "CenaIndependente", "MúsicaIndependente". Não inclua "UnderFloripa", que entra sozinha.
+PROMPT;
+	}
+
+	public static function news_user_prompt( $post, $text, array $events, $note ) {
+		$parts = array( '<hoje>' . uf_carousel_news_get_today() . '</hoje>' );
+		if ( '' !== $note ) {
+			$parts[] = "<novidades>\n" . $note . "\n</novidades>";
+		}
+		$shows = array();
+		foreach ( $events as $event ) {
+			$lines = array( 'evento: ' . $event['name'] . ( '' !== $event['facts'] ? '. ' . $event['facts'] : '' ) );
+			foreach ( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos' ) as $key ) {
+				$when    = 'data' === $key && '' !== $event['data'] ? ' (' . uf_carousel_news_get_distance( $event['date'] ) . ')' : '';
+				$lines[] = $key . ': ' . ( '' !== $event[ $key ] ? $event[ $key ] . $when : 'não informado' );
+			}
+			$shows[] = "<show>\n" . implode( "\n", $lines ) . "\n</show>";
+		}
+		if ( $shows ) {
+			$parts[] = "<shows>\n" . implode( "\n", $shows ) . "\n</shows>";
+		}
+		$parts[] = '<titulo>' . uf_share_plain_text( get_the_title( $post ) ) . '</titulo>';
+		if ( '' !== trim( $post->post_excerpt ) ) {
+			$parts[] = '<resumo>' . uf_share_plain_text( $post->post_excerpt ) . '</resumo>';
+		}
+		$parts[] = '<publicada_em>' . get_the_date( 'd/m/Y', $post ) . '</publicada_em>';
+		$parts[] = "<noticia>\n" . $text . "\n</noticia>";
+		$parts[] = 'Escreva os textos do carrossel desta notícia.';
 		return implode( "\n\n", $parts );
 	}
 

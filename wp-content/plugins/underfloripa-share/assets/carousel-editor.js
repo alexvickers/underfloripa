@@ -35,8 +35,8 @@
 		return Promise.reject();
 	}
 
-	/** Photos of each item, by carousel type. An Indispensáveis or interview carousel also has one of its own, on the cover. */
-	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ], picks: [ 'cover' ], interview: [ 'photo' ] };
+	/** Photos of each item, by carousel type. An Indispensáveis, interview or news carousel also has one of its own, on the cover. */
+	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ], picks: [ 'cover' ], interview: [ 'photo' ], news: [ 'photo' ] };
 
 	/** Position of each photo as the server stores it, without the loaded image. */
 	function forServer( carousel ) {
@@ -95,6 +95,20 @@
 				} )
 			};
 		}
+		if ( 'news' === carousel.type ) {
+			return {
+				headline: carousel.headline,
+				intro: carousel.intro,
+				event: carousel.event,
+				details: carousel.details,
+				note: carousel.note,
+				caption: carousel.caption,
+				photo: photo( carousel.photo ),
+				items: carousel.items.map( function ( item ) {
+					return { headline: item.headline, text: item.text, photo: photo( item.photo ) };
+				} )
+			};
+		}
 		return {
 			number: carousel.number,
 			subtitle: carousel.subtitle,
@@ -136,6 +150,13 @@
 				[ { type: 'interview-closing', closing: carousel.closing } ]
 			);
 		}
+		if ( 'news' === carousel.type ) {
+			return [
+				{ type: 'news-cover', headline: carousel.headline, intro: carousel.intro, photo: carousel.photo },
+				Object.assign( {}, carousel.items[ 0 ], { type: 'news-text' } ),
+				{ type: 'news-details', event: carousel.event, details: carousel.details }
+			];
+		}
 		return [ { type: 'cover', subtitle: carousel.subtitle, number: carousel.number } ].concat(
 			carousel.items.map( function ( item ) {
 				return Object.assign( { type: 'single' }, item );
@@ -157,6 +178,8 @@
 			name = 'indispensaveis-' + ( slug( carousel.guest ) || 'x' );
 		} else if ( 'interview' === carousel.type ) {
 			name = 'entrevista-' + ( slug( carousel.artist ) || 'x' );
+		} else if ( 'news' === carousel.type ) {
+			name = 'noticia-' + ( slug( carousel.headline ) || 'x' );
 		}
 		return name + '-' + ( index < 9 ? '0' : '' ) + ( index + 1 ) + '.jpg';
 	}
@@ -456,7 +479,7 @@
 			}
 			setBusy( 'write' );
 			setNotice( null );
-			api( postId, '/texts', { method: 'POST' } ).then( function ( texts ) {
+			api( postId, '/texts', { method: 'POST', data: { note: carousel.note || '' } } ).then( function ( texts ) {
 				if ( ! alive.current ) {
 					return;
 				}
@@ -466,6 +489,19 @@
 						return {
 							caption: texts.caption,
 							items: [ Object.assign( {}, current.items[ 0 ], { headline: texts.headline, text: texts.text, names: texts.names } ) ]
+						};
+					} );
+					return;
+				}
+				if ( 'news' === carousel.type ) {
+					change( function ( current ) {
+						return {
+							headline: texts.headline,
+							intro: texts.intro,
+							event: texts.event,
+							details: texts.details,
+							caption: texts.caption,
+							items: [ Object.assign( {}, current.items[ 0 ], texts.items[ 0 ] ) ]
 						};
 					} );
 					return;
@@ -717,6 +753,84 @@
 			);
 		}
 
+		/** Slides of a news story, with their fields. */
+		function newsSlides() {
+			var slides = slidesOf( carousel );
+			var item = carousel.items[ 0 ];
+			function itemField( key ) {
+				return function ( value ) {
+					var update = {};
+					update[ key ] = value;
+					changeItem( item.key, update );
+				};
+			}
+			// key: '' for the cover's photo, which is the carousel's own.
+			function photoControl( key, label, photo ) {
+				return el( PhotoControl, {
+					label: label,
+					photo: photo,
+					failedText: t( 'Não consegui abrir a foto. Escolha outra.' ),
+					onChange: function ( values ) {
+						changePhoto( key, 'photo', values );
+					}
+				} );
+			}
+			function row( index, key, label, fields ) {
+				return el(
+					'div',
+					{ className: 'uf-carousel__slide', key: index },
+					el( Preview, {
+						slide: slides[ index ],
+						index: 0,
+						label: label,
+						onMove: index < 2 ? function ( photo, position ) {
+							changePhoto( key, photo, position );
+						} : null
+					} ),
+					el( 'div', { className: 'uf-carousel__fields' }, el( 'h3', null, label ), fields )
+				);
+			}
+			return [
+				el(
+					'div',
+					{ className: 'uf-carousel__fields uf-carousel__intro', key: 'note' },
+					el( C.TextareaControl, {
+						label: t( 'O que mudou desde o post? (opcional)' ),
+						help: t( 'Troca de banda, novo horário, ingressos esgotados. O Claude usa isto no lugar do que está no post. Ele escreve para publicar hoje: se for outro dia, diga aqui.' ),
+						value: carousel.note,
+						rows: 2,
+						__nextHasNoMarginBottom: true,
+						onChange: ownField( 'note' )
+					} )
+				),
+				row( 0, '', t( 'Abertura' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextControl, { label: t( 'Título' ), value: carousel.headline, __nextHasNoMarginBottom: true, onChange: ownField( 'headline' ) } ),
+					el( C.TextareaControl, { label: t( 'Frase de abertura' ), value: carousel.intro, rows: 3, __nextHasNoMarginBottom: true, onChange: ownField( 'intro' ) } ),
+					photoControl( '', t( 'Foto' ), carousel.photo ),
+					el( 'p', { className: 'uf-carousel__note' }, t( 'Arraste a foto no card para ajustar o enquadramento. Ela fica em preto e branco sozinha.' ) )
+				) ),
+				row( 1, item.key, t( 'Texto e cartaz' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextControl, { label: t( 'Chamada' ), value: item.headline, __nextHasNoMarginBottom: true, onChange: itemField( 'headline' ) } ),
+					el( C.TextareaControl, { label: t( 'Texto' ), value: item.text, rows: 6, __nextHasNoMarginBottom: true, onChange: itemField( 'text' ) } ),
+					photoControl( item.key, t( 'Cartaz ou foto' ), item.photo ),
+					item.photo.id && item.photo.id === carousel.photo.id
+						? el( 'p', { className: 'uf-carousel__note' }, t( 'É a mesma foto da abertura. Se tiver o cartaz do show, use aqui.' ) )
+						: null
+				) ),
+				row( 2, '', t( 'Serviço' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextControl, { label: t( 'Nome do evento' ), value: carousel.event, __nextHasNoMarginBottom: true, onChange: ownField( 'event' ) } ),
+					el( C.TextareaControl, { label: t( 'Local, data e ingressos' ), help: t( 'Uma linha em branco separa os blocos.' ), value: carousel.details, rows: 8, __nextHasNoMarginBottom: true, onChange: ownField( 'details' ) } ),
+					captionBox()
+				) )
+			];
+		}
+
 		/** Slides of an Indispensáveis column, with their fields. */
 		function picksSlides() {
 			var slides = slidesOf( carousel );
@@ -895,12 +1009,14 @@
 		var isReview = 'review' === carousel.type;
 		var isPicks = 'picks' === carousel.type;
 		var isInterview = 'interview' === carousel.type;
+		var isNews = 'news' === carousel.type;
 		var isSingles = 'singles' === carousel.type;
-		// Something is missing on a slide of a review or an interview.
+		// Something is missing on a slide of a review, an interview or a news story.
 		var incomplete = isReview
 			? ! carousel.items[ 0 ].text || PHOTOS.review.some( function ( name ) { return ! carousel.items[ 0 ][ name ].img; } )
+			: isNews ? ! carousel.headline || ! carousel.intro || ! carousel.details || ! carousel.photo.img || ! carousel.items[ 0 ].text || ! carousel.items[ 0 ].photo.img
 			: isInterview && ( ! carousel.intro || ! carousel.photo.img || carousel.items.some( function ( item ) { return ! item.quote || ! item.photo.img; } ) );
-		var missing = isReview || isInterview ? 0 : carousel.items.filter( function ( item ) {
+		var missing = isReview || isInterview || isNews ? 0 : carousel.items.filter( function ( item ) {
 			return ! item.text || ! item.cover.img || ( item.band && ! item.band.img );
 		} ).length;
 		var working = 'load' === busy || 'write' === busy || 'download' === busy;
@@ -945,6 +1061,7 @@
 			isReview ? reviewSlides() : null,
 			isPicks ? picksSlides() : null,
 			isInterview ? interviewSlides() : null,
+			isNews ? newsSlides() : null,
 			! isSingles ? null : el(
 				'div',
 				{ className: 'uf-carousel__slide' },
@@ -1055,7 +1172,8 @@
 			null,
 			el( 'p', { className: 'uf-share__note' }, {
 				review: t( 'Monta os cards da resenha com a capa, os textos e as fotos.' ),
-				interview: t( 'Monta os cards da entrevista com as falas, os textos e as fotos.' )
+				interview: t( 'Monta os cards da entrevista com as falas, os textos e as fotos.' ),
+				news: t( 'Monta os cards da notícia com os textos, as fotos e o serviço do show.' )
 			}[ props.type ] || t( 'Monta os cards da coluna com os textos, as capas e as fotos.' ) ),
 			state.dirty ? el( 'p', { className: 'uf-share__note' }, t( 'Há alterações não salvas. O carrossel usa a versão salva do post.' ) ) : null,
 			el( C.Button, { variant: 'secondary', onClick: function () { openState[ 1 ]( true ); } }, t( 'Montar carrossel' ) ),
@@ -1065,7 +1183,8 @@
 						singles: t( 'Carrossel da Singles Singulares' ),
 						review: t( 'Carrossel da resenha' ),
 						picks: t( 'Carrossel da Indispensáveis' ),
-						interview: t( 'Carrossel da entrevista' )
+						interview: t( 'Carrossel da entrevista' ),
+						news: t( 'Carrossel da notícia' )
 					}[ props.type ],
 					className: 'uf-carousel-modal',
 					shouldCloseOnClickOutside: false,
@@ -1084,7 +1203,7 @@
 				return config.types[ id ];
 			} );
 			// Same order as the server: a post in several of these categories gets the first carousel.
-			return [ 'singles', 'review', 'picks', 'interview' ].filter( function ( type ) {
+			return [ 'singles', 'review', 'picks', 'interview', 'news' ].filter( function ( type ) {
 				return found.indexOf( type ) >= 0;
 			} )[ 0 ] || '';
 		}, [] );
