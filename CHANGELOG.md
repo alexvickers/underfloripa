@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Changed
+
+- **Share**: the album review carousel's caption follows the format and tone of the ones Alexandre writes: "Resenha | Artist – Album", the writer and the artist, the album, the invitation to read it on the site, and five hashtags with the artist, the album, two for the genre or origin and #UnderFloripa. Version 1.4.1. (#PRNUM)
+
+## [Share 1.4.0] - 2026-12-27
+
 ### Added
 
 - **Share**: Instagram carousel for album reviews, in the same **Montar carrossel** window: cover, short text with two band photos, and "Para quem curte". Artist, album, label, year and cover come from the review; Claude writes the texts and the caption, and the window names the suggested artists that the review doesn't mention. New file `includes/carousel-review.php`. The three new art files are not in the repository. Version 1.4.0. (#147)

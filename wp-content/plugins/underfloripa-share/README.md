@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.4.0
+- **Version:** 1.4.1
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -28,7 +28,7 @@ Posts in the `singles-singulares` and `resenhas` categories have a **Carrossel d
 
 In both types:
 
-- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): the series' own, three that Claude picks and #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
 - **Photos**: from the media library. Drag a photo on the slide to frame it, or zoom. Band photos turn black and white automatically.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
 
@@ -47,6 +47,8 @@ Three slides:
 1. **Cover**: artist, album, label and year from the theme's album review block (`uf_get_album_review_data()`), or from the title in old reviews without it. The album cover is the post's featured image.
 2. **Text and photos**: a short headline, a summary of the review and two band photos.
 3. **Para quem curte**: up to five similar artists. Claude starts with the ones the review mentions and may complete the list with others; the window names the ones that aren't in the review, to be checked.
+
+The caption follows Alexandre's own posts (`UF_Carousel_Writer::review_caption()`): "Resenha | Artist – Album", a paragraph about the writer and the artist, one about the album, and the fixed invitation to read the review on the site. The writer (the post's author) and the artist appear by name; swap in their @ by hand.
 
 Changes are saved by themselves in the post meta `_uf_carousel`. **Recomeçar a partir do post** reads the post again and starts over.
 

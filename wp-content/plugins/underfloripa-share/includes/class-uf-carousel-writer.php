@@ -62,9 +62,10 @@ class UF_Carousel_Writer {
 		if ( is_wp_error( $answer ) ) {
 			return $answer;
 		}
+		$album = uf_carousel_review_get_album( $post );
 		$names = uf_carousel_review_clean_names( implode( "\n", array_filter( (array) ( $answer['para_quem_curte'] ?? array() ), 'is_string' ) ) );
 		return array(
-			'caption'  => self::caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ), 'Resenha' ),
+			'caption'  => self::review_caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ), $album['artist'], $album['album'] ),
 			'headline' => self::clean( $answer['chamada'] ?? '' ),
 			'text'     => self::clean( $answer['texto'] ?? '' ),
 			'names'    => $names,
@@ -116,32 +117,78 @@ class UF_Carousel_Writer {
 
 	/**
 	 * Caption with exactly five hashtags on its last line, whatever the model sent:
-	 * the series' first, the site's last and three about this post between them.
+	 * the fixed ones first, the site's last and the model's between them.
 	 *
-	 * @param mixed  $text     Caption.
-	 * @param array  $hashtags The three hashtags in the middle.
-	 * @param string $first    The first hashtag, without the #.
+	 * @param mixed    $text     Caption.
+	 * @param array    $hashtags Hashtags picked by the model.
+	 * @param string[] $first    Hashtags that always come first.
+	 * @param string[] $usual    Hashtags that complete the list when some are missing.
 	 * @return string
 	 */
-	public static function caption( $text, array $hashtags, $first = 'SinglesSingulares' ) {
+	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ) ) {
 		// Hashtags belong only on the last line, so any in the text go.
 		$text = preg_replace( '/[ \t]*#[\p{L}\p{N}_]+/u', '', self::clean( $text ) );
 		$text = trim( preg_replace( '/\n{3,}/', "\n\n", $text ) );
 		if ( '' === $text ) {
 			return '';
 		}
-		$tags  = array( strtolower( $first ) => '#' . $first );
-		$usual = 'Resenha' === $first
-			? array( 'Música', 'Disco', 'Lançamento' )
-			: array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' );
-		foreach ( array_merge( $hashtags, $usual ) as $tag ) {
-			$tag = preg_replace( '/[^\p{L}\p{N}_]+/u', '', is_string( $tag ) ? $tag : '' );
+		$tags = array();
+		foreach ( array_merge( $first, $hashtags, $usual ) as $tag ) {
+			$tag = self::hashtag( $tag );
 			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
 			if ( '' !== $key && 'underfloripa' !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
 				$tags[ $key ] = '#' . $tag;
 			}
 		}
 		return $text . "\n\n" . implode( ' ', $tags ) . ' #UnderFloripa';
+	}
+
+	/**
+	 * Caption of a review, in the format of Alexandre's posts: "Resenha | Artist – Album",
+	 * the model's text, the invitation to read it on the site and the hashtags.
+	 *
+	 * @param mixed  $text     The model's text.
+	 * @param array  $hashtags Hashtags picked by the model.
+	 * @param string $artist   Artist.
+	 * @param string $album    Album.
+	 * @return string
+	 */
+	public static function review_caption( $text, array $hashtags, $artist, $album ) {
+		$text = self::clean( $text );
+		if ( '' === $text ) {
+			return '';
+		}
+		$album = (string) preg_replace( '/\s+EP$/u', '', $album );
+		$names = implode( ' – ', array_filter( array( $artist, $album ), 'strlen' ) );
+		return self::caption(
+			( '' !== $names ? 'Resenha | ' . $names . "\n\n" : '' ) . $text . "\n\nLeia a resenha completa no site.\nO link tá na bio.",
+			$hashtags,
+			// A very long name makes a hashtag nobody reads.
+			array_filter(
+				array( $artist, $album ),
+				static function ( $name ) {
+					return mb_strlen( self::hashtag( $name ) ) <= 30;
+				}
+			),
+			array( 'Resenha', 'NovaMúsica', 'Disco', 'Música' )
+		);
+	}
+
+	/**
+	 * A name as a hashtag, without the #: "Um Para Infinito" becomes "UmParaInfinito".
+	 *
+	 * @param mixed $name Name.
+	 * @return string Empty when there is no letter in it: Instagram ignores those.
+	 */
+	private static function hashtag( $name ) {
+		// Dots and apostrophes don't separate words: "D.C.", "Nature's".
+		$name  = preg_replace( '/[.\'’]+/u', '', is_string( $name ) ? $name : '' );
+		$words = preg_split( '/[^\p{L}\p{N}_]+/u', (string) $name, -1, PREG_SPLIT_NO_EMPTY );
+		$tag   = '';
+		foreach ( (array) $words as $word ) {
+			$tag .= mb_strtoupper( mb_substr( $word, 0, 1 ) ) . mb_substr( $word, 1 );
+		}
+		return preg_match( '/\p{L}/u', $tag ) ? $tag : '';
 	}
 
 	private static function error( $message, $status ) {
@@ -270,7 +317,7 @@ Você escreve os textos do carrossel de Instagram das resenhas de discos do Unde
 Regras gerais:
 - Português do Brasil, texto puro, sem HTML, markdown ou emoji.
 - Use só informações e opiniões que estão na resenha. A única exceção é "para_quem_curte", explicada abaixo.
-- Escreva em terceira pessoa ou de forma impessoal, mesmo quando a resenha usa "eu".
+- Nos cards, escreva em terceira pessoa ou de forma impessoal, mesmo quando a resenha usa "eu".
 - Tom direto, caloroso, de quem indica música para um amigo. Evite clichês de divulgação ("imperdível", "não perca").
 - Corrija erros de português da resenha, mas mantenha a grafia oficial dos nomes de artistas, discos e músicas.
 
@@ -287,13 +334,19 @@ Regras gerais:
 - Comece pelos que a resenha cita como influência ou semelhança. Não use os que ela cita por contraste, nem o próprio artista, seus integrantes ou os projetos deles.
 - Se faltarem nomes, complete com artistas reais e conhecidos de som muito próximo ao que a resenha descreve. Se não tiver certeza de que um nome existe e combina, deixe a lista menor.
 
-"legenda" (texto do post no Instagram): três blocos curtos separados por uma linha em branco, em texto corrido, sem listas e sem hashtags.
-1. Uma ou duas frases que apresentam o disco, com o nome do artista e do disco, e dão vontade de saber mais.
-2. Uma ou duas frases com o que a resenha destaca: som, letras, faixas ou o momento da banda.
-3. Um convite para ler a resenha completa no site, pelo link da bio, falando com o leitor ("você").
-- Tom de conversa, com opinião e ritmo. Não use @ nem invente perfis. Não copie as frases do "texto".
+"legenda" (texto do post no Instagram): dois parágrafos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags. O título, o convite para ler no site e as hashtags entram sozinhos: não os escreva.
+1. Duas ou três frases que puxam o leitor pelo lado humano da resenha: quem escreveu, citado pelo nome que está em <autor>, e a relação dessa pessoa com o artista, a expectativa ou o dilema que a resenha conta. Se a resenha não contar nada disso, abra com o que torna o disco curioso. Cite o artista.
+2. De três a cinco frases sobre o disco, citando o nome dele: de onde vem o som, o que se ouve, o que funciona e o que não funciona, com a mesma avaliação da resenha. Termine com uma faixa ou um momento que dê vontade de ouvir. Nomes de músicas entre aspas.
+- Tom de conversa, com humor e opinião, como no exemplo. A publicação fala como "a gente". Não dê a nota, não use @ nem invente perfis e não copie as frases do "texto".
+- O exemplo mostra o tom e a estrutura. Os fatos vêm da resenha recebida, e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo (resenha de Alexandre Vickers sobre Corcel, de Carmino):
+"""
+A gente costuma dizer que faz resenha, não release. Mas o bardo Alexandre Vickers confessa que escrever sobre artistas de quem gosta muito é sempre um exercício delicado. Desta vez, ele encarou o desafio com o novo EP de Carmino.
 
-"hashtags": três hashtags que combinem com o gênero e a origem do artista, sem o #, com acentos e iniciais maiúsculas. Exemplo: "Punk", "MúsicaPortuguesa", "RockAlternativo". Não inclua Resenha nem UnderFloripa, que entram sozinhas.
+Em Corcel, o músico mantém os pés no indie pop, mas olha para os anos 80 em busca de novas referências. Guitarras carregadas de chorus, teclados expansivos, paredes de som e melodias dançantes convivem com momentos de melancolia e experimentação. Não é perfeito, mas é um passo adiante. E, depois de ouvir "Castelo no Céu", fica difícil não querer descobrir como essas músicas vão soar ao vivo.
+"""
+
+"hashtags": quatro hashtags, da mais para a menos importante, sem o #, com acentos e iniciais maiúsculas: primeiro o gênero principal do disco, depois a origem do artista, depois outros gêneros. Exemplo: "IndiePop", "MúsicaBrasileira", "SynthPop", "DreamPop". Não inclua o artista, o disco nem UnderFloripa, que entram sozinhos.
 PROMPT;
 	}
 
@@ -304,6 +357,10 @@ PROMPT;
 			if ( '' !== $album[ $key ] ) {
 				$parts[] = "<$tag>" . $album[ $key ] . "</$tag>";
 			}
+		}
+		$author = uf_share_plain_text( get_the_author_meta( 'display_name', (int) $post->post_author ) );
+		if ( '' !== $author ) {
+			$parts[] = '<autor>' . $author . '</autor>';
 		}
 		$parts[] = "<resenha>\n" . $text . "\n</resenha>";
 		if ( '' !== $album['description'] ) {
