@@ -4,7 +4,7 @@ $color-dark: #3a2f29;
 $color-text: #222;
 
 // Accents
-$color-accent: #e60073;
+$color-accent: #dc006e; // Brand pink #e60073, a touch darker: 4.5:1 contrast with the off-white (PageSpeed)
 $color-purple: #8e00e6;
 $color-blue: #0073e6;
 $color-orange: #e65400;
@@ -16,7 +16,7 @@ $color-orange-deep: #bf4300;
 
 $gradient-warm: linear-gradient(45deg,
 		#e65400 0%,
-		#e60073 50%,
+		$color-accent 50%,
 		#b00052 100%);
 
 $gradient-cool: linear-gradient(45deg,
@@ -25,7 +25,7 @@ $gradient-cool: linear-gradient(45deg,
 		#4a0099 100%);
 
 $gradient-hybrid: linear-gradient(45deg,
-	#e60073 0%,
+	$color-accent 0%,
 	#8e00e6 50%,
 	#0073e6 100%);
 
