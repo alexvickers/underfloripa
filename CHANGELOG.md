@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
+- **Share**: Instagram carousel for interviews, in the same **Montar carrossel** window: cover, two of the interviewee's lines with a photo each, and "Quer saber mais?". Name, headline and photos come from the post; Claude picks the lines and writes the texts and the caption, and the window warns if a line isn't in the interview word for word. New file `includes/carousel-interview.php`. The five new art files are not in the repository. Version 1.7.0. (#151)
+
+## [Share 1.6.0] - 2026-12-28
+
+### Added
+
 - **Share**: Instagram carousel for the Indispensáveis column, in the same **Montar carrossel** window: cover with the guest's photo, one slide per album and a last slide with the question to the readers. Guest, albums and covers come from the post. The guest's words are only cut, never rewritten, and the window warns if a cut changed any word. Claude also suggests the year and label, to be checked. New file `includes/carousel-picks.php`. The three new art files are not in the repository. Version 1.6.0. (#150)
 
 ## [Share 1.5.0] - 2026-12-27
