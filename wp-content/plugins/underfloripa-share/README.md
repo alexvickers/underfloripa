@@ -28,7 +28,7 @@ Posts in the `singles-singulares`, `resenhas` and `indispensaveis` categories ha
 
 In every type:
 
-- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; for Indispensáveis, #Indispensáveis and three that Claude picks; then #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. For Indispensáveis: #DiscosIndispensáveis, three that Claude picks (the guest's band first) and #IlhaDeserta, as in Alexandre's own posts. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
 - **Photos**: from the media library. Drag a photo on the slide to frame it, or zoom. Band photos turn black and white automatically.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
 
@@ -58,6 +58,7 @@ A cover with the guest, one slide per album and a last slide with the question t
 - **Albums**: each one ends at its player, like the singles, so honourable mentions without a player stay out. Titles come both as "Artist — Album" and "Album — Artist": the part in italics is the album, and Claude checks it. Covers come from the player.
 - **The guest's words** are a quote, so they are never rewritten. Up to 170 characters (`UF_CAROUSEL_PICKS_QUOTE`) they go on the slide as they are; Claude only cuts the longer ones, and the window warns when a cut changed any word (`uf_carousel_picks_is_cut()`).
 - **Year and label** aren't in the posts. Claude fills them in from memory and leaves them empty when unsure, so they must be checked before posting; the window says so.
+- **Caption**: three paragraphs in the structure and tone of Alexandre's own posts: a playful desert island scene with the guest in it, who they are, and the question to the readers. Swap in the guest's @ by hand.
 
 ### Saving and drawing
 

@@ -160,8 +160,9 @@ class UF_Carousel_Writer {
 			'caption'  => self::caption(
 				$answer['legenda'] ?? '',
 				(array) ( $answer['hashtags'] ?? array() ),
-				array( 'Indispensáveis' ),
-				array( 'DiscosIndispensáveis', 'Discos', 'Música' )
+				array( 'DiscosIndispensáveis' ),
+				array( 'MúsicaIndependente', 'Discos', 'Música' ),
+				'IlhaDeserta'
 			),
 			'tag'      => uf_carousel_picks_get_tag( self::clean( $answer['apelido'] ?? '' ) ?: $guest['guest'], $guest['group'] ),
 			'items'    => $items,
@@ -174,30 +175,34 @@ class UF_Carousel_Writer {
 
 	/**
 	 * Caption with exactly five hashtags on its last line, whatever the model sent:
-	 * the fixed ones first, the site's last and the model's between them.
+	 * the fixed ones first and last, and the model's between them.
 	 *
 	 * @param mixed    $text     Caption.
 	 * @param array    $hashtags Hashtags picked by the model.
 	 * @param string[] $first    Hashtags that always come first.
 	 * @param string[] $usual    Hashtags that complete the list when some are missing.
+	 * @param string   $last     Hashtag that always comes last.
 	 * @return string
 	 */
-	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ) ) {
+	public static function caption( $text, array $hashtags, array $first = array( 'SinglesSingulares' ), array $usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' ), $last = 'UnderFloripa' ) {
 		// Hashtags belong only on the last line, so any in the text go.
 		$text = preg_replace( '/[ \t]*#[\p{L}\p{N}_]+/u', '', self::clean( $text ) );
 		$text = trim( preg_replace( '/\n{3,}/', "\n\n", $text ) );
 		if ( '' === $text ) {
 			return '';
 		}
-		$tags = array();
+		$lower = static function ( $tag ) {
+			return function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
+		};
+		$tags  = array();
 		foreach ( array_merge( $first, $hashtags, $usual ) as $tag ) {
 			$tag = self::hashtag( $tag );
-			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
-			if ( '' !== $key && 'underfloripa' !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
+			$key = $lower( $tag );
+			if ( '' !== $key && $lower( $last ) !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
 				$tags[ $key ] = '#' . $tag;
 			}
 		}
-		return $text . "\n\n" . implode( ' ', $tags ) . ' #UnderFloripa';
+		return $text . "\n\n" . implode( ' ', $tags ) . ' #' . $last;
 	}
 
 	/**
@@ -405,14 +410,22 @@ Regras gerais:
 - "fala": as palavras da pessoa convidada sobre o disco, com no máximo 170 caracteres. É uma citação: você só pode cortar. Escolha as frases mais fortes e pessoais e tire o resto, mantendo a ordem e cada palavra como está, na primeira pessoa. Não troque, não acrescente e não resuma com palavras suas. Pode cortar um trecho do meio de uma frase se ela continuar correta e com o mesmo sentido. Sem aspas em volta e sem reticências nos cortes. Se a fala já tiver até 170 caracteres, devolva-a inteira.
 - Exemplo. Original: "Pra mim, esse é o melhor álbum do universo Spinetta, com destaque para “A Estos Hombres Tristes”. A melancolia das letras associada a andamentos bem criativos não me deixa enjoar do álbum nunca." Fala: "Pra mim, esse é o melhor álbum do universo Spinetta. A melancolia das letras associada a andamentos bem criativos não me deixa enjoar do álbum nunca."
 
-"legenda" (texto do post no Instagram): três ou quatro blocos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags.
-1. Uma ou duas frases que puxam o leitor pela ideia da ilha deserta e apresentam a pessoa convidada e sua banda.
-2. Uma ou duas frases sobre a seleção, citando os artistas escolhidos na ordem dos cards e o clima que os une.
-3. Se houver, um detalhe curioso ou engraçado do que a pessoa disse, sem inventar.
-4. A pergunta para o leitor responder nos comentários: quais discos ele levaria. Depois, na linha seguinte: "A coluna completa tá no site. O link tá na bio."
-- Tom de conversa, com humor e opinião, de quem indica música para um amigo. A publicação fala como "a gente". Evite clichês de divulgação ("imperdível", "não perca"). Não use @ nem invente perfis.
+"legenda" (texto do post no Instagram): três blocos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags.
+1. Duas ou três frases que criam uma cena divertida na ilha deserta a partir do clima da seleção e do que a pessoa disse sobre os discos, e põem essa pessoa dentro da cena, citada pelo nome. Pode abrir com uma pergunta ("E se…"). Exagere na imaginação, não nos fatos.
+2. Uma frase que começa com "Convidamos", com o nome da pessoa, o que ela faz e sua banda ou ligação com a cena, se a coluna disser, "para escolher cinco discos" (ou a quantidade recebida) e um final que retoma a brincadeira do primeiro bloco.
+3. Uma frase que convida a arrastar para ver as escolhas da pessoa e termina com uma pergunta para o leitor responder nos comentários, sobre os discos que levaria.
+- Tom de conversa, com humor e um pouco de ironia, como no exemplo. A publicação fala como "a gente". Não liste os discos nem os artistas: eles estão nos cards. Não mande ler a coluna nem clicar no link da bio. Não use @ nem invente perfis: quem publica troca os nomes pelos perfis.
+- O exemplo mostra o tom e a estrutura. Os fatos vêm da coluna recebida, e a cena e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo:
+"""
+E se a ilha deserta não fosse exatamente deserta, mas o cenário de uma viagem psicodélica sem volta? Entre alucinações, pistas de dança imaginárias e pores do sol que parecem durar uma eternidade, Carlos, o Verdadeiro já tem a trilha sonora para atravessar essa experiência — mesmo que encontre uma planta meio suspeita pelo caminho.
 
-"hashtags": três hashtags, sem o #, com acentos e iniciais maiúsculas: primeiro a banda ou o nome artístico da pessoa convidada, depois os gêneros que melhor resumem a seleção. Exemplo: "TapeteTapete", "RockAlternativo", "PósPunk". Não inclua Indispensáveis nem UnderFloripa, que entram sozinhas.
+Convidamos Carlos, o Verdadeiro, músico, produtor e feat. dos shows da tapete tapete, para escolher cinco discos que não poderiam ficar de fora dessa aventura/roubada.
+
+Arraste para conferir as escolhas do Carlos, o Verdadeiro, e conta pra gente: quais cinco discos você salvaria antes de ser abandonado numa ilha deserta?
+"""
+
+"hashtags": três hashtags, sem o #, com acentos e iniciais maiúsculas: primeiro a banda da pessoa convidada ou aquela a que a coluna a liga (sem nenhuma, o nome artístico), depois a cena ou o gênero e a origem dela, se a coluna disser. Exemplo: "TapeteTapete", "MúsicaIndependente", "CenaCatarinense". Não inclua DiscosIndispensáveis nem IlhaDeserta, que entram sozinhas.
 PROMPT;
 	}
 
