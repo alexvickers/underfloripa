@@ -1,7 +1,7 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.3.0
+Stable tag: 1.3.1
 License: GPL-2.0-or-later
 
 Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta o carrossel de Instagram da coluna Singles Singulares.
