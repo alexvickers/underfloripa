@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.3.0
+- **Version:** 1.3.1
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -28,7 +28,7 @@ Posts in the `singles-singulares` category have a **Carrossel do Instagram** pan
 
 - **Singles**: read from the saved post. Each single ends at its Spotify or YouTube player; its title line ("Artist – Song") is the last heading, or else a short paragraph, before the text. Up to 18.
 - **Edition number**: the column's position by date in the category. Editable.
-- **Texts**: **Escrever textos com o Claude** writes the opening line, a short text for each single and the caption, only from what the column says. It also sorts out columns that put the song before the artist. Everything can be edited. The prompt (in Portuguese on purpose) is in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the opening line, a short text for each single and the caption, only from what the column says. It also sorts out columns that put the song before the artist. The caption follows the structure and tone of Alexandre's own posts, with the artists' names where their @ go: Claude never guesses a profile, so swap them in by hand before posting. Everything can be edited. The prompt (in Portuguese on purpose) is in `includes/class-uf-carousel-writer.php`.
 - **Covers**: from the player's public oEmbed data, passed through the site (a canvas with an image from another address can't be exported). Only Spotify's and YouTube's image servers are accepted. Any image can replace it.
 - **Band photos**: the image that the column has above each single, if any, or one from the media library. Turned to black and white automatically. Drag a photo on the slide to frame it, or zoom.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
