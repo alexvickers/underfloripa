@@ -58,7 +58,7 @@ A cover with the guest, one slide per album and a last slide with the question t
 - **Albums**: each one ends at its player, like the singles, so honourable mentions without a player stay out. Titles come both as "Artist — Album" and "Album — Artist": the part in italics is the album, and Claude checks it. Covers come from the player.
 - **The guest's words** are a quote, so they are never rewritten. Up to 170 characters (`UF_CAROUSEL_PICKS_QUOTE`) they go on the slide as they are; Claude only cuts the longer ones, and the window warns when a cut changed any word (`uf_carousel_picks_is_cut()`).
 - **Year and label** aren't in the posts. Claude fills them in from memory and leaves them empty when unsure, so they must be checked before posting; the window says so.
-- **Caption**: three paragraphs in the structure and tone of Alexandre's own posts: a playful desert island scene with the guest in it, who they are, and the question to the readers. Swap in the guest's @ by hand.
+- **Caption**: three or four paragraphs in the structure and tone of Alexandre's own posts: a playful desert island scene with the guest in it, who they are, sometimes a line on what the artists bring, and the question to the readers. Swap in the guest's @ by hand.
 
 ### Saving and drawing
 
