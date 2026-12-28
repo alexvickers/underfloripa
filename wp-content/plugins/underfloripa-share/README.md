@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.4.1
+- **Version:** 1.5.0
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -58,7 +58,7 @@ The slides are drawn in the browser (`assets/carousel-render.js`), so the host n
 
 The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
 
-The original headline font, Zuume Rough Bold, is a paid one. To use it, put the licensed file in the same folder as `headline.woff2` (or `.woff`, `.otf`, `.ttf`). Without it, headlines use Anton with a worn-ink texture (`assets/carousel/worn.webp`). Body text is Special Elite. Anton (OFL) and Special Elite (Apache 2.0) are in `assets/carousel/fonts/`.
+Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 instead of the paid Zuume Rough Bold of the Canva designs). Fixed labels such as "RESENHA" and "LINK NA BIO!" are not in the art: they are drawn in the same font, from `LABELS` in `assets/carousel-render.js`. Body text is Special Elite. Anton (OFL) and Special Elite (Apache 2.0) are in `assets/carousel/fonts/`.
 
 ## Files
 
