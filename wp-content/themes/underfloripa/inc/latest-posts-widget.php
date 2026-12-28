@@ -31,9 +31,9 @@ class Latest_Posts_Widget extends WP_Widget
                 $query->the_post();
 ?>
                 <div class="latest-post-card">
-                    <a href="<?php the_permalink(); ?>" class="latest-post-thumb">
+                    <a href="<?php the_permalink(); ?>" class="latest-post-thumb" tabindex="-1" aria-hidden="true">
                         <?php if (has_post_thumbnail()) {
-                            the_post_thumbnail(64, 64);
+                            the_post_thumbnail('thumbnail', ['alt' => '', 'loading' => 'lazy', 'sizes' => '64px']);
                         } ?>
                     </a>
                     <div class="latest-post-content">

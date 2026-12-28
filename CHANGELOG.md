@@ -5,6 +5,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Changed
+
+- **Theme**: pages with their own search box (search results and the missing page) no longer repeat it in the sidebar. Version 1.29.1. (#141)
+
+### Fixed
+
+- **Theme**: PageSpeed's accessibility warnings in the sidebar: the search field's label was there but hidden from screen readers too, and the photo links in "Últimas Publicações" had no text. Those photos also load the small size instead of the full one. (#141)
+
 ## [Theme 1.29.0] - 2026-12-27
 
 ### Added

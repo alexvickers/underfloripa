@@ -6,6 +6,7 @@
 	flex-direction: column;
 	align-items: stretch;
 	width: 100%;
+	position: relative;
 	margin: 0 auto;
 	margin-bottom: 2rem;
 
@@ -13,8 +14,15 @@
 		border: 0;
 	}
 
+	// Off screen, not display: none, which would leave the field without a name
+	// for screen readers (and PageSpeed).
 	&__label {
-		display: none;
+		position: absolute;
+		width: 1px;
+		height: 1px;
+		overflow: hidden;
+		clip-path: inset(50%);
+		white-space: nowrap;
 	}
 
 	&__inside-wrapper {
@@ -107,5 +115,13 @@
 				background: $color-accent;
 			}
 		}
+	}
+}
+
+// Pages with their own search box don't repeat it in the sidebar.
+.search-results,
+.not-found {
+	.sidebar .widget_search {
+		display: none;
 	}
 }
