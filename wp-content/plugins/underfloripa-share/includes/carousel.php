@@ -16,6 +16,15 @@ const UF_CAROUSEL_META = '_uf_carousel';
 const UF_CAROUSEL_MAX_ITEMS = 18;
 
 /**
+ * Whether the current user can use the carousel. Administrators only, because its texts use the paid Claude key.
+ *
+ * @return bool
+ */
+function uf_carousel_user_can() {
+	return current_user_can( 'manage_options' );
+}
+
+/**
  * Category whose posts get the carousel.
  *
  * @return WP_Term|null
@@ -312,11 +321,11 @@ function uf_carousel_get_cover( $source ) {
 }
 
 /**
- * REST routes, for whoever can edit the post.
+ * REST routes, for administrators only.
  */
 function uf_carousel_register_routes() {
 	$can_edit = static function ( WP_REST_Request $request ) {
-		return current_user_can( 'edit_post', (int) $request['id'] );
+		return uf_carousel_user_can() && current_user_can( 'edit_post', (int) $request['id'] );
 	};
 	$get_post = static function ( WP_REST_Request $request ) {
 		$post = get_post( (int) $request['id'] );
@@ -403,9 +412,12 @@ function uf_carousel_get_file_url( $file ) {
 }
 
 /**
- * Loads the carousel in the post editor. Runs after the WhatsApp box's assets.
+ * Loads the carousel in the post editor, for administrators only. Runs after the WhatsApp box's assets.
  */
 function uf_carousel_enqueue_editor_assets() {
+	if ( ! uf_carousel_user_can() ) {
+		return;
+	}
 	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
 	$term   = uf_carousel_get_category();
 	if ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type || ! $term ) {

@@ -22,6 +22,8 @@ WhatsApp has no official API for posting to groups, communities or channels, and
 
 ## Instagram carousel (Singles Singulares)
 
+**Administrators only**, because the texts use the paid Claude key: nobody else sees the panel, and its REST routes refuse them (`uf_carousel_user_can()`).
+
 Posts in the `singles-singulares` category have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide:
 
 - **Singles**: read from the saved post. Each single ends at its Spotify or YouTube player; its title line ("Artist – Song") is the last heading, or else a short paragraph, before the text. Up to 18.
@@ -45,7 +47,7 @@ The original headline font, Zuume Rough Bold, is a paid one. To use it, put the 
 
 - `underfloripa-share.php`: bootstrap.
 - `includes/message.php`: WhatsApp message and link. `includes/admin.php`: REST field `uf_whatsapp_share` for editors, editor assets, row action. `includes/preview-image.php`: preview image.
-- `includes/carousel.php`: reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for whoever can edit the post) and editor assets.
+- `includes/carousel.php`: reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for administrators only) and editor assets.
 - `includes/class-uf-carousel-writer.php`: the request to Claude.
 - `assets/editor.js`, `assets/editor.css`: WhatsApp panels. `assets/carousel-editor.js`, `assets/carousel-editor.css`: carousel window. `assets/carousel-render.js`: draws the slides. All plain JS.
 - `includes/i18n.php` and `languages/`: admin texts in Portuguese and English.

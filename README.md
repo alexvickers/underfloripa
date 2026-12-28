@@ -126,8 +126,7 @@ This roadmap is for the website. Plugins with their own keep it in their README:
 
 A proposal from the docs review of 2026-12-26, **not decided**. Each item is described in the sections below.
 
-1. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
-2. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
+1. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
 
 ### Site refresh (December 2026 review)
 
@@ -160,7 +159,6 @@ Singles Singulares is done (Compartilhar Under Floripa 1.3.0). The slides are dr
 
 - [ ] Branded 1200×630 default share image (Open Graph and Twitter) to replace the stock photo, set in Rank Math. Alexandre will design it. *Outside the repo.*
 - [ ] Serve the site over HTTP/2 (or HTTP/3). PageSpeed Insights flags the server answering in HTTP/1.1, which loads the page's files one after another instead of in parallel. It's a host setting: look in the host panel's LiteSpeed or optimization settings (HTTP/2 needs SSL, which the site has), otherwise ask support to enable HTTP/2 or HTTP/3. Fallback: Cloudflare's free plan. Check in the browser's Network tab (Protocol column shows `h2` or `h3`) or with PageSpeed. *Outside the repo.*
-- [ ] Editors' accounts from Administrator to the **Editor** role, with Alexandre as the only administrator, so one leaked password can't take over the site. Editors keep writing, editing and publishing posts, categories, tags and media; they lose plugins, themes, users and settings. Before switching, check with one editor's account: event import, the Revisor sidebar and its "Transformar em H2" button, the WhatsApp share panel, the Destaques pin box, the Redação lists, venues and the Cities submenu, and Rank Math's box in the editor (Rank Math → Role Manager must give Editors its SEO and schema options). Editors won't see "Configurações do site" (ACF options), Revisor settings, **Redação › E-mail** or Complianz; that's intended. *Outside the repo.*
 
 ### Shelved
 

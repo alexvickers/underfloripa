@@ -48,7 +48,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 - Score display in album reviews keeps the dot decimal (9.1). The Gatsby/GraphQL export is shelved.
 - The home page "Destaques" is trending posts from the theme's own view counter, not the authors' `top_story` checkbox and not Site Kit or Rank Math analytics (#64).
 - WhatsApp sharing stays one-tap from the editor's own phone or computer (Share plugin): no unofficial WhatsApp automation, which breaks its terms.
-- Instagram carousels are built in the post editor by the Share plugin and drawn in the browser, not on the server (2026-12-28). The Canva art and the paid font stay out of this public repository (`assets/carousel/art/`, git-ignored); the installable zip must include that folder.
+- Instagram carousels are built in the post editor by the Share plugin and drawn in the browser, not on the server (2026-12-28). The Canva art and the paid font stay out of this public repository (`assets/carousel/art/`, git-ignored); the installable zip must include that folder. Administrators only (`uf_carousel_user_can()`), on every carousel type and route.
 - No staging site until the online store starts (decided 2026-12-20).
 - The agenda widget adapts in the browser because pages are cached: the picked city lives in `localStorage`, and the "Perto de mim" location is asked only on a button press and never stored or sent to the site (#74).
 - Rank Math PRO is dropped (2026-12-21): use only the free plugin's features; the Google News sitemap is the theme's own (`inc/news-sitemap.php`).

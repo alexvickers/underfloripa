@@ -17,6 +17,7 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * O plugin não envia nada sozinho: o WhatsApp não tem API oficial para postar em grupos, comunidades ou canais.
 
 == Carrossel da Singles Singulares ==
+* Só administradores veem e usam o carrossel.
 * Nos posts da categoria Singles Singulares, abra o painel "Carrossel do Instagram" na barra lateral e clique em "Montar carrossel".
 * "Escrever textos com o Claude" preenche a frase de abertura, o texto de cada single e a legenda. Dá para editar tudo.
 * As capas vêm do player. Escolha a foto de cada banda e arraste no card para enquadrar.
