@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
-- **Share**: the album review carousel's caption follows the format and tone of the ones Alexandre writes: "Resenha | Artist – Album", the writer and the artist, the album, the invitation to read it on the site, and five hashtags with the artist, the album, two for the genre or origin and #UnderFloripa. Version 1.4.1. (#PRNUM)
+- **Share**: the album review carousel's caption follows the format and tone of the ones Alexandre writes: "Resenha | Artist – Album", the writer and the artist, the album, the invitation to read it on the site, and five hashtags with the artist, the album, two for the genre or origin and #UnderFloripa. Version 1.4.1. (#148)
 
 ## [Share 1.4.0] - 2026-12-27
 
