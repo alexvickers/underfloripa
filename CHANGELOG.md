@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
-- **Share**: Instagram carousel for interviews, in the same **Montar carrossel** window: cover, two of the interviewee's lines with a photo each, and "Quer saber mais?". Name, headline and photos come from the post; Claude picks the lines and writes the texts and the caption, and the window warns if a line isn't in the interview word for word. New file `includes/carousel-interview.php`. The five new art files are not in the repository. Version 1.7.0. (#PR)
+- **Share**: Instagram carousel for interviews, in the same **Montar carrossel** window: cover, two of the interviewee's lines with a photo each, and "Quer saber mais?". Name, headline and photos come from the post; Claude picks the lines and writes the texts and the caption, and the window warns if a line isn't in the interview word for word. New file `includes/carousel-interview.php`. The five new art files are not in the repository. Version 1.7.0. (#151)
 
 ## [Share 1.6.0] - 2026-12-28
 
