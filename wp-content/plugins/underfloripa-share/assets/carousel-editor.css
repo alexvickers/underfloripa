@@ -1,0 +1,103 @@
+/* Compartilhar Under Floripa: Instagram carousel window. */
+.uf-carousel-modal.components-modal__frame {
+	width: min(1100px, 100vw);
+	max-width: 100%;
+}
+
+.uf-carousel__bar {
+	align-items: center;
+	background: #fff;
+	border-bottom: 1px solid #ddd;
+	display: flex;
+	flex-wrap: wrap;
+	gap: 8px;
+	padding: 12px 0;
+	position: sticky;
+	top: 0;
+	z-index: 2;
+}
+
+.uf-carousel__note {
+	color: #50575e;
+	font-size: 12px;
+	margin: 0;
+}
+
+.uf-carousel__warning {
+	color: #b32d2e;
+	font-size: 12px;
+	margin: 4px 0 0;
+}
+
+.uf-carousel__slide {
+	border-bottom: 1px solid #ddd;
+	display: grid;
+	gap: 24px;
+	grid-template-columns: 360px minmax(0, 1fr);
+	padding: 24px 0;
+}
+
+.uf-carousel__preview canvas {
+	aspect-ratio: 4 / 5;
+	background: #111;
+	display: block;
+	width: 100%;
+}
+
+.uf-carousel__preview canvas.is-draggable {
+	cursor: grab;
+	touch-action: pan-y;
+}
+
+.uf-carousel__fields {
+	display: flex;
+	flex-direction: column;
+	gap: 14px;
+}
+
+.uf-carousel__fields h3 {
+	font-size: 15px;
+	margin: 0;
+}
+
+.uf-carousel__fields > .components-button {
+	align-self: flex-start;
+}
+
+.uf-carousel__title,
+.uf-carousel__photo-head {
+	align-items: center;
+	display: flex;
+	gap: 6px;
+}
+
+.uf-carousel__title h3,
+.uf-carousel__photo-head strong {
+	flex: 1;
+}
+
+.uf-carousel__pair {
+	display: grid;
+	gap: 14px 24px;
+	grid-template-columns: 1fr 1fr;
+}
+
+.uf-carousel__photo .components-range-control {
+	margin-top: 8px;
+}
+
+@media (max-width: 782px) {
+	.uf-carousel__slide {
+		grid-template-columns: minmax(0, 1fr);
+	}
+
+	.uf-carousel__preview {
+		margin: 0 auto;
+		max-width: 420px;
+		width: 100%;
+	}
+
+	.uf-carousel__pair {
+		grid-template-columns: minmax(0, 1fr);
+	}
+}

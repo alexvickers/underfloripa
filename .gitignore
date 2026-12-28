@@ -31,6 +31,9 @@ wp-content/plugins/*
 !wp-content/plugins/underfloripa-share/
 !wp-content/plugins/underfloripa-editorial/
 
+# Carousel art from Canva and the paid headline font: not for a public repository
+/wp-content/plugins/underfloripa-share/assets/carousel/art/
+
 # Ignore all themes
 /wp-content/themes/*
 

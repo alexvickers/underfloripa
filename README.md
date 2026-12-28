@@ -9,7 +9,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.2 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.0 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
-| Compartilhar Under Floripa plugin | `wp-content/plugins/underfloripa-share` | 1.2.0 |
+| [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.3.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -26,7 +26,7 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 Changes go to production by uploading files to the server by hand. **Always upload the whole plugin or theme folder, never single files.** Files depend on each other: on 2026-12-19 an upload of the updated widget, block and theme files without the new `includes/helpers.php` took the whole site down with a critical error. Since #44 the events plugin's files load the helpers themselves, but a partial upload can still leave the code out of step.
 
 - **Theme and Underfloripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin; see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#deploying)).
-- **Compartilhar Under Floripa**: zip the whole `underfloripa-share` folder and upload it in Plugins › Adicionar novo › Enviar plugin (first time: activate it).
+- **Compartilhar Under Floripa**: zip the whole `underfloripa-share` folder, with the carousel's art in `assets/carousel/art/` (not in this repository, see its README), and upload it in Plugins › Adicionar novo › Enviar plugin (first time: activate it).
 - **Editorial Desk**: the same, with the `underfloripa-editorial` folder. Activating it schedules the nightly priority refresh.
 - **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the [plugin's README](wp-content/plugins/under-floripa-revisor/README.md#dependencies-and-install)), because `vendor/` is not in git.
 - After uploading, open the home page, a post, `/agenda` and the admin to check that nothing broke.
@@ -98,16 +98,9 @@ Features, requirements, fields, supported ticket sites, files and deploy steps a
 
 ### Compartilhar Under Floripa
 
-One-tap WhatsApp sharing for new stories (`wp-content/plugins/underfloripa-share`, text domain `underfloripa-share`). No settings, no build step. It does not post anything by itself: WhatsApp has no official API for posting to groups, communities or channels, and automating a regular account breaks its terms, so the editor sends the message from their own phone or computer.
+Ready-to-post material for social networks, made by the editor from the post itself (`wp-content/plugins/underfloripa-share`, text domain `underfloripa-share`): a WhatsApp message for new stories, and the Instagram carousel of the Singles Singulares column. It does not post anything by itself.
 
-- **In the block editor**: right after publishing, the publish panel shows **Compartilhar no WhatsApp** with a ready-made message; published posts also have a **WhatsApp** panel in the post sidebar. The message can be edited, then **Enviar no WhatsApp** opens WhatsApp (`https://wa.me/?text=…`) with the text filled in, to pick the group, and **Copiar** copies it. Works in a phone browser.
-- **In the posts list**: a **WhatsApp** link under each published post does the same in one tap.
-- **The message**: the title in bold, a short summary and the link (WhatsApp builds the preview from the page's Open Graph tags). House style carries over in WhatsApp's own formatting: album reviews read `*Artist* – _Album_ (Year)`, bold and italic text from the post body stays bold and italic, and **Under Floripa** is bold. The summary is the hand-written excerpt, else the album review summary, else the Rank Math description, else the first 35 words of the text.
-- Only published posts that are not password-protected. Filters: `uf_share_post_types` (default `post`; add `event` to share events too), `uf_share_whatsapp_message`, `uf_share_summary_words`.
-
-- **Link preview image**: Converter for Media serves WebP from the same `.jpg` address to apps that accept it, so the plugin points Rank Math's `og:image`, `og:image:secure_url` and `twitter:image` at the original file (`…jpg?original`, Converter for Media's own switch) for JPEGs and PNGs in the uploads folder. Filter `uf_share_original_preview_image` (return false to turn it off).
-
-**Files**: `underfloripa-share.php` (bootstrap), `includes/preview-image.php` (preview image), `includes/message.php` (message and link), `includes/admin.php` (REST field `uf_whatsapp_share` for editors, editor assets, row action), `assets/editor.js` and `assets/editor.css` (the editor panels, plain JS), `includes/i18n.php` and `languages/` (admin texts in Portuguese and English).
+Features, files, the carousel's art (kept out of this public repository) and deploy steps are in the plugin's own [README](wp-content/plugins/underfloripa-share/README.md).
 
 ### Editorial Desk
 
@@ -136,8 +129,6 @@ A proposal from the docs review of 2026-12-26, **not decided**. Each item is des
 1. Editors' accounts to the Editor role (Backlog). It needs no code, only a check with one account first.
 2. Album review header with streaming links (Phase F), together with Alexandre's pending notes on the visuals.
 
-The Instagram carousel can start once its Canva backgrounds and font names are ready and the host is known to have Imagick.
-
 ### Site refresh (December 2026 review)
 
 From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8QqZYsF).
@@ -158,14 +149,12 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 - [ ] Normalize old "Resenha: …" titles (saving an old review with its year filled in renames it; slugs stay, so no redirects are needed).
 - [ ] Country as a taxonomy, standout tracks, a meta description field.
 
-### Instagram carousel generator (Phase D)
+### Instagram carousels (Phase D)
 
-Goal: after publishing a review, the three-slide carousel and caption are ready to download and upload to Buffer by hand.
+Singles Singulares is done (Compartilhar Under Floripa 1.3.0). The slides are drawn in the browser, so the host doesn't need Imagick.
 
-- [ ] Post-level fields for headline (40 characters), blurb (300 characters), similar artists (up to 5), caption and two band photos; featured image as the cover.
-- [ ] Fill those fields by pasting ChatGPT's JSON, or with a "Preencher com IA" button that calls the Claude API.
-- [ ] "Gerar posts do Instagram" button: renders three 1080×1350 JPEGs with Imagick from the Canva backgrounds, checks text lengths first, saves them to the media library, and shows a copy button for the caption.
-- Blocked on: Canva backgrounds exported without dynamic elements (plus brush strokes on black), confirmed font names, and Imagick on the host.
+- [ ] Album reviews: three slides (cover, headline and text with two band photos, "Para quem curte"), in the same window. The finished slides from November show the layout.
+- [ ] The other carousel types, one at a time, once Alexandre lists them.
 
 ### Backlog
 
@@ -188,5 +177,4 @@ Goal: after publishing a review, the three-slide carousel and caption are ready 
 
 ### Open questions
 
-- Instagram carousel: paste ChatGPT output or a built-in Claude button for the text?
 - Which of the old review titles should be renamed?

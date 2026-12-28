@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Share**: Instagram carousel for the Singles Singulares column. **Montar carrossel**, in the post editor, reads the singles, gets the covers from the players, writes the short texts and the caption with Claude, and downloads the slides ready to post. New files `includes/carousel.php`, `includes/class-uf-carousel-writer.php`, `assets/carousel-editor.js`, `assets/carousel-editor.css`, `assets/carousel-render.js` and `assets/carousel/`. The Canva art is not in the repository (see the plugin's README). Now needs PHP 8.1. Version 1.3.0. (#PRNUM)
+
 ## [Theme 1.29.2] - 2026-12-27
 
 ### Changed

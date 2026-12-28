@@ -1,0 +1,453 @@
+<?php
+/**
+ * Instagram carousel of the Singles Singulares column: reads the singles from
+ * the post, keeps the editor's changes and gets the covers. The slides are
+ * drawn in the browser (assets/carousel-render.js), so the host needs no image
+ * library.
+ */
+
+if ( ! defined( 'ABSPATH' ) ) {
+	exit;
+}
+
+const UF_CAROUSEL_META = '_uf_carousel';
+
+/** Instagram takes up to 20 images: the singles plus the first and last slides. */
+const UF_CAROUSEL_MAX_ITEMS = 18;
+
+/**
+ * Category whose posts get the carousel.
+ *
+ * @return WP_Term|null
+ */
+function uf_carousel_get_category() {
+	$term = get_category_by_slug( 'singles-singulares' );
+	return $term instanceof WP_Term ? $term : null;
+}
+
+/**
+ * Edition number of a column: its position by date in the category.
+ *
+ * @param WP_Post $post Post.
+ * @return int
+ */
+function uf_carousel_get_number( $post ) {
+	$term = uf_carousel_get_category();
+	if ( ! $term ) {
+		return 1;
+	}
+	$args = array(
+		'post_type'           => 'post',
+		'post_status'         => 'publish',
+		'category__in'        => array( $term->term_id ),
+		'post__not_in'        => array( $post->ID ),
+		'posts_per_page'      => 1,
+		'fields'              => 'ids',
+		'ignore_sticky_posts' => true,
+	);
+	if ( 'publish' === $post->post_status ) {
+		$args['date_query'] = array( array( 'before' => $post->post_date ) );
+	}
+	$query = new WP_Query( $args );
+	return $query->found_posts + 1;
+}
+
+/**
+ * Address of the page a player shows, from the block's link or the iframe's.
+ *
+ * @param string $url Link or iframe address.
+ * @return string Empty when it is not Spotify or YouTube.
+ */
+function uf_carousel_get_player_url( $url ) {
+	$url = html_entity_decode( (string) $url, ENT_QUOTES | ENT_HTML5, 'UTF-8' );
+	if ( preg_match( '#^https?://open\.spotify\.com/(?:intl-[a-z-]+/)?(?:embed/)?(track|album|episode|playlist)/([A-Za-z0-9]+)#', $url, $m ) ) {
+		return 'https://open.spotify.com/' . $m[1] . '/' . $m[2];
+	}
+	if ( preg_match( '#^https?://(?:www\.|m\.|music\.)?(?:youtu\.be/|youtube(?:-nocookie)?\.com/(?:embed/|shorts/|watch\?(?:[^\#]*&)?v=))([A-Za-z0-9_-]{6,})#', $url, $m ) ) {
+		return 'https://www.youtube.com/watch?v=' . $m[1];
+	}
+	return '';
+}
+
+/**
+ * The post's blocks in reading order, with groups and columns opened up.
+ *
+ * @param array $blocks Parsed blocks.
+ * @return array[] Each with 'type' (heading, text, image or player) and its value.
+ */
+function uf_carousel_flatten_blocks( array $blocks ) {
+	$out = array();
+	foreach ( $blocks as $block ) {
+		$html = (string) ( $block['innerHTML'] ?? '' );
+		if ( 'core/embed' === $block['blockName'] ) {
+			$out[] = array( 'type' => 'player', 'value' => uf_carousel_get_player_url( $block['attrs']['url'] ?? '' ) );
+		} elseif ( 'core/image' === $block['blockName'] ) {
+			$out[] = array( 'type' => 'image', 'value' => (int) ( $block['attrs']['id'] ?? 0 ) );
+		} elseif ( preg_match( '#<iframe[^>]+src=["\']([^"\']+)#i', $html, $m ) ) {
+			$out[] = array( 'type' => 'player', 'value' => uf_carousel_get_player_url( $m[1] ) );
+		} elseif ( ! empty( $block['innerBlocks'] ) ) {
+			$out = array_merge( $out, uf_carousel_flatten_blocks( $block['innerBlocks'] ) );
+		} else {
+			$text = uf_share_plain_text( $html );
+			if ( '' !== $text ) {
+				$out[] = array( 'type' => 'core/heading' === $block['blockName'] ? 'heading' : 'text', 'value' => $text );
+			}
+		}
+	}
+	return $out;
+}
+
+/**
+ * Splits a single's title line, such as "Artist (SC) – “Song”". Some writers put
+ * the song first; Claude sorts that out, and the editor can change it.
+ *
+ * @param string $line Title line.
+ * @return string[]|null Artist and song, or null when the line is not a title.
+ */
+function uf_carousel_split_title( $line ) {
+	if ( mb_strlen( $line ) > 130 || ! preg_match( '/^(.+?)(?:\s*[–—]\s*|\s+-\s*|-\s+)(.+)$/u', $line, $m ) ) {
+		return null;
+	}
+	$clean = static function ( $text ) {
+		// Place of origin: "(Florianópolis, SC)", "(EUA)", "(SC/ES)".
+		$short = preg_replace( '/\s*\((?:[^()]*,\s*\p{Lu}{2}|[\p{Lu}\/]{2,}|[^()\d]*(?:Brasil|Paulo|Janeiro)[^()\d]*)\)\s*$/u', '', $text );
+		// Not trim(): it works on bytes and would cut accented letters in half.
+		return (string) preg_replace( '/^[\s"“”\'‘’]+|[\s"“”\'‘’–—]+$/u', '', (string) $short );
+	};
+	return array( $clean( $m[1] ), $clean( $m[2] ) );
+}
+
+/**
+ * The singles in a column. Each one ends at its player.
+ *
+ * @param string $content Post content.
+ * @return array[] Each with artist, song, line (the title), intro (text before it), body, source (player link) and image (attachment ID).
+ */
+function uf_carousel_parse_items( $content ) {
+	$items = array();
+	$texts = array();
+	$image = 0;
+	foreach ( uf_carousel_flatten_blocks( parse_blocks( (string) $content ) ) as $part ) {
+		if ( 'text' === $part['type'] || 'heading' === $part['type'] ) {
+			$texts[] = $part;
+			continue;
+		}
+		if ( 'image' === $part['type'] ) {
+			$image = $part['value'];
+			continue;
+		}
+		// The title is the last heading that looks like one, after any introduction.
+		// Some writers type it as a paragraph, so then a line that is not a sentence.
+		$title = null;
+		$start = 0;
+		foreach ( array( 'heading', 'text' ) as $type ) {
+			foreach ( $texts as $i => $text ) {
+				$split = $type === $text['type'] && ( 'heading' === $type || ! preg_match( '/[.!:…]$/u', $text['value'] ) )
+					? uf_carousel_split_title( $text['value'] )
+					: null;
+				if ( $split ) {
+					$title = $split;
+					$start = $i;
+				}
+			}
+			if ( $title ) {
+				break;
+			}
+		}
+		$texts = array_column( $texts, 'value' );
+		if ( $texts ) {
+			$items[] = array(
+				'artist' => $title ? $title[0] : '',
+				'song'   => $title ? $title[1] : '',
+				'line'   => $title ? $texts[ $start ] : '',
+				'intro'  => implode( "\n", array_slice( $texts, 0, $start ) ),
+				'body'   => implode( "\n", array_slice( $texts, $title ? $start + 1 : 0 ) ),
+				'source' => $part['value'],
+				'image'  => $image,
+			);
+		}
+		$texts = array();
+		$image = 0;
+		if ( count( $items ) >= UF_CAROUSEL_MAX_ITEMS ) {
+			break;
+		}
+	}
+	return $items;
+}
+
+/**
+ * A photo's settings: attachment, zoom and position.
+ *
+ * @param mixed $photo Raw settings.
+ * @return array
+ */
+function uf_carousel_clean_photo( $photo ) {
+	$photo = is_array( $photo ) ? $photo : array();
+	$id    = absint( $photo['id'] ?? 0 );
+	return array(
+		'id'   => $id && wp_attachment_is_image( $id ) ? $id : 0,
+		'zoom' => min( 3, max( 1, (float) ( $photo['zoom'] ?? 1 ) ) ),
+		'x'    => min( 1, max( -1, (float) ( $photo['x'] ?? 0 ) ) ),
+		'y'    => min( 1, max( -1, (float) ( $photo['y'] ?? 0 ) ) ),
+	);
+}
+
+/**
+ * Cleans a carousel sent by the editor.
+ *
+ * @param array $data Raw carousel.
+ * @return array
+ */
+function uf_carousel_clean( array $data ) {
+	$items = array();
+	foreach ( array_slice( array_values( (array) ( $data['items'] ?? array() ) ), 0, UF_CAROUSEL_MAX_ITEMS ) as $item ) {
+		$item    = (array) $item;
+		$items[] = array(
+			'artist' => sanitize_textarea_field( (string) ( $item['artist'] ?? '' ) ),
+			'song'   => sanitize_textarea_field( (string) ( $item['song'] ?? '' ) ),
+			'text'   => sanitize_textarea_field( (string) ( $item['text'] ?? '' ) ),
+			'source' => uf_carousel_get_player_url( $item['source'] ?? '' ),
+			'cover'  => uf_carousel_clean_photo( $item['cover'] ?? array() ),
+			'band'   => uf_carousel_clean_photo( $item['band'] ?? array() ),
+		);
+	}
+	return array(
+		'number'   => substr( preg_replace( '/\D/', '', (string) ( $data['number'] ?? '' ) ), 0, 4 ),
+		'subtitle' => sanitize_textarea_field( (string) ( $data['subtitle'] ?? '' ) ),
+		'caption'  => sanitize_textarea_field( (string) ( $data['caption'] ?? '' ) ),
+		'items'    => $items,
+	);
+}
+
+/**
+ * A new carousel from the post, before Claude writes the texts.
+ *
+ * @param WP_Post $post Post.
+ * @return array
+ */
+function uf_carousel_from_post( $post ) {
+	$items = array();
+	foreach ( uf_carousel_parse_items( $post->post_content ) as $item ) {
+		$items[] = array(
+			'artist' => $item['artist'],
+			'song'   => $item['song'],
+			'text'   => '',
+			'source' => $item['source'],
+			'band'   => array( 'id' => $item['image'] ),
+		);
+	}
+	return uf_carousel_clean(
+		array(
+			'number' => uf_carousel_get_number( $post ),
+			'items'  => $items,
+		)
+	);
+}
+
+/**
+ * Adds the address of each chosen photo, for the browser.
+ *
+ * @param array $carousel Clean carousel.
+ * @return array
+ */
+function uf_carousel_with_urls( array $carousel ) {
+	foreach ( $carousel['items'] as &$item ) {
+		foreach ( array( 'cover', 'band' ) as $name ) {
+			$id                   = $item[ $name ]['id'];
+			$item[ $name ]['url'] = $id ? (string) wp_get_attachment_image_url( $id, 'large' ) : '';
+		}
+	}
+	return $carousel;
+}
+
+/**
+ * The single's cover, from the player's public oEmbed data.
+ *
+ * It goes through the site because the browser can't export a canvas that has
+ * an image from another address.
+ *
+ * @param string $source Player link.
+ * @return string|WP_Error The image as a data: address.
+ */
+function uf_carousel_get_cover( $source ) {
+	$error  = new WP_Error( 'uf_carousel_cover', __( 'Não consegui buscar a capa deste single. Escolha uma imagem.', 'underfloripa-share' ), array( 'status' => 404 ) );
+	$source = uf_carousel_get_player_url( $source );
+	if ( '' === $source ) {
+		return $error;
+	}
+
+	$key   = 'uf_carousel_cover_' . md5( $source );
+	$thumb = get_transient( $key );
+	if ( ! is_string( $thumb ) ) {
+		$data  = _wp_oembed_get_object()->get_data( $source, array( 'discover' => false ) );
+		$thumb = is_object( $data ) && ! empty( $data->thumbnail_url ) ? (string) $data->thumbnail_url : '';
+		if ( '' === $thumb ) {
+			return $error;
+		}
+		set_transient( $key, $thumb, DAY_IN_SECONDS );
+	}
+
+	$parts = wp_parse_url( $thumb );
+	if ( 'https' !== ( $parts['scheme'] ?? '' ) || ! preg_match( '/(^|\.)(scdn\.co|spotifycdn\.com|ytimg\.com)$/', $parts['host'] ?? '' ) ) {
+		return $error;
+	}
+
+	// Spotify gives a 300 px cover; the same cover in 640 px has another prefix.
+	$urls = array_unique( array( str_replace( 'ab67616d00001e02', 'ab67616d0000b273', $thumb ), $thumb ) );
+	foreach ( $urls as $url ) {
+		$response = wp_safe_remote_get(
+			$url,
+			array(
+				'timeout'             => 15,
+				'limit_response_size' => 4 * MB_IN_BYTES,
+			)
+		);
+		$body     = wp_remote_retrieve_body( $response );
+		$info     = 200 === wp_remote_retrieve_response_code( $response ) && '' !== $body ? @getimagesizefromstring( $body ) : false; // phpcs:ignore -- not an image: false.
+		if ( $info && in_array( $info['mime'], array( 'image/jpeg', 'image/png', 'image/webp' ), true ) ) {
+			return 'data:' . $info['mime'] . ';base64,' . base64_encode( $body );
+		}
+	}
+	return $error;
+}
+
+/**
+ * REST routes, for whoever can edit the post.
+ */
+function uf_carousel_register_routes() {
+	$can_edit = static function ( WP_REST_Request $request ) {
+		return current_user_can( 'edit_post', (int) $request['id'] );
+	};
+	$get_post = static function ( WP_REST_Request $request ) {
+		$post = get_post( (int) $request['id'] );
+		$term = uf_carousel_get_category();
+		if ( ! $post || ! $term || ! has_category( $term->term_id, $post ) ) {
+			return new WP_Error( 'uf_carousel_post', __( 'Este post não é da coluna Singles Singulares. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
+		}
+		return $post;
+	};
+	$base = '/carousel/(?P<id>\d+)';
+
+	register_rest_route(
+		'uf-share/v1',
+		$base,
+		array(
+			array(
+				'methods'             => 'GET',
+				'permission_callback' => $can_edit,
+				'args'                => array( 'fresh' => array( 'type' => 'boolean', 'default' => false ) ),
+				'callback'            => static function ( WP_REST_Request $request ) use ( $get_post ) {
+					$post = $get_post( $request );
+					if ( is_wp_error( $post ) ) {
+						return $post;
+					}
+					$saved = $request['fresh'] ? null : get_post_meta( $post->ID, UF_CAROUSEL_META, true );
+					$saved = is_array( $saved ) && ! empty( $saved['items'] ) ? uf_carousel_clean( $saved ) : null;
+					return uf_carousel_with_urls( $saved ? $saved : uf_carousel_from_post( $post ) );
+				},
+			),
+			array(
+				'methods'             => 'POST',
+				'permission_callback' => $can_edit,
+				'args'                => array( 'carousel' => array( 'type' => 'object', 'required' => true ) ),
+				'callback'            => static function ( WP_REST_Request $request ) use ( $get_post ) {
+					$post = $get_post( $request );
+					if ( is_wp_error( $post ) ) {
+						return $post;
+					}
+					update_post_meta( $post->ID, UF_CAROUSEL_META, wp_slash( uf_carousel_clean( (array) $request['carousel'] ) ) );
+					return array( 'saved' => true );
+				},
+			),
+		)
+	);
+
+	register_rest_route(
+		'uf-share/v1',
+		$base . '/texts',
+		array(
+			'methods'             => 'POST',
+			'permission_callback' => $can_edit,
+			'callback'            => static function ( WP_REST_Request $request ) use ( $get_post ) {
+				$post = $get_post( $request );
+				return is_wp_error( $post ) ? $post : UF_Carousel_Writer::write( $post );
+			},
+		)
+	);
+
+	register_rest_route(
+		'uf-share/v1',
+		$base . '/cover',
+		array(
+			'methods'             => 'GET',
+			'permission_callback' => $can_edit,
+			'args'                => array( 'source' => array( 'type' => 'string', 'required' => true ) ),
+			'callback'            => static function ( WP_REST_Request $request ) {
+				$image = uf_carousel_get_cover( $request['source'] );
+				return is_wp_error( $image ) ? $image : array( 'image' => $image );
+			},
+		)
+	);
+}
+add_action( 'rest_api_init', 'uf_carousel_register_routes' );
+
+/**
+ * Address of a carousel file, versioned by its date because the host caches files for a year.
+ *
+ * @param string $file Path inside assets/carousel/.
+ * @return string Empty when the file is missing.
+ */
+function uf_carousel_get_file_url( $file ) {
+	$path = UF_SHARE_DIR . 'assets/carousel/' . $file;
+	return is_file( $path ) ? add_query_arg( 'v', filemtime( $path ), UF_SHARE_URL . 'assets/carousel/' . $file ) : '';
+}
+
+/**
+ * Loads the carousel in the post editor. Runs after the WhatsApp box's assets.
+ */
+function uf_carousel_enqueue_editor_assets() {
+	$screen = function_exists( 'get_current_screen' ) ? get_current_screen() : null;
+	$term   = uf_carousel_get_category();
+	if ( ! $screen || 'post' !== $screen->base || 'post' !== $screen->post_type || ! $term ) {
+		return;
+	}
+
+	$art = array( 'worn' => uf_carousel_get_file_url( 'worn.webp' ) );
+	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline' ) as $name ) {
+		$art[ $name ] = uf_carousel_get_file_url( 'art/' . $name . '.webp' );
+	}
+	// The original headline font is a paid one, so it is not in the public repository.
+	$headline = '';
+	foreach ( array( 'woff2', 'woff', 'otf', 'ttf' ) as $extension ) {
+		$headline = $headline ? $headline : uf_carousel_get_file_url( 'art/headline.' . $extension );
+	}
+
+	wp_enqueue_media();
+	wp_enqueue_script( 'uf-carousel-render', UF_SHARE_URL . 'assets/carousel-render.js', array(), filemtime( UF_SHARE_DIR . 'assets/carousel-render.js' ), true );
+	wp_enqueue_script(
+		'uf-carousel-editor',
+		UF_SHARE_URL . 'assets/carousel-editor.js',
+		array( 'uf-carousel-render', 'wp-plugins', 'wp-element', 'wp-components', 'wp-data', 'wp-editor', 'wp-edit-post', 'wp-api-fetch', 'wp-url', 'wp-i18n' ),
+		filemtime( UF_SHARE_DIR . 'assets/carousel-editor.js' ),
+		true
+	);
+	uf_share_add_script_translations( 'uf-carousel-editor' );
+	wp_enqueue_style( 'uf-carousel-editor', UF_SHARE_URL . 'assets/carousel-editor.css', array(), filemtime( UF_SHARE_DIR . 'assets/carousel-editor.css' ) );
+	wp_localize_script(
+		'uf-carousel-editor',
+		'ufCarousel',
+		array(
+			'category' => $term->term_id,
+			'hasArt'   => count( array_filter( $art ) ) === count( $art ),
+			'art'      => $art,
+			'fonts'    => array(
+				'body'        => uf_carousel_get_file_url( 'fonts/special-elite-latin-400-normal.woff2' ),
+				'headline'    => $headline,
+				'fallback'    => uf_carousel_get_file_url( 'fonts/anton-latin-400-normal.woff2' ),
+				'fallbackExt' => uf_carousel_get_file_url( 'fonts/anton-latin-ext-400-normal.woff2' ),
+			),
+			'aiProblem' => UF_Carousel_Writer::setup_problem(),
+		)
+	);
+}
+add_action( 'enqueue_block_editor_assets', 'uf_carousel_enqueue_editor_assets', 20 );
