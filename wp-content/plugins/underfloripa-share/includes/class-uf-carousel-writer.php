@@ -72,13 +72,40 @@ class UF_Carousel_Writer {
 		}
 		return array(
 			'subtitle' => self::clean( $answer['subtitulo'] ?? '' ),
-			'caption'  => self::clean( $answer['legenda'] ?? '' ),
+			'caption'  => self::caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ) ),
 			'items'    => $items,
 		);
 	}
 
 	private static function clean( $text ) {
 		return trim( sanitize_textarea_field( is_string( $text ) ? $text : '' ) );
+	}
+
+	/**
+	 * Caption with exactly five hashtags on its last line, whatever the model sent:
+	 * the column's first, the site's last and three about this edition between them.
+	 *
+	 * @param mixed $text     Caption.
+	 * @param array $hashtags The three hashtags in the middle.
+	 * @return string
+	 */
+	public static function caption( $text, array $hashtags ) {
+		// Hashtags belong only on the last line, so any in the text go.
+		$text = preg_replace( '/[ \t]*#[\p{L}\p{N}_]+/u', '', self::clean( $text ) );
+		$text = trim( preg_replace( '/\n{3,}/', "\n\n", $text ) );
+		if ( '' === $text ) {
+			return '';
+		}
+		$tags  = array( 'singlessingulares' => '#SinglesSingulares' );
+		$usual = array( 'MúsicaIndependente', 'RockNacional', 'IndieBrasil' );
+		foreach ( array_merge( $hashtags, $usual ) as $tag ) {
+			$tag = preg_replace( '/[^\p{L}\p{N}_]+/u', '', is_string( $tag ) ? $tag : '' );
+			$key = function_exists( 'mb_strtolower' ) ? mb_strtolower( $tag, 'UTF-8' ) : strtolower( $tag );
+			if ( '' !== $key && 'underfloripa' !== $key && ! isset( $tags[ $key ] ) && count( $tags ) < 4 ) {
+				$tags[ $key ] = '#' . $tag;
+			}
+		}
+		return $text . "\n\n" . implode( ' ', $tags ) . ' #UnderFloripa';
 	}
 
 	private static function error( $message, $status ) {
@@ -176,8 +203,9 @@ class UF_Carousel_Writer {
 					),
 				),
 				'legenda'   => $string,
+				'hashtags'  => array( 'type' => 'array', 'items' => $string ),
 			),
-			'required'             => array( 'subtitulo', 'singles', 'legenda' ),
+			'required'             => array( 'subtitulo', 'singles', 'legenda', 'hashtags' ),
 			'additionalProperties' => false,
 		);
 	}
@@ -206,12 +234,11 @@ Regras gerais:
   "Rock direto e sem firulas: SOMAA e Rodrigo Lima juntam forças em uma parceria que ainda anuncia o novo álbum do vocalista do Dead Fish."
   "Folk rock, MPB, indie e ritmos brasileiros se encontram na voz limpa e cristalina de Julia Benford. A faixa mostra uma artista que sabe misturar referências sem perder sua própria identidade."
 
-"legenda" (texto do post no Instagram): cinco blocos separados por uma linha em branco, em texto corrido, sem listas e sem emoji.
+"legenda" (texto do post no Instagram): quatro blocos separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags.
 1. Uma frase que apresenta a edição: de onde vêm os artistas, se a coluna disser, quantos lançamentos são e o que eles têm em comum ou de diferente.
 2. Uma frase com os gêneros e climas que aparecem na coluna.
 3. Uma frase com todos os artistas, na ordem dos cards e com os nomes escritos exatamente como em "artista", terminando com algo como "são os nomes da vez". Não use @ nem invente perfis: quem publica troca os nomes pelos perfis.
 4. Um convite para ouvir, falando com o leitor ("você").
-5. Cinco hashtags na mesma linha: #SinglesSingulares primeiro, #UnderFloripa por último e, entre elas, três que combinem com os gêneros e a origem dos artistas desta edição.
 - Tom de conversa, com opinião e ritmo, como no exemplo. Não cite os nomes das músicas nem mande ler a coluna ou clicar no link da bio.
 - O exemplo mostra o tom e a estrutura. Os fatos vêm da coluna recebida, e as frases devem ser novas, não uma cópia com outros nomes.
 - Exemplo:
@@ -223,9 +250,9 @@ Tem rock, indie, folk, MPB, misturas improváveis e artistas que estão só come
 SOMAA & Rodrigo Lima, Elephant Run, Julia Benford, RESP/3X/NIKO e Lóca são os nomes da vez.
 
 Agora é com você: pare alguns minutos, dê o play e descubra qual desses sons vai parar na sua playlist.
-
-#SinglesSingulares #MúsicaIndependente #RockNacional #IndieBrasil #UnderFloripa
 """
+
+"hashtags": três hashtags que combinem com os gêneros e a origem dos artistas desta edição, sem o #, com acentos e iniciais maiúsculas. Exemplo: "MúsicaIndependente", "RockNacional", "IndieBrasil". Não inclua SinglesSingulares nem UnderFloripa, que entram sozinhas.
 PROMPT;
 	}
 
