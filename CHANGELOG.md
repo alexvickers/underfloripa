@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
-- **Share**: the Singles Singulares carousel's caption follows the structure and tone of the ones Alexandre writes: opening, genres, artists, invitation and five hashtags, instead of a list of songs. Version 1.3.1. (#PRNUM)
+- **Share**: the Singles Singulares carousel's caption follows the structure and tone of the ones Alexandre writes: opening, genres, artists, invitation and five hashtags, instead of a list of songs. Version 1.3.1. (#146)
 
 ## [Share 1.3.0] - 2026-12-27
 
