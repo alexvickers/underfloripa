@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
-- **Share**: Instagram carousel for the Indispensáveis column, in the same **Montar carrossel** window: cover with the guest's photo, one slide per album and a last slide with the question to the readers. Guest, albums and covers come from the post. The guest's words are only cut, never rewritten, and the window warns if a cut changed any word. Claude also suggests the year and label, to be checked. New file `includes/carousel-picks.php`. The three new art files are not in the repository. Version 1.6.0. (#PR)
+- **Share**: Instagram carousel for the Indispensáveis column, in the same **Montar carrossel** window: cover with the guest's photo, one slide per album and a last slide with the question to the readers. Guest, albums and covers come from the post. The guest's words are only cut, never rewritten, and the window warns if a cut changed any word. Claude also suggests the year and label, to be checked. New file `includes/carousel-picks.php`. The three new art files are not in the repository. Version 1.6.0. (#150)
 
 ## [Share 1.5.0] - 2026-12-27
 
