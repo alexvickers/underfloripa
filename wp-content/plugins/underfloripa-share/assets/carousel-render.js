@@ -30,9 +30,21 @@
 
 	// Art files each carousel needs.
 	var ART = {
-		singles: [ 'cover', 'single', 'closing', 'polaroid', 'underline', 'worn' ],
-		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid', 'worn' ]
+		singles: [ 'cover', 'single', 'closing', 'polaroid', 'underline' ],
+		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid' ]
 	};
+
+	// Fixed labels of each art file: text, centre, baseline and size.
+	var LABELS = {
+		cover: [ [ 'Coluna', 540, 140, 59 ], [ 'Singles', 540, 435, 159 ], [ 'Singulares', 540, 617, 159 ] ],
+		single: [ [ 'Singles Singulares', 540, 140, 58 ] ],
+		closing: [ [ 'Ouça. Descubra.', 540, 246, 83 ], [ 'Compartilhe.', 540, 354, 83 ], [ 'Link na bio!', 566, 1009, 85 ] ],
+		'review-cover': [ [ 'Resenha', 540, 140, 59 ] ],
+		'review-closing': [ [ 'Para quem curte:', 540, 172, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ]
+	};
+
+	// Space between the headline font's letters, as a part of the size.
+	var HEADLINE_TRACKING = -0.012;
 
 	// Text column of a single's slide.
 	var COL_X = 781;
@@ -64,27 +76,24 @@
 	 * Loads the art and the fonts of one carousel type once.
 	 *
 	 * config.art: URLs by name, see ART.
-	 * config.fonts: URLs of body, and either headline (Zuume Rough) or fallback and fallbackExt (Anton).
+	 * config.fonts: URLs of body, headline and headlineExt.
 	 */
 	function load( config, type ) {
 		if ( loading[ type ] ) {
 			return loading[ type ];
 		}
 		var names = ART[ type ];
-		var fonts = [ loadFont( 'UF Carousel Body', config.fonts.body ) ];
-		if ( config.fonts.headline ) {
-			fonts.push( loadFont( 'UF Carousel Headline', config.fonts.headline ) );
-		} else {
-			fonts.push( loadFont( 'UF Carousel Headline', config.fonts.fallback ) );
-			fonts.push( loadFont( 'UF Carousel Headline Ext', config.fonts.fallbackExt ) );
-		}
+		var fonts = [
+			loadFont( 'UF Carousel Body', config.fonts.body ),
+			loadFont( 'UF Carousel Headline', config.fonts.headline ),
+			loadFont( 'UF Carousel Headline Ext', config.fonts.headlineExt )
+		];
 		loading[ type ] = Promise.all( [
 			Promise.all( names.map( function ( name ) {
 				return loadImage( config.art[ name ] );
 			} ) ),
 			Promise.all( fonts )
 		] ).then( function ( loaded ) {
-			assets.ownFont = !! config.fonts.headline;
 			names.forEach( function ( name, i ) {
 				assets[ name ] = loaded[ 0 ][ i ];
 			} );
@@ -146,33 +155,31 @@
 		}
 	}
 
-	/** Headline text. The free fallback font is drawn with worn ink; Zuume Rough already has it. */
-	function headline( ctx, text, x, baseline, size, seed ) {
+	/**
+	 * Headline text, centred on x, with the letters a little closer together than the font has them.
+	 * Drawn letter by letter: older Safari has no letterSpacing on canvas.
+	 */
+	function headline( ctx, text, x, baseline, size ) {
 		text = text.toLocaleUpperCase( 'pt-BR' );
-		if ( assets.ownFont ) {
-			ctx.font = headlineFont( size );
-			ctx.textAlign = 'center';
-			ctx.fillStyle = WHITE;
-			ctx.fillText( text, x, baseline );
-			return;
-		}
-		var layer = document.createElement( 'canvas' );
-		layer.width = WIDTH;
-		layer.height = Math.ceil( size * 1.7 );
-		var l = layer.getContext( '2d' );
-		l.font = headlineFont( size );
-		l.textAlign = 'center';
-		l.fillStyle = WHITE;
-		l.fillText( text, x, size * 1.35 );
-		// Only the letters' body: wear on an accent can turn it into another one.
-		l.beginPath();
-		l.rect( 0, size * 0.5, WIDTH, size * 0.85 );
-		l.clip();
-		l.globalCompositeOperation = 'destination-out';
-		// The wear has a fixed size, so on small letters it would eat them.
-		l.globalAlpha = size < 65 ? 0.35 : 1;
-		l.drawImage( assets.worn, -( ( seed * 137 ) % 400 ), -( ( seed * 71 ) % 300 ), 1536, 768 );
-		ctx.drawImage( layer, 0, baseline - size * 1.35 );
+		ctx.font = headlineFont( size );
+		ctx.textAlign = 'left';
+		ctx.fillStyle = WHITE;
+		var letters = Array.from( text );
+		var tracking = size * HEADLINE_TRACKING;
+		var left = x - ( ctx.measureText( text ).width + tracking * ( letters.length - 1 ) ) / 2;
+		var before = '';
+		letters.forEach( function ( letter, i ) {
+			before += letter;
+			// Measuring the text so far, and not each letter, keeps the font's kerning.
+			ctx.fillText( letter, left + ctx.measureText( before ).width - ctx.measureText( letter ).width + tracking * i, baseline );
+		} );
+	}
+
+	/** The art's fixed labels, in the headline font. */
+	function labels( ctx, name ) {
+		LABELS[ name ].forEach( function ( label ) {
+			headline( ctx, label[ 0 ], label[ 1 ], label[ 2 ], label[ 3 ] );
+		} );
 	}
 
 	/** Cached black and white copy of a photo. Not ctx.filter: older Safari ignores it. */
@@ -254,13 +261,14 @@
 
 	function drawCover( ctx, slide ) {
 		ctx.drawImage( assets.cover, 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'cover' );
 		var fit = fitText( ctx, bodyFont, slide.subtitle, 860, 44, 30, 3 );
 		var lineHeight = Math.round( fit.size * 1.36 );
 		bodyLines( ctx, fit, 541, 797 - ( fit.lines.length - 1 ) * lineHeight / 2, lineHeight );
 		if ( slide.number ) {
 			var number = '#' + slide.number;
-			var size = fitText( ctx, headlineFont, number, 260, assets.ownFont ? 104 : 87, 40, 1 ).size;
-			headline( ctx, number, 540, 1072, size, 3 );
+			var size = fitText( ctx, headlineFont, number, 260, 87, 40, 1 ).size;
+			headline( ctx, number, 540, 1072, size );
 		}
 		return fit.fits ? [] : [ 'subtitle' ];
 	}
@@ -269,11 +277,12 @@
 		var problems = [];
 		var layout = LAYOUTS[ index % LAYOUTS.length ];
 		ctx.drawImage( assets.single, 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'single' );
 		polaroid( ctx, layout.cover, slide.cover, false );
 		polaroid( ctx, layout.band, slide.band, true );
 
 		// Artist: one line over the pink stroke, or the first line over it and the rest below.
-		var max = assets.ownFont ? 100 : 84;
+		var max = 84;
 		var artist = String( slide.artist || '' ).toLocaleUpperCase( 'pt-BR' );
 		var fit = fitText( ctx, headlineFont, artist, COL_W, max, Math.round( max * 0.72 ), 1 );
 		if ( ! fit.fits ) {
@@ -292,7 +301,7 @@
 			if ( i > 0 ) {
 				y += step + ( 1 === i ? 30 : 0 );
 			}
-			headline( ctx, line, COL_X, y, fit.size, index * 5 + i + 1 );
+			headline( ctx, line, COL_X, y, fit.size );
 		} );
 		ctx.drawImage( assets.underline, 557, several ? 307 : 298 );
 
@@ -338,10 +347,11 @@
 	function drawReviewCover( ctx, slide ) {
 		var problems = [];
 		ctx.drawImage( assets[ 'review-cover' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'review-cover' );
 		polaroid( ctx, REVIEW_COVER, slide.cover, false );
 
 		// Artist: one line, or two smaller ones in the same space.
-		var max = assets.ownFont ? 126 : 105;
+		var max = 105;
 		var artist = String( slide.artist || '' ).toLocaleUpperCase( 'pt-BR' );
 		var fit = fitText( ctx, headlineFont, artist, 900, max, Math.round( max * 0.62 ), 1 );
 		if ( ! fit.fits ) {
@@ -350,12 +360,14 @@
 		if ( ! fit.fits ) {
 			problems.push( 'artist' );
 		}
+		// A cedilla would touch the album's name.
+		var baseline = /Ç/.test( fit.lines[ fit.lines.length - 1 ] ) ? 1048 : 1060;
 		fit.lines.forEach( function ( line, i ) {
-			headline( ctx, line, 540, 1060 - ( fit.lines.length - 1 - i ) * fit.size * 1.08, fit.size, i + 1 );
+			headline( ctx, line, 540, baseline - ( fit.lines.length - 1 - i ) * fit.size * 1.08, fit.size );
 		} );
 
 		// Album, on the pink stroke.
-		var albumMax = assets.ownFont ? 67 : 56;
+		var albumMax = 56;
 		var album = String( slide.album || '' ).toLocaleUpperCase( 'pt-BR' );
 		fit = fitText( ctx, headlineFont, album, 500, albumMax, Math.round( albumMax * 0.7 ), 1 );
 		if ( ! fit.fits ) {
@@ -364,7 +376,7 @@
 		if ( ! fit.fits ) {
 			problems.push( 'album' );
 		}
-		headline( ctx, fit.lines.join( ' ' ), 540, 1104 + fit.size * 0.43, fit.size, 7 );
+		headline( ctx, fit.lines.join( ' ' ), 540, 1104 + fit.size * 0.43, fit.size );
 
 		fit = fitText( ctx, bodyFont, slide.details, 860, 50, 30, 1 );
 		if ( ! fit.fits ) {
@@ -380,13 +392,13 @@
 		polaroid( ctx, REVIEW_BANDS.band, slide.band, true );
 		polaroid( ctx, REVIEW_BANDS.band2, slide.band2, true );
 
-		var max = assets.ownFont ? 72 : 60;
+		var max = 60;
 		var title = String( slide.headline || '' ).toLocaleUpperCase( 'pt-BR' );
 		var fit = fitText( ctx, headlineFont, title, 850, max, Math.round( max * 0.6 ), 1 );
 		if ( ! fit.fits ) {
 			problems.push( 'headline' );
 		}
-		headline( ctx, fit.lines.join( ' ' ), 540, 146 + fit.size * 0.43, fit.size, 2 );
+		headline( ctx, fit.lines.join( ' ' ), 540, 146 + fit.size * 0.43, fit.size );
 
 		// Text: as large as the space above the photos allows, in the middle of it when short.
 		var top = 228;
@@ -413,6 +425,7 @@
 
 	function drawReviewClosing( ctx, slide ) {
 		ctx.drawImage( assets[ 'review-closing' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'review-closing' );
 		var lines = String( slide.names || '' ).split( '\n' ).filter( function ( line ) {
 			return line.trim();
 		} );
@@ -469,6 +482,7 @@
 			return drawReviewClosing( ctx, slide );
 		}
 		ctx.drawImage( assets.closing, 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'closing' );
 		return [];
 	}
 

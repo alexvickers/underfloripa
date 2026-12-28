@@ -476,14 +476,9 @@ function uf_carousel_enqueue_editor_assets() {
 		return;
 	}
 
-	$art = array( 'worn' => uf_carousel_get_file_url( 'worn.webp' ) );
+	$art = array();
 	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing' ) as $name ) {
 		$art[ $name ] = uf_carousel_get_file_url( 'art/' . $name . '.webp' );
-	}
-	// The original headline font is a paid one, so it is not in the public repository.
-	$headline = '';
-	foreach ( array( 'woff2', 'woff', 'otf', 'ttf' ) as $extension ) {
-		$headline = $headline ? $headline : uf_carousel_get_file_url( 'art/headline.' . $extension );
 	}
 
 	wp_enqueue_media();
@@ -506,9 +501,8 @@ function uf_carousel_enqueue_editor_assets() {
 			'art'      => $art,
 			'fonts'    => array(
 				'body'        => uf_carousel_get_file_url( 'fonts/special-elite-latin-400-normal.woff2' ),
-				'headline'    => $headline,
-				'fallback'    => uf_carousel_get_file_url( 'fonts/anton-latin-400-normal.woff2' ),
-				'fallbackExt' => uf_carousel_get_file_url( 'fonts/anton-latin-ext-400-normal.woff2' ),
+				'headline'    => uf_carousel_get_file_url( 'fonts/anton-latin-400-normal.woff2' ),
+				'headlineExt' => uf_carousel_get_file_url( 'fonts/anton-latin-ext-400-normal.woff2' ),
 			),
 			'aiProblem' => UF_Carousel_Writer::setup_problem(),
 		)
