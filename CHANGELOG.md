@@ -7,11 +7,11 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
-- **Share**: the carousels' headlines are in clean Anton, without the worn-ink texture, and the fixed labels ("RESENHA", "SINGLES SINGULARES", "LINK NA BIO!" and the others) are now drawn in the same font instead of being part of the art. The art files changed, so upload the whole zip. Version 1.5.0. (#PR)
+- **Share**: the carousels' headlines are in clean Anton, without the worn-ink texture, and the fixed labels ("RESENHA", "SINGLES SINGULARES", "LINK NA BIO!" and the others) are now drawn in the same font instead of being part of the art. The art files changed, so upload the whole zip. Version 1.5.0. (#149)
 
 ### Removed
 
-- **Share**: the worn-ink texture and the option to add a paid headline font file. Version 1.5.0. (#PR)
+- **Share**: the worn-ink texture and the option to add a paid headline font file. Version 1.5.0. (#149)
 
 ## [Share 1.4.1] - 2026-12-27
 
