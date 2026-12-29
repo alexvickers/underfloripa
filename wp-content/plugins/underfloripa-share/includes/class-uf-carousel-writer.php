@@ -228,7 +228,7 @@ class UF_Carousel_Writer {
 		$dates = $events;
 		if ( ! $events || '' !== $note ) {
 			$dates = array();
-			foreach ( array_slice( (array) ( $answer['datas'] ?? array() ), 0, UF_CAROUSEL_NEWS_DATES ) as $written ) {
+			foreach ( (array) ( $answer['datas'] ?? array() ) as $written ) {
 				$show = array();
 				foreach ( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos' ) as $key ) {
 					$show[ $key ] = self::clean( $written[ $key ] ?? '' );
@@ -237,6 +237,7 @@ class UF_Carousel_Writer {
 					$dates[] = $show;
 				}
 			}
+			$dates = array_slice( uf_carousel_news_pick_city( $dates ), 0, UF_CAROUSEL_NEWS_DATES );
 		}
 		return array(
 			'headline' => self::clean( $answer['titulo'] ?? '' ),
@@ -717,6 +718,7 @@ Regras gerais:
 - Português do Brasil, texto puro, sem HTML, markdown ou emoji.
 - Use só informações recebidas. Não acrescente fatos, gêneros musicais, comparações nem opiniões. Se um dado não está lá, deixe de fora.
 - O tempo dos textos é o de <hoje>, não o da publicação. Só diga "hoje" ou "amanhã" se a data do show bater com isso, e não anuncie como futuro o que já passou. Se o show já aconteceu, escreva no passado, sem convite nem ingressos.
+- Turnês e notícias com shows em várias cidades: o carrossel é só sobre Florianópolis. Se não houver show lá, só sobre São Paulo. <shows> já vem assim. Todos os textos e a legenda tratam só desse show: diga a cidade no título ou no subtítulo e não liste outras cidades nem datas. Só fale de todas se não houver show em nenhuma das duas.
 - Não escreva "esgotado", "últimos ingressos" ou "ainda dá tempo de comprar" se isso não foi informado. No dia do show, "ainda dá tempo" pode aparecer se houver venda.
 - Tom direto, próximo, de quem é da cena. Evite clichês de divulgação ("imperdível", "não perca", "promete agitar").
 - Corrija erros de português e mantenha a grafia oficial dos nomes de artistas, casas, discos e filmes.
@@ -731,7 +733,7 @@ Regras gerais:
 
 "evento" (título do terceiro card): nome curto do show, festival ou turnê, até 24 caracteres, sem cidade, estado nem data. Com muitas atrações, use o nome do evento ou da atração principal. Exemplos: "Carcasso Fest 4", "Banda de Casinha", "Sugar Kane + Zander". Se a notícia não é sobre um show ou evento com data, deixe vazio.
 
-"datas" (terceiro card): uma por show, na ordem, até oito. Se <shows> foi enviado, copie os dados de lá e mude só o que <novidades> muda. Sem <shows>, tire da notícia, que costuma trazer um "Serviço". Deixe vazio o que não foi informado. Se a notícia não é sobre um show ou evento com data e lugar, devolva uma lista vazia.
+"datas" (terceiro card): uma por show, na ordem, até oito, só da cidade escolhida pela regra acima. Se <shows> foi enviado, copie os dados de lá e mude só o que <novidades> muda. Sem <shows>, tire da notícia, que costuma trazer um "Serviço". Deixe vazio o que não foi informado. Se a notícia não é sobre um show ou evento com data e lugar, devolva uma lista vazia.
 - "data": dia e mês, como "18 de dezembro" ou "1 de março". Acrescente " de 2028", por exemplo, só se for em outro ano e faltarem mais de três meses. Para vários dias seguidos: "15 a 17 de março".
 - "local": nome da casa. "endereco": rua, número e bairro, sem a cidade. "cidade": "Florianópolis – SC".
 - "portas": horário no formato "20h" ou "20h30", só o horário.
