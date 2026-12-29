@@ -5,6 +5,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Changed
+
+- **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
+
+## [Share 1.8.1] - 2026-12-29
+
 ### Added
 
 - **Share**: photos uploaded in the carousel window are deleted by themselves 7 days after the last change to the carousel, by a daily task. Photos picked from the library, used anywhere else on the site or belonging to a post not yet published stay, and so do the texts. New file `includes/carousel-cleanup.php`. Version 1.8.1. (#153)

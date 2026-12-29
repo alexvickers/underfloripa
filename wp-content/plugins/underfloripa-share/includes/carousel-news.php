@@ -130,7 +130,32 @@ function uf_carousel_news_get_tickets( $event_id ) {
 }
 
 /**
- * The story's shows, by date.
+ * The dates that go on the carousel: with several, only the ones in Florianópolis
+ * or, without any there, in São Paulo (Alexandre, 2026-12-29). With neither, all of them.
+ *
+ * @param array[] $dates Dates, each with cidade ("Florianópolis – SC").
+ * @return array[]
+ */
+function uf_carousel_news_pick_city( array $dates ) {
+	foreach ( array( 'florianopolis', 'sao-paulo' ) as $city ) {
+		$found = array_filter(
+			$dates,
+			static function ( $show ) use ( $city ) {
+				$slug = sanitize_title( $show['cidade'] );
+				// São José counts as Florianópolis, as on the agenda.
+				$slug = function_exists( 'uf_get_main_city_slug' ) ? uf_get_main_city_slug( $slug ) : $slug;
+				return 1 === preg_match( '/^' . $city . '(-[a-z]{2})?$/', $slug );
+			}
+		);
+		if ( $found ) {
+			return array_values( $found );
+		}
+	}
+	return $dates;
+}
+
+/**
+ * The story's shows that go on the carousel, by date. See uf_carousel_news_pick_city().
  *
  * @param WP_Post $post Story.
  * @return array[] Each with name, facts (tour and line-up, for Claude), date (Ymd), poster (attachment ID) and
@@ -170,7 +195,7 @@ function uf_carousel_news_get_events( $post ) {
 			return strcmp( $a['date'], $b['date'] );
 		}
 	);
-	return array_slice( $events, 0, UF_CAROUSEL_NEWS_DATES );
+	return array_slice( uf_carousel_news_pick_city( $events ), 0, UF_CAROUSEL_NEWS_DATES );
 }
 
 /**

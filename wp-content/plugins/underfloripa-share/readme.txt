@@ -1,7 +1,7 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.8.1
+Stable tag: 1.8.2
 License: GPL-2.0-or-later
 
 Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram das colunas Singles Singulares e Indispensáveis, das resenhas de discos, das entrevistas e das notícias.
@@ -43,5 +43,6 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 == Carrossel das notícias ==
 * Nos posts de Shows, Música, Cinema, TV, Literatura e Arte e exposições, o painel monta três cards: abertura, texto com o cartaz e o serviço do show.
 * Local, data, portas e ingressos vêm do bloco "Detalhes do evento". Sem o bloco, o Claude tira do texto: confira.
+* Em posts com vários shows, entra só o de Florianópolis. Se não houver, só o de São Paulo. Sem nenhum dos dois, entram todos.
 * Mudou algo depois do post? Escreva em "O que mudou desde o post?" antes de clicar em "Escrever textos com o Claude".
 * Os textos são escritos para publicar no mesmo dia ("é hoje", "amanhã"). Se for postar em outro dia, diga isso no mesmo campo.

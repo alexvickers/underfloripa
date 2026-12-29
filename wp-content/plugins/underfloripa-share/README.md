@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.8.1
+- **Version:** 1.8.2
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -73,7 +73,7 @@ Four slides: the cover, two of the interviewee's lines with a photo each, and "Q
 
 Three slides, for the posts in the news categories, most of them about shows: the cover, a text with the poster, and the show's details.
 
-- **Show's details**: from the events in the post's "Detalhes do evento" block (`uf_carousel_news_get_events()`, which needs the events plugin): venue, address, city, date, doors and "Ingressos via Meaple", from the ticket link's domain. Several events get one line each, up to eight. Past shows lose the tickets. Posts without the block get the details that Claude finds in the text, so check them. News without a show gets "Quer saber mais?" and a short text instead.
+- **Show's details**: from the events in the post's "Detalhes do evento" block (`uf_carousel_news_get_events()`, which needs the events plugin): venue, address, city, date, doors and "Ingressos via Meaple", from the ticket link's domain. With several events, only the ones in Florianópolis go on the carousel or, without any there, the ones in São Paulo (decided by Alexandre, 2026-12-29; `uf_carousel_news_pick_city()`); São José counts as Florianópolis, as on the agenda. The texts and the caption follow the same rule. With neither city, all of them stay. When more than one is left, each gets one line, up to eight. Past shows lose the tickets. Posts without the block get the details that Claude finds in the text, so check them. News without a show gets "Quer saber mais?" and a short text instead.
 - **O que mudou desde o post?** is optional: a replaced band, a new time, sold-out tickets. Claude uses it instead of what the post says, also in the show's details. It is saved with the carousel.
 - **"Hoje" and "amanhã"**: Claude gets today's date and how far away each show is, and writes for posting on the same day. To post on another day, say so in that field, and write the texts again if the day changes.
 - **Photos**: the featured image on the cover, in black and white. The polaroid keeps its colours and takes the event's featured image, else the first other image of the post, else the featured image again (the window says so).
