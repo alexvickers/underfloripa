@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.8.0
+- **Version:** 1.8.1
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -85,6 +85,12 @@ Changes are saved by themselves in the post meta `_uf_carousel`. **Recomeçar a 
 
 The slides are drawn in the browser (`assets/carousel-render.js`), so the host needs no image library. Text shrinks to fit, and the window says when it still doesn't.
 
+### Cleaning up uploaded photos
+
+Photos uploaded in the carousel window are marked (attachment meta `_uf_carousel_upload`, with the time). A daily WP-Cron task (`uf_carousel_delete_old_uploads`) deletes them for good 7 days (`UF_CAROUSEL_UPLOAD_DAYS`) after the last change to a carousel that has them. The texts stay saved.
+
+It keeps photos picked from the library, photos that something else uses (a post's text, featured image or fields, a category, a user, a widget; `uf_carousel_is_upload_used()`) and photos of posts that aren't published yet. Photos uploaded before 1.8.1 have no mark, so they stay.
+
 ### Art and headline font
 
 The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis, and `interview-cover.webp`, `interview-quote-a.webp`, `interview-quote-b.webp`, `interview-closing.webp` (1080×1350) and `frame.webp` (the tall frame, transparent) for interviews, and `news-cover.webp` (transparent below the torn paper), `news-text.webp` and `news-details.webp` (1080×1350) for the news; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
@@ -96,7 +102,7 @@ Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 inst
 - `underfloripa-share.php`: bootstrap.
 - `includes/message.php`: WhatsApp message and link. `includes/admin.php`: REST field `uf_whatsapp_share` for editors, editor assets, row action. `includes/preview-image.php`: preview image.
 - `includes/carousel.php`: carousel types, reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for administrators only) and editor assets.
-- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes). `includes/carousel-interview.php`: the same for interviews (interviewee, photos, quotes). `includes/carousel-news.php`: the same for the news (shows, dates, photos).
+- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes). `includes/carousel-interview.php`: the same for interviews (interviewee, photos, quotes). `includes/carousel-news.php`: the same for the news (shows, dates, photos). `includes/carousel-cleanup.php`: deletes old uploads.
 - `includes/class-uf-carousel-writer.php`: the request to Claude.
 - `assets/editor.js`, `assets/editor.css`: WhatsApp panels. `assets/carousel-editor.js`, `assets/carousel-editor.css`: carousel window. `assets/carousel-render.js`: draws the slides. All plain JS.
 - `includes/i18n.php` and `languages/`: admin texts in Portuguese and English.

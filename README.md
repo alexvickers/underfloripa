@@ -9,7 +9,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.2 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.0 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
-| [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.8.0 |
+| [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.8.1 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -118,7 +118,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-28):** theme 1.29.2, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.7.0 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-29):** theme 1.29.2, Events 1.14.0, Revisor 1.5.0, Compartilhar Under Floripa 1.8.0 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
