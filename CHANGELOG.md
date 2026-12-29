@@ -7,6 +7,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
+- **Share**: Instagram carousel for the news (Shows, Música, Cinema, TV, Literatura and Arte e exposições), in the same **Montar carrossel** window: cover over a black and white photo, text with the show's poster, and the show's details. Venue, address, date, doors and tickets come from the "Detalhes do evento" block, or from the text when the post has none. A new field, "O que mudou desde o post?", takes last-minute changes that Claude uses instead of what the post says. New file `includes/carousel-news.php`. The three new art files are not in the repository. Version 1.8.0. (#152)
+
+## [Share 1.7.0] - 2026-12-28
+
+### Added
+
 - **Share**: Instagram carousel for interviews, in the same **Montar carrossel** window: cover, two of the interviewee's lines with a photo each, and "Quer saber mais?". Name, headline and photos come from the post; Claude picks the lines and writes the texts and the caption, and the window warns if a line isn't in the interview word for word. New file `includes/carousel-interview.php`. The five new art files are not in the repository. Version 1.7.0. (#151)
 
 ## [Share 1.6.0] - 2026-12-28

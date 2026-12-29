@@ -44,6 +44,11 @@
 		{ art: 'interview-quote-a', photo: [ 822, 792, -3.7, 1.05, 'tall' ] },
 		{ art: 'interview-quote-b', photo: [ 814, 761, -2.6, 1, 'tall' ] }
 	];
+	// Photo at the bottom of the news cover, under the torn paper, and the polaroid of the text, partly off the slide.
+	var WIDE_W = 1080;
+	var WIDE_H = 605;
+	var NEWS_COVER = [ 540, 1047.5, 0, 1, 'wide' ];
+	var NEWS_POSTER = [ 312, 1086, 2.1, 1.48 ];
 	var NUMBERS = [ '', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez' ];
 
 	// Art files each carousel needs.
@@ -51,7 +56,8 @@
 		singles: [ 'cover', 'single', 'closing', 'polaroid', 'underline' ],
 		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid' ],
 		picks: [ 'picks-cover', 'picks-disc', 'picks-closing', 'polaroid', 'underline' ],
-		interview: [ 'interview-cover', 'interview-quote-a', 'interview-quote-b', 'interview-closing', 'frame' ]
+		interview: [ 'interview-cover', 'interview-quote-a', 'interview-quote-b', 'interview-closing', 'frame' ],
+		news: [ 'news-cover', 'news-text', 'news-details', 'polaroid' ]
 	};
 
 	// Fixed labels of each art file: text, centre, baseline and size.
@@ -66,6 +72,8 @@
 		'interview-quote-a': [ [ 'Entrevista', 253, 176, 59 ] ],
 		'interview-quote-b': [ [ 'Entrevista', 253, 176, 59 ] ],
 		'interview-closing': [ [ 'Quer saber mais?', 540, 293, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ],
+		'news-cover': [ [ 'Notícias', 540, 140, 59 ] ],
+		'news-details': [ [ 'Link na bio!', 570, 1009, 85 ] ],
 		'review-closing': [ [ 'Para quem curte:', 540, 172, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ]
 	};
 
@@ -229,8 +237,11 @@
 		return c;
 	}
 
-	/** Size of the photo in a frame, which is a polaroid unless its place says 'tall'. */
+	/** Size of the photo in a frame, which is a polaroid unless its place says 'tall' or, without a frame, 'wide'. */
 	function photoSize( place ) {
+		if ( 'wide' === place[ 4 ] ) {
+			return [ WIDE_W, WIDE_H ];
+		}
 		return 'tall' === place[ 4 ] ? [ TALL_PHOTO_W, TALL_PHOTO_H ] : [ PHOTO_W, PHOTO_H ];
 	}
 
@@ -273,6 +284,11 @@
 			ctx.fillRect( -size[ 0 ] / 2, -size[ 1 ] / 2, size[ 0 ], size[ 1 ] );
 		}
 		ctx.restore();
+		if ( 'wide' === place[ 4 ] ) {
+			// No frame: the slide's art goes over the photo.
+			ctx.restore();
+			return;
+		}
 		if ( 'tall' === place[ 4 ] ) {
 			ctx.drawImage( assets.frame, -assets.frame.naturalWidth / 2, -540 );
 		} else {
@@ -438,18 +454,28 @@
 		ctx.drawImage( assets[ 'review-text' ], 0, 0, WIDTH, HEIGHT );
 		framed( ctx, REVIEW_BANDS.band, slide.band, true );
 		framed( ctx, REVIEW_BANDS.band2, slide.band2, true );
+		drawHeadlineAndText( ctx, slide, 146, 228, 650, problems );
+		return problems;
+	}
 
+	/**
+	 * Headline on the pink line at the top, and the text above the photos.
+	 *
+	 * @param {number}   middle   Middle of the headline's letters.
+	 * @param {number}   top      Top of the space for the text.
+	 * @param {number}   bottom   End of it.
+	 * @param {string[]} problems Gets the fields whose text does not fit.
+	 */
+	function drawHeadlineAndText( ctx, slide, middle, top, bottom, problems ) {
 		var max = 60;
 		var title = String( slide.headline || '' ).toLocaleUpperCase( 'pt-BR' );
 		var fit = fitText( ctx, headlineFont, title, 850, max, Math.round( max * 0.6 ), 1 );
 		if ( ! fit.fits ) {
 			problems.push( 'headline' );
 		}
-		headline( ctx, fit.lines.join( ' ' ), 540, 146 + fit.size * 0.43, fit.size );
+		headline( ctx, fit.lines.join( ' ' ), 540, middle + fit.size * 0.43, fit.size );
 
-		// Text: as large as the space above the photos allows, in the middle of it when short.
-		var top = 228;
-		var bottom = 650;
+		// Text: as large as the space allows, in the middle of it when short.
 		var size = 46;
 		var lines;
 		var lineHeight;
@@ -467,7 +493,6 @@
 			problems.push( 'text' );
 		}
 		bodyLines( ctx, { size: size, lines: lines }, 540, top + Math.max( 0, spare ) / 2 + size * 0.95, lineHeight );
-		return problems;
 	}
 
 	function drawReviewClosing( ctx, slide ) {
@@ -731,6 +756,102 @@
 		return fit.fits ? [] : [ 'closing' ];
 	}
 
+	function drawNewsCover( ctx, slide ) {
+		var problems = [];
+		// The art is transparent below the torn paper.
+		framed( ctx, NEWS_COVER, slide.photo, true );
+		ctx.drawImage( assets[ 'news-cover' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'news-cover' );
+
+		var title = String( slide.headline || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, title, 930, 76, 56, 2 );
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, headlineFont, title, 930, 56, 40, 2 );
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'headline' );
+		}
+		fit.lines.forEach( function ( line, i ) {
+			// The first line is on the pink stroke. The second one stays clear of it, with its accents.
+			headline( ctx, line, 540, 0 === i ? 270 : 304 + fit.size * 0.88 + ( i - 1 ) * fit.size * 1.2, fit.size );
+		} );
+
+		var top = fit.lines.length > 1 ? 412 : 340;
+		var text = fitText( ctx, bodyFont, slide.intro, 880, 45, 40, 3 );
+		if ( ! text.fits ) {
+			text = fitText( ctx, bodyFont, slide.intro, 880, 40, 34, 5 );
+		}
+		var lineHeight = Math.round( text.size * 1.26 );
+		if ( ! text.fits ) {
+			problems.push( 'intro' );
+		}
+		// In the middle of the space above the arrow.
+		bodyLines( ctx, text, 543, ( top + 640 ) / 2 + text.size * 0.3 - ( text.lines.length - 1 ) * lineHeight / 2, lineHeight );
+		return problems;
+	}
+
+	function drawNewsText( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'news-text' ], 0, 0, WIDTH, HEIGHT );
+		framed( ctx, NEWS_POSTER, slide.photo, false );
+		drawHeadlineAndText( ctx, slide, 121, 198, 652, problems );
+		return problems;
+	}
+
+	function drawNewsDetails( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'news-details' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'news-details' );
+
+		var name = String( slide.event || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, name, 580, 76, 40, 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'event' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 545, 155 + fit.size * 0.43, fit.size );
+
+		// Groups of lines with a gap between them, as large as the space allows.
+		var groups = String( slide.details || '' ).split( /\n\s*\n/ );
+		var top = 238;
+		var bottom = 686;
+		var size = 46;
+		var lines;
+		var step;
+		var height;
+		var count;
+		function wrapped( group ) {
+			return wrap( ctx, group, 880 );
+		}
+		function addLines( sum, group ) {
+			return sum + group.length;
+		}
+		// Dates and addresses keep their own lines, down to a point. Running text breaks anywhere.
+		ctx.font = bodyFont( 36 );
+		var isList = widest( ctx, String( slide.details || '' ).split( '\n' ) ) <= 880;
+		var typed = groups.map( function ( group ) { return group.split( '\n' ); } ).reduce( addLines, 0 );
+		for ( ;; ) {
+			ctx.font = bodyFont( size );
+			step = Math.round( size * 1.18 );
+			lines = groups.map( wrapped );
+			count = lines.reduce( addLines, 0 );
+			height = ( count + ( groups.length - 1 ) * 0.8 ) * step;
+			if ( size <= 30 || ( height <= bottom - top && ( ! isList || size <= 36 || count <= typed ) ) ) {
+				break;
+			}
+			size -= 1;
+		}
+		if ( height > bottom - top + 1 || widest( ctx, [].concat.apply( [], lines ) ) > 900 ) {
+			problems.push( 'details' );
+		}
+		var y = top + Math.max( 0, bottom - top - height ) / 2 + size * 0.8;
+		lines.forEach( function ( group ) {
+			bodyLines( ctx, { size: size, lines: group }, 555, y, step );
+			y += ( group.length + 0.8 ) * step;
+		} );
+		bodyLines( ctx, { size: 59, lines: [ 'Leia a matéria completa em', 'UnderFloripa.com.br' ] }, 555, 776, 64 );
+		return problems;
+	}
+
 	/** Where each photo of a slide goes. */
 	function frames( slide, index ) {
 		if ( 'single' === slide.type ) {
@@ -744,7 +865,9 @@
 			'review-text': REVIEW_BANDS,
 			'picks-cover': { photo: PICKS_GUEST },
 			'picks-disc': { cover: PICKS_DISC },
-			'interview-cover': { photo: INTERVIEW_COVER }
+			'interview-cover': { photo: INTERVIEW_COVER },
+			'news-cover': { photo: NEWS_COVER },
+			'news-text': { photo: NEWS_POSTER }
 		}[ slide.type ] || {};
 	}
 
@@ -752,7 +875,7 @@
 	 * Draws one slide. load() must have finished.
 	 *
 	 * @param {HTMLCanvasElement} canvas Canvas; its size is set here.
-	 * @param {Object}            slide  type (cover, single, closing, or one with review-, picks- or interview- in front), plus its texts and photos.
+	 * @param {Object}            slide  type (cover, single, closing, or one with review-, picks-, interview- or news- in front), plus its texts and photos.
 	 * @param {number}            index  Position among the singles or the interview's lines, for the frames' tilt.
 	 * @return {string[]} Fields whose text does not fit.
 	 */
@@ -797,6 +920,15 @@
 		if ( 'interview-closing' === slide.type ) {
 			return drawInterviewClosing( ctx, slide );
 		}
+		if ( 'news-cover' === slide.type ) {
+			return drawNewsCover( ctx, slide );
+		}
+		if ( 'news-text' === slide.type ) {
+			return drawNewsText( ctx, slide );
+		}
+		if ( 'news-details' === slide.type ) {
+			return drawNewsDetails( ctx, slide );
+		}
 		ctx.drawImage( assets.closing, 0, 0, WIDTH, HEIGHT );
 		labels( ctx, 'closing' );
 		return [];
@@ -808,8 +940,8 @@
 		var found = '';
 		Object.keys( layout ).forEach( function ( name ) {
 			var scale = layout[ name ][ 3 ] || 1;
-			var tall = 'tall' === layout[ name ][ 4 ];
-			if ( Math.abs( x - layout[ name ][ 0 ] ) <= scale * ( tall ? TALL_W : FRAME_W ) / 2 && Math.abs( y - layout[ name ][ 1 ] ) <= scale * ( tall ? TALL_H : FRAME_H ) / 2 ) {
+			var size = { tall: [ TALL_W, TALL_H ], wide: [ WIDE_W, WIDE_H ] }[ layout[ name ][ 4 ] ] || [ FRAME_W, FRAME_H ];
+			if ( Math.abs( x - layout[ name ][ 0 ] ) <= scale * size[ 0 ] / 2 && Math.abs( y - layout[ name ][ 1 ] ) <= scale * size[ 1 ] / 2 ) {
 				found = name;
 			}
 		} );

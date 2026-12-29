@@ -55,6 +55,11 @@
 	gap: 14px;
 }
 
+.uf-carousel__intro {
+	border-bottom: 1px solid #ddd;
+	padding: 16px 0;
+}
+
 .uf-carousel__fields h3 {
 	font-size: 15px;
 	margin: 0;
