@@ -114,6 +114,7 @@ return [
 		'Assuntos da conversa' => 'What the conversation covers',
 		'Arraste a foto no card para ajustar o enquadramento. Ela fica em preto e branco sozinha. O quadro é alto e estreito: fotos em pé funcionam melhor.' => 'Drag the photo on the slide to adjust its framing. It turns black and white by itself. The frame is tall and narrow: portrait photos work best.',
 		'Monta os cards da notícia com os textos, as fotos e o serviço do show.' => 'Builds the story\'s slides with the texts, photos and show details.',
+		'Fotos enviadas por esta janela são apagadas %d dias depois da última alteração no carrossel, se nada mais no site usar. Baixe as imagens antes.' => 'Photos uploaded in this window are deleted %d days after the last change to the carousel, unless something else on the site uses them. Download the images first.',
 		'Carrossel da notícia' => 'News carousel',
 		'O que mudou desde o post? (opcional)' => 'What changed since the post? (optional)',
 		'Troca de banda, novo horário, ingressos esgotados. O Claude usa isto no lugar do que está no post. Ele escreve para publicar hoje: se for outro dia, diga aqui.' => 'A replaced band, a new time, sold-out tickets. Claude uses this instead of what the post says. It writes for posting today: if it\'s another day, say so here.',

@@ -1,7 +1,7 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.8.0
+Stable tag: 1.8.1
 License: GPL-2.0-or-later
 
 Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram das colunas Singles Singulares e Indispensáveis, das resenhas de discos, das entrevistas e das notícias.
@@ -23,6 +23,7 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * As capas vêm do player. Escolha a foto de cada banda e arraste no card para enquadrar.
 * "Baixar imagens" salva os cards prontos. "Copiar legenda" copia o texto do post.
 * Os textos usam a chave da API do plugin Revisor Under Floripa.
+* Fotos enviadas pela janela do carrossel são apagadas 7 dias depois da última alteração nele, se nada mais no site usar. Fotos escolhidas da biblioteca ficam. Os textos ficam salvos.
 
 == Carrossel das resenhas ==
 * Nos posts da categoria Resenhas, o mesmo painel monta três cards: capa, texto com duas fotos da banda e "Para quem curte".

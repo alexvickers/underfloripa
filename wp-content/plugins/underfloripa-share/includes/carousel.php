@@ -462,7 +462,9 @@ function uf_carousel_register_routes() {
 					if ( is_wp_error( $post ) ) {
 						return $post;
 					}
-					update_post_meta( $post->ID, UF_CAROUSEL_META, wp_slash( uf_carousel_clean( (array) $request['carousel'], uf_carousel_get_type( $post ) ) ) );
+					$carousel = uf_carousel_clean( (array) $request['carousel'], uf_carousel_get_type( $post ) );
+					update_post_meta( $post->ID, UF_CAROUSEL_META, wp_slash( $carousel ) );
+					uf_carousel_renew_uploads( $carousel, $post->ID );
 					return array( 'saved' => true );
 				},
 			),
@@ -553,6 +555,7 @@ function uf_carousel_enqueue_editor_assets() {
 				'headlineExt' => uf_carousel_get_file_url( 'fonts/anton-latin-ext-400-normal.woff2' ),
 			),
 			'aiProblem' => UF_Carousel_Writer::setup_problem(),
+			'keepDays'  => UF_CAROUSEL_UPLOAD_DAYS,
 		)
 	);
 }

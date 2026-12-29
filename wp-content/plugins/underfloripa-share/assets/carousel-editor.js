@@ -285,6 +285,10 @@
 				multiple: false,
 				button: { text: t( 'Usar esta imagem' ) }
 			} );
+			// Marks what is uploaded here, so that the site deletes it later (includes/carousel-cleanup.php).
+			frame.on( 'uploader:ready', function () {
+				frame.uploader.uploader.param( 'uf_carousel', wp.data.select( 'core/editor' ).getCurrentPostId() );
+			} );
 			frame.on( 'select', function () {
 				var file = frame.state().get( 'selection' ).first().toJSON();
 				var size = ( file.sizes && file.sizes.large ) || file;
@@ -1057,6 +1061,7 @@
 				missing ? el( 'span', { className: 'uf-carousel__note' }, wp.i18n.sprintf( isPicks ? t( 'Discos com texto ou capa faltando: %d' ) : t( 'Singles com texto ou foto faltando: %d' ), missing ) ) : null
 			),
 			config.aiProblem ? el( 'p', { className: 'uf-carousel__note' }, config.aiProblem ) : null,
+			el( 'p', { className: 'uf-carousel__note' }, wp.i18n.sprintf( t( 'Fotos enviadas por esta janela são apagadas %d dias depois da última alteração no carrossel, se nada mais no site usar. Baixe as imagens antes.' ), config.keepDays ) ),
 			notice ? el( C.Notice, { status: notice.status, onRemove: function () { setNotice( null ); } }, notice.text ) : null,
 			isReview ? reviewSlides() : null,
 			isPicks ? picksSlides() : null,
