@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 - **Share**: photos uploaded in the carousel window are deleted by themselves 7 days after the last change to the carousel, by a daily task. Photos picked from the library, used anywhere else on the site or belonging to a post not yet published stay, and so do the texts. New file `includes/carousel-cleanup.php`. Version 1.8.1. (#153)
 
+### Changed
+
+- **Events**: the importer reads age ratings that list ages with and without a guardian ("de 05 a 15 anos acompanhados, de 16 a 17 anos desacompanhados") as the youngest age allowed in alone, here "16 Anos". Applies to links and pasted text. Version 1.14.1. (#154)
+
 ## [Share 1.8.0] - 2026-12-29
 
 ### Added
