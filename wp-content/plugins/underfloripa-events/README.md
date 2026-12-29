@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.14.1 (see [Version history](#version-history))
+- **Version:** 1.14.2 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -147,7 +147,7 @@ Field groups live in `acf-json/` and load automatically. Change them in the Word
 
 `is_festival`, `show_opening` and `show_tour` show the Line-up, Opening acts and Tour fields in the editor. The front end shows those fields whenever they are filled in.
 
-Site conventions: titles are "Band + Band (RS)", or the festival name with the acts in Line-up.
+Site conventions: titles are "Band + Band", or the festival name with the acts in Line-up. Band names never carry their state ("(RS)"); in Line-up, foreign acts keep their country ("Hirax (EUA)").
 
 ## Files
 
