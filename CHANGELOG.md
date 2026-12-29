@@ -11,6 +11,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
+- **Events**: the importer no longer adds the state after band names ("Gorila Muy Loco (RS)"), in the title, line-up or opening acts. Foreign acts keep their country in the line-up. Version 1.14.2. (#155)
+
+## [Events 1.14.1] - 2026-12-29
+
+### Changed
+
 - **Events**: the importer reads age ratings that list ages with and without a guardian ("de 05 a 15 anos acompanhados, de 16 a 17 anos desacompanhados") as the youngest age allowed in alone, here "16 Anos". Applies to links and pasted text. Version 1.14.1. (#154)
 
 ## [Share 1.8.0] - 2026-12-29
