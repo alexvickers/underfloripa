@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.14.0 (see [Version history](#version-history))
+- **Version:** 1.14.1 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -88,6 +88,7 @@ The **Importar evento** box on the Add Event screen creates **draft** events wit
 - **Link** mode: paste a ticket page link. WordPress fetches the page, Claude reads it, and the plugin saves a draft with the title, line-up, date, doors time, age rating, ticket link, venue, city and the event's own cover image as the featured image. A link that was already imported gets an error naming the existing event.
 - **Texto colado** mode: paste an announcement, such as a press release's "Serviço". Claude creates one draft per event in the text (a tour in two cities gives two drafts). Fields given as "a confirmar" stay blank, a ticket site given as a bare domain becomes the ticket link, and no image is imported. An event with the same title and date as an existing one is skipped.
 - Venues are matched by name or address (one address can host several venue names). When none matches, a new venue is created for the editor to check.
+- When the age rating lists ages with and without a guardian ("de 05 a 15 anos acompanhados, de 16 a 17 anos desacompanhados"), the rating is the youngest age allowed in alone: "16 Anos".
 - The importer ticks Festival, Abertura or Turnê when it fills Line-up, Opening acts or Tour, so those fields show in the editor.
 
 **Supported sites** (event data in the page HTML): Pensa no Evento, Meaple, Clube do Ingresso, Fastix, Blumie, Uhuu, Minha Entrada, Ticket360, Bilheteria Digital, Sympla, Cheers.
