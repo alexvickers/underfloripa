@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
+- **Theme**: the first Destaque's photo, the home page's main image on phones, is announced at the top of the page (`uf_preload_lead_destaque()` in `inc/trending.php`), so it no longer waits behind the styles and Google's scripts. Version 1.29.8. (#163)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
 
 ## [Theme 1.29.7] - 2026-12-31

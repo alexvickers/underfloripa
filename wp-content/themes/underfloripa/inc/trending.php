@@ -435,16 +435,15 @@ function uf_home_section_query($args, $count)
 }
 
 /**
- * Print a preload that gives a home page image high priority on wide screens
- * only. The same HTML goes to every device (pages are cached), and on phones
- * these images must not compete with the first Destaque.
+ * Print a high-priority preload for an image.
  *
  * @param int          $image_id Attachment ID.
  * @param string|int[] $size     The size the <img> uses.
  * @param string       $sizes    The sizes attribute the <img> uses. Both must match
  *                               the <img>, or the browser downloads two files.
+ * @param string       $media    Media query, or '' for every screen.
  */
-function uf_the_wide_screen_preload($image_id, $size, $sizes)
+function uf_the_image_preload($image_id, $size, $sizes, $media = '')
 {
 	$src = wp_get_attachment_image_url($image_id, $size);
 	if (! $src) {
@@ -454,11 +453,62 @@ function uf_the_wide_screen_preload($image_id, $size, $sizes)
 	$srcset = wp_get_attachment_image_srcset($image_id, $size);
 
 	printf(
-		'<link rel="preload" as="image" fetchpriority="high" media="(min-width: 1025px)" href="%s"%s>',
+		'<link rel="preload" as="image" fetchpriority="high"%s href="%s"%s>',
+		$media ? sprintf(' media="%s"', esc_attr($media)) : '',
 		esc_url($src),
 		$srcset ? sprintf(' imagesrcset="%s" imagesizes="%s"', esc_attr($srcset), esc_attr($sizes)) : ''
 	);
 }
+
+/**
+ * Give a home page image high priority on wide screens only. The same HTML
+ * goes to every device (pages are cached), and on phones these images must not
+ * compete with the first Destaque.
+ *
+ * @param int          $image_id Attachment ID.
+ * @param string|int[] $size     The size the <img> uses.
+ * @param string       $sizes    The sizes attribute the <img> uses.
+ */
+function uf_the_wide_screen_preload($image_id, $size, $sizes)
+{
+	uf_the_image_preload($image_id, $size, $sizes, '(min-width: 1025px)');
+}
+
+/**
+ * The sizes attribute of a Destaque's image: the real card widths
+ * (sass/sections/_destaques.scss).
+ *
+ * @param bool $is_lead Whether it is the first Destaque, full width on phones.
+ */
+function uf_get_destaque_sizes($is_lead)
+{
+	return sprintf(
+		'(max-width: 640px) %s, (max-width: 768px) 50vw, (max-width: 1350px) 19vw, 250px',
+		$is_lead ? '100vw' : '72vw'
+	);
+}
+
+/**
+ * Preload the first Destaque's image, the home page's main image on phones, at
+ * the top of the <head>. The <img> comes after all the CSS printed in the page
+ * and Google's scripts, so without this the image waits in line behind them.
+ */
+function uf_preload_lead_destaque()
+{
+	if (! is_front_page()) {
+		return;
+	}
+
+	foreach (uf_get_destaques_ids() as $post_id) {
+		// The section skips posts unpublished since the list was cached.
+		if ('publish' === get_post_status($post_id)) {
+			uf_the_image_preload((int) get_post_thumbnail_id($post_id), [320, 180], uf_get_destaque_sizes(true));
+			echo "\n";
+			return;
+		}
+	}
+}
+add_action('wp_head', 'uf_preload_lead_destaque', 1);
 
 /**
  * The "Últimas Publicações" widget is for internal pages only: the home page
