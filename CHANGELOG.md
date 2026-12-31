@@ -7,7 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
-- **Theme**: Google's ad code no longer loads while a page opens. Site Kit's copy of the AdSense library is left out of the top of the page (`googlesitekit_adsense_tag_blocked`), and `assets/js/lazy-ads.js` loads it for the first ad that comes near the screen, after the reader scrolls, touches, moves the mouse or presses a key. Version 1.29.9. (#NNN)
+- **Theme**: Google's ad code no longer loads while a page opens. Site Kit's copy of the AdSense library is left out of the top of the page (`googlesitekit_adsense_tag_blocked`), and `assets/js/lazy-ads.js` loads it for the first ad that comes near the screen, after the reader scrolls, touches, moves the mouse or presses a key. Version 1.29.9. (#164)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
 
 ## [Theme 1.29.8] - 2026-12-31
