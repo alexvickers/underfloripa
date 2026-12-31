@@ -159,7 +159,7 @@ function uf_carousel_news_pick_city( array $dates ) {
  *
  * @param WP_Post $post Story.
  * @return array[] Each with name, facts (tour and line-up, for Claude), date (Ymd), poster (attachment ID) and
- *                 the texts data, local, endereco, cidade, portas and ingressos.
+ *                 the texts data, local, endereco, cidade, portas, ingressos and com (who else plays).
  */
 function uf_carousel_news_get_events( $post ) {
 	$events = array();
@@ -187,6 +187,7 @@ function uf_carousel_news_get_events( $post ) {
 			'cidade'    => $venue && function_exists( 'uf_get_venue_city_name' ) ? uf_share_plain_text( uf_get_venue_city_name( $venue ) ) : '',
 			'portas'    => function_exists( 'uf_format_doors_time' ) ? uf_format_doors_time( get_post_meta( $id, 'doors_time', true ) ) : '',
 			'ingressos' => uf_carousel_news_get_tickets( $id ),
+			'com'       => uf_share_plain_text( (string) get_post_meta( $id, 'opening_acts', true ) ),
 		);
 	}
 	usort(

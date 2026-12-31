@@ -2,7 +2,7 @@
 
 Ready-to-post material for social networks, made from the post in the WordPress editor of [underfloripa.com.br](https://underfloripa.com.br).
 
-- **Version:** 1.8.2
+- **Version:** 1.9.0
 - **Path:** `wp-content/plugins/underfloripa-share`
 - **Text domain:** `underfloripa-share`. Admin texts are Portuguese, or English for users whose WordPress profile language is English.
 - **Requires:** PHP 8.1+ and WordPress 6.5+. The carousel's texts also need the Revisor Under Floripa plugin (API key, model and SDK).
@@ -24,11 +24,11 @@ WhatsApp has no official API for posting to groups, communities or channels, and
 
 **Administrators only**, because the texts use the paid Claude key: nobody else sees the panel, and its REST routes refuse them (`uf_carousel_user_can()`).
 
-Posts in the `singles-singulares`, `resenhas`, `indispensaveis`, `entrevistas`, `shows`, `musica`, `cinema`, `tv`, `literatura` and `arte-exposicoes` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in several of them gets the first one in this order.
+Posts in the `singles-singulares`, `resenhas`, `indispensaveis`, `entrevistas`, `voce-precisa-conhecer`, `shows`, `musica`, `cinema`, `tv`, `literatura` and `arte-exposicoes` categories have a **Carrossel do Instagram** panel, in the post sidebar and right after publishing. **Montar carrossel** opens a window with every slide. The category decides the type (`uf_carousel_get_types()`); a post in several of them gets the first one in this order.
 
 In every type:
 
-- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. For Indispensáveis: #DiscosIndispensáveis, three that Claude picks (the guest's band first) and #IlhaDeserta, as in Alexandre's own posts. For an interview: the interviewee and four that Claude picks, also as in Alexandre's posts. For the news: #UnderFloripa first and four that Claude picks. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
+- **Texts**: **Escrever textos com o Claude** writes the slides' texts and the caption from the saved post. Everything can be edited. Captions always end with five hashtags, put together in code (`UF_Carousel_Writer::caption()`): for a column, #SinglesSingulares and three that Claude picks; for a review, the artist, the album and two that Claude picks; then #UnderFloripa. For Indispensáveis: #DiscosIndispensáveis, three that Claude picks (the guest's band first) and #IlhaDeserta, as in Alexandre's own posts. For an interview: the interviewee and four that Claude picks, also as in Alexandre's posts. For the news: #UnderFloripa first and four that Claude picks. For Você Precisa Conhecer: the artist, three that Claude picks (the album first) and #UnderFloripa. The prompts (in Portuguese on purpose) are in `includes/class-uf-carousel-writer.php`.
 - **Photos**: from the media library. Drag a photo on the slide to frame it, or zoom. Band photos turn black and white automatically.
 - **Baixar imagens** downloads the slides as 1080×1350 JPEGs; phones open the share sheet instead, to save them to the gallery. **Copiar legenda** copies the caption.
 
@@ -79,6 +79,17 @@ Three slides, for the posts in the news categories, most of them about shows: th
 - **Photos**: the featured image on the cover, in black and white. The polaroid keeps its colours and takes the event's featured image, else the first other image of the post, else the featured image again (the window says so).
 - **Caption**: Claude writes the text and the farewell in the structure and tone of Alexandre's own posts. Between them go the details with emojis (📅 📌 🕗 🎟️), put together in code (`uf_carousel_news_format_caption_details()`), with "(HOJE)" on the day. Swap in the @ by hand.
 
+### Você Precisa Conhecer
+
+Four slides: the cover with two photos, the artist and where they are from; who they are, with an album cover; a second text with a tall photo; and the show's details.
+
+- **Artist and place** come from the post's title, "Chapterhouse (Reading, UK)". With another kind of title, such as a list of bands, Claude suggests them.
+- **With a show coming**, the third slide is about it and the last one has the date, venue, city, who else plays and the tickets, from the "Detalhes do evento" block, with the same city rule as the news. Without the block, Claude takes them from the text, so check them.
+- **Without one**, or when the block's shows are over, the third slide has more about the artist and the last one "Quer saber mais?" with a short text. The column stays online for years, so Claude is told which shows have passed and leaves them out.
+- **O que mudou desde o post?** works as in the news.
+- **Photos**: the featured image on the left of the cover, and the post's other images on the right and in the tall frame. Most columns have only the featured image, so the other two are chosen by hand. The album cover comes from the post's first Spotify album or track, else its first YouTube video; without a player it is chosen by hand too.
+- **Caption**: "Você precisa conhecer: Artist.", two or three paragraphs in the structure and tone of Alexandre's own post, and the fixed invitation to read it on the site (`UF_Carousel_Writer::discover_caption()`).
+
 ### Saving and drawing
 
 Changes are saved by themselves in the post meta `_uf_carousel`. **Recomeçar a partir do post** reads the post again and starts over.
@@ -93,7 +104,7 @@ It keeps photos picked from the library, photos that something else uses (a post
 
 ### Art and headline font
 
-The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis, and `interview-cover.webp`, `interview-quote-a.webp`, `interview-quote-b.webp`, `interview-closing.webp` (1080×1350) and `frame.webp` (the tall frame, transparent) for interviews, and `news-cover.webp` (transparent below the torn paper), `news-text.webp` and `news-details.webp` (1080×1350) for the news; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
+The slides' art comes from Alexandre's Canva designs and is **not in this public repository** (`assets/carousel/art/` is in `.gitignore`). Without it the panel says that the images are missing. The folder needs `cover.webp`, `single.webp`, `closing.webp` (1080×1350), `polaroid.webp` and `underline.webp`, plus `review-cover.webp`, `review-text.webp` and `review-closing.webp` (1080×1350) for album reviews, and `picks-cover.webp`, `picks-disc.webp` and `picks-closing.webp` (1080×1350, the last one transparent, to go over the guest's photo) for Indispensáveis, and `interview-cover.webp`, `interview-quote-a.webp`, `interview-quote-b.webp`, `interview-closing.webp` (1080×1350) and `frame.webp` (the tall frame, transparent) for interviews, and `news-cover.webp` (transparent below the torn paper), `news-text.webp` and `news-details.webp` (1080×1350) for the news, and `discover-cover.webp`, `discover-text.webp`, `discover-more.webp` and `discover-details.webp` (1080×1350) for Você Precisa Conhecer; they are in the project's files, under `under-floripa/carrossel/arte/`, and in the installable zip.
 
 Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 instead of the paid Zuume Rough Bold of the Canva designs). Fixed labels such as "RESENHA" and "LINK NA BIO!" are not in the art: they are drawn in the same font, from `LABELS` in `assets/carousel-render.js`. Body text is Special Elite. Anton (OFL) and Special Elite (Apache 2.0) are in `assets/carousel/fonts/`.
 
@@ -102,7 +113,7 @@ Headlines are in Anton, without distress (chosen by Alexandre on 2026-12-27 inst
 - `underfloripa-share.php`: bootstrap.
 - `includes/message.php`: WhatsApp message and link. `includes/admin.php`: REST field `uf_whatsapp_share` for editors, editor assets, row action. `includes/preview-image.php`: preview image.
 - `includes/carousel.php`: carousel types, reads the column, saved carousel, covers, REST routes (`uf-share/v1/carousel/<post>`, plus `/texts` and `/cover`, for administrators only) and editor assets.
-- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes). `includes/carousel-interview.php`: the same for interviews (interviewee, photos, quotes). `includes/carousel-news.php`: the same for the news (shows, dates, photos). `includes/carousel-cleanup.php`: deletes old uploads.
+- `includes/carousel-review.php`: what is specific to album reviews (album details, defaults, cleaning). `includes/carousel-picks.php`: the same for Indispensáveis (guest, albums, quotes). `includes/carousel-interview.php`: the same for interviews (interviewee, photos, quotes). `includes/carousel-news.php`: the same for the news (shows, dates, photos). `includes/carousel-discover.php`: the same for Você Precisa Conhecer (artist, show, photos). `includes/carousel-cleanup.php`: deletes old uploads.
 - `includes/class-uf-carousel-writer.php`: the request to Claude.
 - `assets/editor.js`, `assets/editor.css`: WhatsApp panels. `assets/carousel-editor.js`, `assets/carousel-editor.css`: carousel window. `assets/carousel-render.js`: draws the slides. All plain JS.
 - `includes/i18n.php` and `languages/`: admin texts in Portuguese and English.
