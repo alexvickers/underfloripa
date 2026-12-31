@@ -9,6 +9,8 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 - **Theme**: PageSpeed's "render-blocking requests" are gone. The theme's stylesheet and the two of Complianz's cookie banner are printed inside the page instead of being three files the browser waits for, so pages appear sooner, with the same look and no jump. New file `inc/inline-styles.php`. Version 1.29.6. (#160)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
+- **Theme**: in tag, author and date archives and in search results, album reviews show the whole square cover and a line about the album: the "Resumo" from the album details or, without one, the post's excerpt (in search, the excerpt with the words searched for). Artist and album are on one line, except on phones. The date and author sit right under the summary and the score in the bottom corner. On phones the line and the author are hidden, as on the other stories. Version 1.29.7. (#161)
+- **Theme**: the score on album covers (home page, Resenhas, genre pages and "Outras Resenhas") is bigger, most of all on computers. Version 1.29.7. (#161)
 
 ### Fixed
 

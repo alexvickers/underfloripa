@@ -143,6 +143,23 @@ function uf_is_album_review($post = null): bool
 }
 
 /**
+ * Short text about a review for listings: the "Resumo" written for the album
+ * box or, without one, the post's excerpt.
+ *
+ * @return string Plain text, not escaped.
+ */
+function uf_get_album_review_summary($post = null): string
+{
+	$fields  = uf_get_album_review_data($post);
+	$summary = $fields['description'] ?? '';
+	if ($summary === '') {
+		$summary = get_the_excerpt($post);
+	}
+
+	return trim(html_entity_decode(wp_strip_all_tags($summary), ENT_QUOTES, 'UTF-8'));
+}
+
+/**
  * Format a review score with a dot decimal: 9.1, 7.0. The whole numbers 0 and
  * 10 print without a decimal. Returns '' for an empty or invalid score.
  */

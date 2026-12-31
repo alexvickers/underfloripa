@@ -16,13 +16,23 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
 // Always Resenhas, whatever the post's other categories: it tells reviews apart
 // from the stories around them, which show theirs (content-news-item.php).
 $reviews_category = get_category_by_slug('resenhas');
+
+// Search shows the excerpt, like the other results: Relevanssi puts the words
+// searched for in it, in bold.
+$summary = empty($args['highlight'])
+    ? esc_html(uf_get_album_review_summary())
+    : wp_kses(get_the_excerpt(), ['strong' => []]);
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class('archive-post resenha-card'); ?>>
     <div class="resenha-cover">
         <a href="<?php the_permalink(); ?>">
             <?php if (has_post_thumbnail()) {
-                the_post_thumbnail('thumbnail', ['alt' => $cover_alt ?: $title]);
+                the_post_thumbnail('medium', [
+                    'alt'     => $cover_alt ?: $title,
+                    'loading' => 'lazy',
+                    'sizes'   => '(max-width: 640px) 110px, (max-width: 1024px) 140px, 200px',
+                ]);
             } else {
                 echo '<div class="no-cover">(Sem capa)</div>';
             } ?>
@@ -42,12 +52,17 @@ $reviews_category = get_category_by_slug('resenhas');
             <?php if ($record_label) : ?>
                 <p class="resenha-label"><?php echo esc_html($record_label); ?></p>
             <?php endif; ?>
+            <?php if ($summary !== '') : ?>
+                <p class="news-item__excerpt"><?php echo $summary; // Escaped above. ?></p>
+            <?php endif; ?>
         </div>
         <div class="resenha-block">
-            <p class="resenha-meta">
-                <span class="resenha-author"><?php the_author(); ?></span><br />
-                <time datetime="<?php echo get_the_date('c'); ?>"><?php echo get_the_date(); ?></time>
-            </p>
+            <div class="news-meta">
+                <time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date()); ?></time>
+                <span class="news-meta__author">
+                    <a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>"><?php the_author(); ?></a>
+                </span>
+            </div>
             <?php if ($formatted_mark !== '') : ?>
                 <div class="resenha-mark">
                     <div class="mark" role="img" aria-label="<?php echo esc_attr('Nota: ' . $formatted_mark . ' de 10'); ?>">
