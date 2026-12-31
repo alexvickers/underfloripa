@@ -49,6 +49,11 @@
 	var WIDE_H = 605;
 	var NEWS_COVER = [ 540, 1047.5, 0, 1, 'wide' ];
 	var NEWS_POSTER = [ 312, 1086, 2.1, 1.48 ];
+
+	// Você Precisa Conhecer: the cover's two polaroids, the second one on top, the album beside the text and the tall photo.
+	var DISCOVER_COVER = { band: [ 254, 511, 5, 1.18 ], band2: [ 785, 699, -3.95, 1.2 ] };
+	var DISCOVER_DISC = [ 766, 1055, -5.8, 1.154 ];
+	var DISCOVER_PHOTO = [ 817, 773, 3.1, 1.062, 'tall' ];
 	var NUMBERS = [ '', 'um', 'dois', 'três', 'quatro', 'cinco', 'seis', 'sete', 'oito', 'nove', 'dez' ];
 
 	// Art files each carousel needs.
@@ -57,7 +62,8 @@
 		review: [ 'review-cover', 'review-text', 'review-closing', 'polaroid' ],
 		picks: [ 'picks-cover', 'picks-disc', 'picks-closing', 'polaroid', 'underline' ],
 		interview: [ 'interview-cover', 'interview-quote-a', 'interview-quote-b', 'interview-closing', 'frame' ],
-		news: [ 'news-cover', 'news-text', 'news-details', 'polaroid' ]
+		news: [ 'news-cover', 'news-text', 'news-details', 'polaroid' ],
+		discover: [ 'discover-cover', 'discover-text', 'discover-more', 'discover-details', 'polaroid', 'frame' ]
 	};
 
 	// Fixed labels of each art file: text, centre, baseline and size.
@@ -74,6 +80,8 @@
 		'interview-closing': [ [ 'Quer saber mais?', 540, 293, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ],
 		'news-cover': [ [ 'Notícias', 540, 140, 59 ] ],
 		'news-details': [ [ 'Link na bio!', 570, 1009, 85 ] ],
+		'discover-cover': [ [ 'Você precisa conhecer', 540, 140, 59 ] ],
+		'discover-details': [ [ 'Link na bio!', 570, 1041, 85 ] ],
 		'review-closing': [ [ 'Para quem curte:', 540, 172, 59 ], [ 'Link na bio!', 566, 1009, 85 ] ]
 	};
 
@@ -458,6 +466,17 @@
 		return problems;
 	}
 
+	/** One line on the pink line at the top. middle: middle of its letters. */
+	function drawHeadline( ctx, text, middle, width, problems ) {
+		var max = 60;
+		var title = String( text || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, title, width, max, Math.round( max * 0.6 ), 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'headline' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 540, middle + fit.size * 0.43, fit.size );
+	}
+
 	/**
 	 * Headline on the pink line at the top, and the text above the photos.
 	 *
@@ -467,13 +486,7 @@
 	 * @param {string[]} problems Gets the fields whose text does not fit.
 	 */
 	function drawHeadlineAndText( ctx, slide, middle, top, bottom, problems ) {
-		var max = 60;
-		var title = String( slide.headline || '' ).toLocaleUpperCase( 'pt-BR' );
-		var fit = fitText( ctx, headlineFont, title, 850, max, Math.round( max * 0.6 ), 1 );
-		if ( ! fit.fits ) {
-			problems.push( 'headline' );
-		}
-		headline( ctx, fit.lines.join( ' ' ), 540, middle + fit.size * 0.43, fit.size );
+		drawHeadline( ctx, slide.headline, middle, 850, problems );
 
 		// Text: as large as the space allows, in the middle of it when short.
 		var size = 46;
@@ -675,10 +688,11 @@
 	 * Paragraphs in the column beside the photo, as large as the space allows.
 	 *
 	 * @param {string[]} texts Paragraphs, with a gap between them.
+	 * @param {number}   max   Largest size, 43 when left out.
 	 * @return {boolean} Whether they fit.
 	 */
-	function drawColumn( ctx, texts, x, top, bottom, width ) {
-		var size = 43;
+	function drawColumn( ctx, texts, x, top, bottom, width, max ) {
+		var size = max || 43;
 		var step;
 		var parts;
 		var height;
@@ -798,22 +812,14 @@
 		return problems;
 	}
 
-	function drawNewsDetails( ctx, slide ) {
-		var problems = [];
-		ctx.drawImage( assets[ 'news-details' ], 0, 0, WIDTH, HEIGHT );
-		labels( ctx, 'news-details' );
-
-		var name = String( slide.event || '' ).toLocaleUpperCase( 'pt-BR' );
-		var fit = fitText( ctx, headlineFont, name, 580, 76, 40, 1 );
-		if ( ! fit.fits ) {
-			problems.push( 'event' );
-		}
-		headline( ctx, fit.lines.join( ' ' ), 545, 155 + fit.size * 0.43, fit.size );
-
-		// Groups of lines with a gap between them, as large as the space allows.
-		var groups = String( slide.details || '' ).split( /\n\s*\n/ );
-		var top = 238;
-		var bottom = 686;
+	/**
+	 * Groups of lines with a gap between them, as large as the space allows and in the middle of it.
+	 *
+	 * @param {string} text Lines, with an empty one between the groups.
+	 * @return {boolean} Whether they fit.
+	 */
+	function drawGroups( ctx, text, x, top, bottom ) {
+		var groups = String( text || '' ).split( /\n\s*\n/ );
 		var size = 46;
 		var lines;
 		var step;
@@ -827,7 +833,7 @@
 		}
 		// Dates and addresses keep their own lines, down to a point. Running text breaks anywhere.
 		ctx.font = bodyFont( 36 );
-		var isList = widest( ctx, String( slide.details || '' ).split( '\n' ) ) <= 880;
+		var isList = widest( ctx, String( text || '' ).split( '\n' ) ) <= 880;
 		var typed = groups.map( function ( group ) { return group.split( '\n' ); } ).reduce( addLines, 0 );
 		for ( ;; ) {
 			ctx.font = bodyFont( size );
@@ -840,15 +846,94 @@
 			}
 			size -= 1;
 		}
-		if ( height > bottom - top + 1 || widest( ctx, [].concat.apply( [], lines ) ) > 900 ) {
-			problems.push( 'details' );
-		}
+		var fits = height <= bottom - top + 1 && widest( ctx, [].concat.apply( [], lines ) ) <= 900;
 		var y = top + Math.max( 0, bottom - top - height ) / 2 + size * 0.8;
 		lines.forEach( function ( group ) {
-			bodyLines( ctx, { size: size, lines: group }, 555, y, step );
+			bodyLines( ctx, { size: size, lines: group }, x, y, step );
 			y += ( group.length + 0.8 ) * step;
 		} );
+		return fits;
+	}
+
+	function drawNewsDetails( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'news-details' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'news-details' );
+
+		var name = String( slide.event || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, name, 580, 76, 40, 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'event' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 545, 155 + fit.size * 0.43, fit.size );
+
+		if ( ! drawGroups( ctx, slide.details, 555, 238, 686 ) ) {
+			problems.push( 'details' );
+		}
 		bodyLines( ctx, { size: 59, lines: [ 'Leia a matéria completa em', 'UnderFloripa.com.br' ] }, 555, 776, 64 );
+		return problems;
+	}
+
+	function drawDiscoverCover( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'discover-cover' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'discover-cover' );
+		framed( ctx, DISCOVER_COVER.band, slide.band, true );
+		framed( ctx, DISCOVER_COVER.band2, slide.band2, true );
+
+		// Artist: one line, or two smaller ones in the same space.
+		var artist = String( slide.artist || '' ).toLocaleUpperCase( 'pt-BR' );
+		var fit = fitText( ctx, headlineFont, artist, 940, 113, 70, 1 );
+		if ( ! fit.fits ) {
+			fit = fitText( ctx, headlineFont, artist, 940, 62, 38, 2 );
+		}
+		if ( ! fit.fits ) {
+			problems.push( 'artist' );
+		}
+		// A cedilla would touch the place.
+		var baseline = /Ç/.test( fit.lines[ fit.lines.length - 1 ] || '' ) ? 1128 : 1142;
+		fit.lines.forEach( function ( line, i ) {
+			headline( ctx, line, 540, baseline - ( fit.lines.length - 1 - i ) * fit.size * 1.08, fit.size );
+		} );
+
+		// Where they are from, on the pink stroke.
+		var place = String( slide.place || '' ).toLocaleUpperCase( 'pt-BR' );
+		fit = fitText( ctx, headlineFont, place, 400, 58, 30, 1 );
+		if ( ! fit.fits ) {
+			problems.push( 'place' );
+		}
+		headline( ctx, fit.lines.join( ' ' ), 548, 1186 + fit.size * 0.43, fit.size );
+		return problems;
+	}
+
+	function drawDiscoverText( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'discover-text' ], 0, 0, WIDTH, HEIGHT );
+		framed( ctx, DISCOVER_DISC, slide.cover, false );
+		drawHeadlineAndText( ctx, slide, 147, 228, 700, problems );
+		return problems;
+	}
+
+	function drawDiscoverMore( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'discover-more' ], 0, 0, WIDTH, HEIGHT );
+		framed( ctx, DISCOVER_PHOTO, slide.photo, true );
+		drawHeadline( ctx, slide.headline, 147, 850, problems );
+		if ( ! drawColumn( ctx, [ slide.text ], 336, 222, 1090, 476, 47 ) ) {
+			problems.push( 'text' );
+		}
+		return problems;
+	}
+
+	function drawDiscoverDetails( ctx, slide ) {
+		var problems = [];
+		ctx.drawImage( assets[ 'discover-details' ], 0, 0, WIDTH, HEIGHT );
+		labels( ctx, 'discover-details' );
+		drawHeadline( ctx, slide.event, 156, 600, problems );
+		if ( ! drawGroups( ctx, slide.details, 540, 240, 720 ) ) {
+			problems.push( 'details' );
+		}
+		bodyLines( ctx, { size: 52, lines: [ 'Leia a matéria completa em', 'UnderFloripa.com.br' ] }, 555, 825, 56 );
 		return problems;
 	}
 
@@ -867,7 +952,10 @@
 			'picks-disc': { cover: PICKS_DISC },
 			'interview-cover': { photo: INTERVIEW_COVER },
 			'news-cover': { photo: NEWS_COVER },
-			'news-text': { photo: NEWS_POSTER }
+			'news-text': { photo: NEWS_POSTER },
+			'discover-cover': DISCOVER_COVER,
+			'discover-text': { cover: DISCOVER_DISC },
+			'discover-more': { photo: DISCOVER_PHOTO }
 		}[ slide.type ] || {};
 	}
 
@@ -875,7 +963,7 @@
 	 * Draws one slide. load() must have finished.
 	 *
 	 * @param {HTMLCanvasElement} canvas Canvas; its size is set here.
-	 * @param {Object}            slide  type (cover, single, closing, or one with review-, picks-, interview- or news- in front), plus its texts and photos.
+	 * @param {Object}            slide  type (cover, single, closing, or one with review-, picks-, interview-, news- or discover- in front), plus its texts and photos.
 	 * @param {number}            index  Position among the singles or the interview's lines, for the frames' tilt.
 	 * @return {string[]} Fields whose text does not fit.
 	 */
@@ -928,6 +1016,18 @@
 		}
 		if ( 'news-details' === slide.type ) {
 			return drawNewsDetails( ctx, slide );
+		}
+		if ( 'discover-cover' === slide.type ) {
+			return drawDiscoverCover( ctx, slide );
+		}
+		if ( 'discover-text' === slide.type ) {
+			return drawDiscoverText( ctx, slide );
+		}
+		if ( 'discover-more' === slide.type ) {
+			return drawDiscoverMore( ctx, slide );
+		}
+		if ( 'discover-details' === slide.type ) {
+			return drawDiscoverDetails( ctx, slide );
 		}
 		ctx.drawImage( assets.closing, 0, 0, WIDTH, HEIGHT );
 		labels( ctx, 'closing' );

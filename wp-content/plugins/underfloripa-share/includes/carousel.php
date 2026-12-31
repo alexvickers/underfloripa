@@ -2,7 +2,8 @@
 /**
  * Instagram carousels. The album review's own parts are in
  * includes/carousel-review.php, the Indispensáveis column's in includes/carousel-picks.php,
- * the interview's in includes/carousel-interview.php and the news story's in includes/carousel-news.php.
+ * the interview's in includes/carousel-interview.php, the news story's in includes/carousel-news.php
+ * and the Você Precisa Conhecer column's in includes/carousel-discover.php.
  *
  * Reads the post (for the Singles Singulares column, its singles), keeps the
  * editor's changes and gets the singles' covers. The slides are
@@ -42,21 +43,22 @@ function uf_carousel_get_category() {
  * Categories whose posts get a carousel, and which one. The first one that a post
  * has decides, so the news categories come after the columns.
  *
- * @return string[] Carousel type (singles, review, picks, interview or news) by category ID.
+ * @return string[] Carousel type (singles, review, picks, interview, news or discover) by category ID.
  */
 function uf_carousel_get_types() {
 	$types = array();
 	$slugs = array(
-		'singles-singulares' => 'singles',
-		'resenhas'           => 'review',
-		'indispensaveis'     => 'picks',
-		'entrevistas'        => 'interview',
-		'shows'              => 'news',
-		'musica'             => 'news',
-		'cinema'             => 'news',
-		'tv'                 => 'news',
-		'literatura'         => 'news',
-		'arte-exposicoes'    => 'news',
+		'singles-singulares'    => 'singles',
+		'resenhas'              => 'review',
+		'indispensaveis'        => 'picks',
+		'entrevistas'           => 'interview',
+		'voce-precisa-conhecer' => 'discover',
+		'shows'                 => 'news',
+		'musica'                => 'news',
+		'cinema'                => 'news',
+		'tv'                    => 'news',
+		'literatura'            => 'news',
+		'arte-exposicoes'       => 'news',
 	);
 	foreach ( $slugs as $slug => $type ) {
 		$term = get_category_by_slug( $slug );
@@ -71,7 +73,7 @@ function uf_carousel_get_types() {
  * Which carousel a post gets.
  *
  * @param WP_Post $post Post.
- * @return string singles, review, picks, interview, news or empty.
+ * @return string singles, review, picks, interview, news, discover or empty.
  */
 function uf_carousel_get_type( $post ) {
 	foreach ( uf_carousel_get_types() as $category => $type ) {
@@ -85,7 +87,7 @@ function uf_carousel_get_type( $post ) {
 /**
  * Photos of each item, by carousel type.
  *
- * @param string $type singles, review, picks, interview or news.
+ * @param string $type singles, review, picks, interview, news or discover.
  * @return string[]
  */
 function uf_carousel_get_photo_names( $type ) {
@@ -94,6 +96,7 @@ function uf_carousel_get_photo_names( $type ) {
 		'picks'     => array( 'cover' ),
 		'interview' => array( 'photo' ),
 		'news'      => array( 'photo' ),
+		'discover'  => array( 'band', 'band2', 'cover', 'photo' ),
 	);
 	return $names[ $type ] ?? array( 'cover', 'band' );
 }
@@ -271,7 +274,7 @@ function uf_carousel_clean_photo( $photo ) {
  * Cleans a carousel sent by the editor.
  *
  * @param array  $data Raw carousel.
- * @param string $type singles, review, picks, interview or news.
+ * @param string $type singles, review, picks, interview, news or discover.
  * @return array
  */
 function uf_carousel_clean( array $data, $type = 'singles' ) {
@@ -286,6 +289,9 @@ function uf_carousel_clean( array $data, $type = 'singles' ) {
 	}
 	if ( 'news' === $type ) {
 		return uf_carousel_news_clean( $data );
+	}
+	if ( 'discover' === $type ) {
+		return uf_carousel_discover_clean( $data );
 	}
 	$items = array();
 	foreach ( array_slice( array_values( (array) ( $data['items'] ?? array() ) ), 0, UF_CAROUSEL_MAX_ITEMS ) as $item ) {
@@ -327,6 +333,9 @@ function uf_carousel_from_post( $post ) {
 	}
 	if ( 'news' === $type ) {
 		return uf_carousel_news_from_post( $post );
+	}
+	if ( 'discover' === $type ) {
+		return uf_carousel_discover_from_post( $post );
 	}
 	$items = array();
 	foreach ( uf_carousel_parse_items( $post->post_content ) as $item ) {
@@ -427,7 +436,7 @@ function uf_carousel_register_routes() {
 	$get_post = static function ( WP_REST_Request $request ) {
 		$post = get_post( (int) $request['id'] );
 		if ( ! $post || '' === uf_carousel_get_type( $post ) ) {
-			return new WP_Error( 'uf_carousel_post', __( 'Este post não é uma notícia, uma resenha, uma entrevista nem das colunas Singles Singulares e Indispensáveis. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
+			return new WP_Error( 'uf_carousel_post', __( 'Este post não é uma notícia, uma resenha, uma entrevista nem das colunas Singles Singulares, Indispensáveis e Você Precisa Conhecer. Marque a categoria e salve.', 'underfloripa-share' ), array( 'status' => 400 ) );
 		}
 		return $post;
 	};
@@ -477,7 +486,7 @@ function uf_carousel_register_routes() {
 		array(
 			'methods'             => 'POST',
 			'permission_callback' => $can_edit,
-			// What changed since the post, for the news.
+			// What changed since the post, for the news and Você Precisa Conhecer.
 			'args'                => array( 'note' => array( 'type' => 'string', 'default' => '' ) ),
 			'callback'            => static function ( WP_REST_Request $request ) use ( $get_post ) {
 				$post = $get_post( $request );
@@ -527,7 +536,7 @@ function uf_carousel_enqueue_editor_assets() {
 	}
 
 	$art = array();
-	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing', 'picks-cover', 'picks-disc', 'picks-closing', 'interview-cover', 'interview-quote-a', 'interview-quote-b', 'interview-closing', 'frame', 'news-cover', 'news-text', 'news-details' ) as $name ) {
+	foreach ( array( 'cover', 'single', 'closing', 'polaroid', 'underline', 'review-cover', 'review-text', 'review-closing', 'picks-cover', 'picks-disc', 'picks-closing', 'interview-cover', 'interview-quote-a', 'interview-quote-b', 'interview-closing', 'frame', 'news-cover', 'news-text', 'news-details', 'discover-cover', 'discover-text', 'discover-more', 'discover-details' ) as $name ) {
 		$art[ $name ] = uf_carousel_get_file_url( 'art/' . $name . '.webp' );
 	}
 

@@ -1,10 +1,10 @@
 === Compartilhar Under Floripa ===
 Requires at least: 6.5
 Requires PHP: 8.1
-Stable tag: 1.8.2
+Stable tag: 1.9.0
 License: GPL-2.0-or-later
 
-Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram das colunas Singles Singulares e Indispensáveis, das resenhas de discos, das entrevistas e das notícias.
+Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito, resumo e link, com botões "Enviar no WhatsApp" e "Copiar". Também monta os carrosséis de Instagram das colunas Singles Singulares, Indispensáveis e Você Precisa Conhecer, das resenhas de discos, das entrevistas e das notícias.
 
 == Instalação ==
 1. Plugins › Adicionar novo › Enviar plugin › escolha o .zip › Instalar › Ativar.
@@ -46,3 +46,9 @@ Mensagem pronta para o WhatsApp quando um post é publicado: título em negrito,
 * Em posts com vários shows, entra só o de Florianópolis. Se não houver, só o de São Paulo. Sem nenhum dos dois, entram todos.
 * Mudou algo depois do post? Escreva em "O que mudou desde o post?" antes de clicar em "Escrever textos com o Claude".
 * Os textos são escritos para publicar no mesmo dia ("é hoje", "amanhã"). Se for postar em outro dia, diga isso no mesmo campo.
+
+== Carrossel da Você Precisa Conhecer ==
+* Nos posts da coluna, o painel monta quatro cards: abertura com duas fotos, quem é o artista com a capa de um disco, mais um texto com foto e o card final.
+* O nome e a origem vêm do título do post, como "Chapterhouse (Reading, UK)". A capa vem do player do Spotify ou do YouTube.
+* Com show marcado, o terceiro card fala dele e o último traz data, local e ingressos, do bloco "Detalhes do evento". Sem show, ou se ele já passou, os dois falam do artista.
+* Quase todo post só tem a imagem destacada: escolha as outras fotos na janela.

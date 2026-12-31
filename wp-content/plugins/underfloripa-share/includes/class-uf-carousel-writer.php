@@ -39,8 +39,8 @@ class UF_Carousel_Writer {
 	 * Writes the texts of a post's carousel.
 	 *
 	 * @param WP_Post $post Column, review, interview or news story.
-	 * @param string  $note What changed since the post, for the news.
-	 * @return array|WP_Error See write_singles(), write_review(), write_picks(), write_interview() and write_news().
+	 * @param string  $note What changed since the post, for the news and Você Precisa Conhecer.
+	 * @return array|WP_Error See write_singles(), write_review(), write_picks(), write_interview(), write_news() and write_discover().
 	 */
 	public static function write( $post, $note = '' ) {
 		$problem = self::setup_problem();
@@ -56,6 +56,8 @@ class UF_Carousel_Writer {
 				return self::write_interview( $post );
 			case 'news':
 				return self::write_news( $post, $note );
+			case 'discover':
+				return self::write_discover( $post, $note );
 		}
 		return self::write_singles( $post );
 	}
@@ -227,17 +229,7 @@ class UF_Carousel_Writer {
 		// The site's own details, unless there are none or the note may have changed them.
 		$dates = $events;
 		if ( ! $events || '' !== $note ) {
-			$dates = array();
-			foreach ( (array) ( $answer['datas'] ?? array() ) as $written ) {
-				$show = array();
-				foreach ( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos' ) as $key ) {
-					$show[ $key ] = self::clean( $written[ $key ] ?? '' );
-				}
-				if ( '' !== $show['data'] || '' !== $show['local'] ) {
-					$dates[] = $show;
-				}
-			}
-			$dates = array_slice( uf_carousel_news_pick_city( $dates ), 0, UF_CAROUSEL_NEWS_DATES );
+			$dates = self::written_dates( $answer );
 		}
 		return array(
 			'headline' => self::clean( $answer['titulo'] ?? '' ),
@@ -249,6 +241,62 @@ class UF_Carousel_Writer {
 				array(
 					'headline' => self::clean( $answer['chamada'] ?? '' ),
 					'text'     => self::clean( $answer['texto'] ?? '' ),
+				),
+			),
+		);
+	}
+
+	/**
+	 * The shows in the model's answer, only the ones of the city that goes on the carousel.
+	 *
+	 * @param array $answer Answer with 'datas'.
+	 * @return array[] See uf_carousel_news_get_events().
+	 */
+	private static function written_dates( array $answer ) {
+		$dates = array();
+		foreach ( (array) ( $answer['datas'] ?? array() ) as $written ) {
+			$show = array();
+			foreach ( array( 'data', 'local', 'endereco', 'cidade', 'portas', 'ingressos', 'com' ) as $key ) {
+				$show[ $key ] = self::clean( $written[ $key ] ?? '' );
+			}
+			if ( '' !== $show['data'] || '' !== $show['local'] ) {
+				$dates[] = $show;
+			}
+		}
+		return array_slice( uf_carousel_news_pick_city( $dates ), 0, UF_CAROUSEL_NEWS_DATES );
+	}
+
+	/**
+	 * @param WP_Post $post Você Precisa Conhecer column.
+	 * @param string  $note What changed since the post, or an empty string.
+	 * @return array|WP_Error [ 'artist', 'place', 'event', 'details', 'caption', 'items' => [ [ 'text', 'headline', 'more' ] ] ]
+	 */
+	private static function write_discover( $post, $note ) {
+		$text = uf_carousel_review_get_text( $post );
+		if ( '' === $text ) {
+			return self::error( __( 'Esta coluna ainda não tem texto. Salve o post e tente de novo.', 'underfloripa-share' ), 400 );
+		}
+		$events = uf_carousel_news_get_events( $post );
+		$answer = self::call_claude( self::discover_system_prompt(), self::news_user_prompt( $post, $text, $events, $note, 'coluna' ), self::discover_schema() );
+		if ( is_wp_error( $answer ) ) {
+			return $answer;
+		}
+
+		// The site's own details, unless there are none or the note may have changed them.
+		$dates   = $events && '' === $note ? uf_carousel_discover_get_upcoming( $events ) : self::written_dates( $answer );
+		$subject = uf_carousel_discover_get_subject( $post );
+		$artist  = $subject['artist'] ?: self::clean( $answer['artista'] ?? '' );
+		return array(
+			'artist'  => $artist,
+			'place'   => $subject['place'] ?: self::clean( $answer['origem'] ?? '' ),
+			'event'   => $dates ? $artist : UF_CAROUSEL_DISCOVER_NO_SHOW,
+			'details' => $dates ? uf_carousel_discover_format_details( $dates ) : self::clean( $answer['resumo'] ?? '' ),
+			'caption' => self::discover_caption( $answer['legenda'] ?? '', (array) ( $answer['hashtags'] ?? array() ), $artist ),
+			'items'   => array(
+				array(
+					'text'     => self::clean( $answer['texto'] ?? '' ),
+					'headline' => self::clean( $answer['chamada'] ?? '' ),
+					'more'     => self::clean( $answer['mais'] ?? '' ),
 				),
 			),
 		);
@@ -373,6 +421,30 @@ class UF_Carousel_Writer {
 			array( 'UnderFloripa' ),
 			$dates ? array( 'Shows', 'MúsicaAoVivo', 'Agenda', 'Música' ) : array( 'Notícias', 'Cultura', 'Arte', 'Brasil' ),
 			''
+		);
+	}
+
+	/**
+	 * Caption of a Você Precisa Conhecer column, in the format of Alexandre's posts:
+	 * "Você precisa conhecer: Artist.", the model's text, the invitation to read it on
+	 * the site and the hashtags, from the artist's to #UnderFloripa.
+	 *
+	 * @param mixed  $text     The model's text.
+	 * @param array  $hashtags Hashtags picked by the model.
+	 * @param string $artist   Artist.
+	 * @return string
+	 */
+	public static function discover_caption( $text, array $hashtags, $artist ) {
+		$text = self::clean( $text );
+		if ( '' === $text ) {
+			return '';
+		}
+		return self::caption(
+			( '' !== $artist ? 'Você precisa conhecer: ' . rtrim( $artist, '.' ) . ".\n\n" : '' ) . $text . "\n\nLeia a matéria completa no Under Floripa.",
+			$hashtags,
+			// A very long name makes a hashtag nobody reads.
+			mb_strlen( self::hashtag( $artist ) ) <= 30 ? array( $artist ) : array(),
+			array( 'VocêPrecisaConhecer', 'NovaMúsica', 'Música', 'DescobertaMusical' )
 		);
 	}
 
@@ -712,7 +784,7 @@ O que você recebe:
 - <hoje>: o dia em que o carrossel vai ao ar.
 - <novidades>, às vezes: o que mudou depois da publicação, escrito pelo editor. Vale mais do que a notícia e do que <shows>: se os dois se contradizem, use a novidade em todos os textos, sem mencionar a correção, a não ser que ela seja notícia (a troca de uma banda, por exemplo).
 - <shows>, às vezes: os dados do site sobre cada show. Vale mais do que a notícia para data, local, horário e ingressos.
-- <noticia>: o texto publicado.
+- <texto>: a notícia publicada.
 
 Regras gerais:
 - Português do Brasil, texto puro, sem HTML, markdown ou emoji.
@@ -772,7 +844,102 @@ Bora tomar um carcasso?
 PROMPT;
 	}
 
-	public static function news_user_prompt( $post, $text, array $events, $note ) {
+	public static function discover_schema() {
+		$string = array( 'type' => 'string' );
+		$date   = array_fill_keys( array( 'data', 'local', 'cidade', 'com', 'ingressos' ), $string );
+		$fields = array(
+			'artista'  => $string,
+			'origem'   => $string,
+			'texto'    => $string,
+			'chamada'  => $string,
+			'mais'     => $string,
+			'datas'    => array(
+				'type'  => 'array',
+				'items' => array(
+					'type'                 => 'object',
+					'properties'           => $date,
+					'required'             => array_keys( $date ),
+					'additionalProperties' => false,
+				),
+			),
+			'resumo'   => $string,
+			'legenda'  => $string,
+			'hashtags' => array( 'type' => 'array', 'items' => $string ),
+		);
+		return array(
+			'type'                 => 'object',
+			'properties'           => $fields,
+			'required'             => array_keys( $fields ),
+			'additionalProperties' => false,
+		);
+	}
+
+	public static function discover_system_prompt() {
+		return <<<'PROMPT'
+Você escreve os textos do carrossel de Instagram da coluna Você Precisa Conhecer, do Under Floripa, uma publicação brasileira sobre música. Cada coluna apresenta uma banda ou artista. Você recebe a coluna já publicada e devolve textos curtos para os cards e a legenda do post, que dão vontade de ouvir o artista e ler a coluna.
+
+O que você recebe:
+- <hoje>: o dia em que o carrossel vai ao ar.
+- <novidades>, às vezes: o que mudou depois da publicação, escrito pelo editor. Vale mais do que a coluna e do que <shows>.
+- <shows>, às vezes: os dados do site sobre shows do artista. Vale mais do que a coluna para data, local e ingressos.
+- <texto>: a coluna publicada.
+
+Regras gerais:
+- Português do Brasil, texto puro, sem HTML, markdown ou emoji.
+- Use só informações recebidas. Não acrescente fatos, gêneros musicais, influências nem comparações. Se um dado não está lá, deixe de fora.
+- A coluna costuma ser pessoal. Escreva em terceira pessoa e deixe de fora as histórias de quem assina, mas aproveite o que elas dizem sobre a música.
+- O tempo dos textos é o de <hoje>, não o da publicação. Só trate um show como futuro se ele ainda não aconteceu. Se a coluna fala de um show que já passou, deixe-o de fora de todos os textos.
+- Com shows em várias cidades, trate só do de Florianópolis. Se não houver, só do de São Paulo. Só fale de todos se não houver show em nenhuma das duas.
+- Não diga que um show é "estreia", "volta" ou "retorno" ao país se isso não foi informado, e nunca as duas coisas.
+- Se o texto não deixar claro o gênero da pessoa, escreva sem marcá-lo.
+- Tom direto, de quem indica uma banda para um amigo. Evite clichês de divulgação ("imperdível", "não perca").
+- Corrija erros de português e mantenha a grafia oficial dos nomes de artistas, discos e músicas.
+
+"artista": nome da banda ou artista, sem a cidade. Se a coluna for uma lista de vários, um nome curto para o grupo, até 30 caracteres.
+
+"origem": cidade e país ou estado, como "Reading, UK" ou "Blumenau, SC". Vazio se não foi informado.
+
+"texto" (segundo card, ao lado da capa de um disco): de 190 a 260 caracteres, em duas ou três frases, com quem é o artista, como é o som e o disco ou música que melhor o apresenta. Exemplo: "Formada em Reading no fim dos anos 80, a Chapterhouse ajudou a moldar o shoegaze com guitarras em camadas, vocais etéreos e uma boa dose de groove. Whirlpool, de 1991, é o ponto alto dessa trajetória, um disco que equilibra psicodelia, melodia e pulsação dançante."
+
+"chamada" (título do terceiro card): até 24 caracteres, sem ponto final. Com show marcado, é sobre ele, como "Show único no Brasil". Sem show, é sobre o assunto do "mais", como "Por onde começar" ou "Um disco para crescer".
+
+"mais" (terceiro card, em uma coluna estreita): de 170 a 240 caracteres, em duas ou três frases, sem repetir o "texto". Com show marcado, trate dele: o que é, onde, quando, com quem e por que importa. Sem show, outro lado da coluna: a história, as letras, uma música para começar, o momento atual. Exemplo com show: "35 anos depois de Whirlpool, a Chapterhouse vem ao Brasil para um show único no Cine Joia, em São Paulo. Com abertura da terraplana, a apresentação acontece no dia 29 de setembro e celebra uma das bandas fundamentais do shoegaze britânico."
+
+"datas" (último card): uma por show que ainda não aconteceu, na ordem, só da cidade escolhida pela regra acima. Se <shows> foi enviado, copie os dados de lá e mude só o que <novidades> muda. Sem <shows>, tire do texto. Deixe vazio o que não foi informado. Sem show marcado, devolva uma lista vazia.
+- "data": dia e mês, como "29 de setembro" ou "1 de março". Acrescente " de 2028", por exemplo, só se for em outro ano e faltarem mais de três meses.
+- "local": nome da casa. "cidade": "São Paulo – SP".
+- "com": os outros artistas da noite, como "Ema Stoned e Bike", sem o artista da coluna.
+- "ingressos": "Ingressos via Nome do Site", "Entrada gratuita", "Ingressos só na hora" ou "Ingressos no site", quando há venda mas não se sabe onde. Vazio se não foi informado.
+
+"resumo" (último card, embaixo de "Quer saber mais?", só quando "datas" está vazia; senão, deixe vazio): uma ou duas frases, de 120 a 200 caracteres, sobre o que mais a coluna conta, para quem quer ler tudo.
+
+"legenda" (texto do post no Instagram): de dois a três parágrafos curtos, separados por uma linha em branco, em texto corrido, sem listas, sem emoji e sem hashtags. A primeira linha ("Você precisa conhecer: Nome."), o convite para ler no site e as hashtags entram sozinhos: não os escreva.
+1. De onde vem o artista e o que faz o som dele ser diferente.
+2. O disco ou a música para conhecer, e por quê.
+3. Só com show marcado: o que é, onde, em que cidade, em que dia e com quem.
+- A publicação fala como "a gente". Não use @ nem invente perfis: quem publica troca os nomes pelos perfis. Não copie as frases dos cards.
+- O exemplo mostra o tom e a estrutura. Os fatos vêm da coluna recebida, e as frases devem ser novas, não uma cópia com outros nomes.
+- Exemplo:
+"""
+Formada em Reading, na Inglaterra, a Chapterhouse ajudou a definir o shoegaze dos anos 90, mas sempre teve algo a mais: groove, psicodelia e uma pulsação que aproximava suas guitarras da pista de dança.
+
+Whirlpool, lançado em 1991, é o grande exemplo dessa mistura — e um daqueles discos que parecem crescer quanto mais a gente ouve.
+
+35 anos depois, a banda vem ao Brasil para um show único no Cine Joia, em São Paulo, no dia 29 de setembro, com abertura da terraplana.
+"""
+
+"hashtags": três hashtags, da mais para a menos importante, sem o #, com acentos e iniciais maiúsculas: primeiro o disco ou a música, depois os gêneros musicais ou a cena. Exemplo: "Whirlpool", "Shoegaze", "DreamPop". Não inclua o nome do artista nem "UnderFloripa", que entram sozinhos.
+PROMPT;
+	}
+
+	/**
+	 * @param WP_Post $post   News story or Você Precisa Conhecer column.
+	 * @param string  $text   Its text.
+	 * @param array[] $events Its shows.
+	 * @param string  $note   What changed since the post, or an empty string.
+	 * @param string  $name   What the post is, 'notícia' or 'coluna'.
+	 */
+	public static function news_user_prompt( $post, $text, array $events, $note, $name = 'notícia' ) {
 		$parts = array( '<hoje>' . uf_carousel_news_get_today() . '</hoje>' );
 		if ( '' !== $note ) {
 			$parts[] = "<novidades>\n" . $note . "\n</novidades>";
@@ -794,8 +961,8 @@ PROMPT;
 			$parts[] = '<resumo>' . uf_share_plain_text( $post->post_excerpt ) . '</resumo>';
 		}
 		$parts[] = '<publicada_em>' . get_the_date( 'd/m/Y', $post ) . '</publicada_em>';
-		$parts[] = "<noticia>\n" . $text . "\n</noticia>";
-		$parts[] = 'Escreva os textos do carrossel desta notícia.';
+		$parts[] = "<texto>\n" . $text . "\n</texto>";
+		$parts[] = 'Escreva os textos do carrossel desta ' . $name . '.';
 		return implode( "\n\n", $parts );
 	}
 
