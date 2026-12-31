@@ -12,6 +12,10 @@ $cover_alt      = uf_get_album_cover_alt();
 
 // Plain title (without an old "Resenha:" prefix) for the image fallback alt.
 $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
+
+// Always Resenhas, whatever the post's other categories: it tells reviews apart
+// from the stories around them, which show theirs (content-news-item.php).
+$reviews_category = get_category_by_slug('resenhas');
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class('archive-post resenha-card'); ?>>
@@ -27,6 +31,11 @@ $title = preg_replace('/^Resenha:\s*/i', '', get_the_title());
 
     <div class="resenha-content">
         <div>
+            <?php if ($reviews_category) : ?>
+                <a class="news-category" href="<?php echo esc_url(get_category_link($reviews_category->term_id)); ?>">
+                    <?php echo esc_html($reviews_category->name); ?>
+                </a>
+            <?php endif; ?>
             <h3 class="resenha-title">
                 <a href="<?php the_permalink(); ?>"><?php echo uf_get_album_review_title_html(null, true); // Escaped. ?></a>
             </h3>
