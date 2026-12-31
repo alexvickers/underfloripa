@@ -11,7 +11,7 @@ $uf_score  = uf_format_album_score($uf_review['mark'] ?? '');
 $uf_facts  = array_filter([$uf_review['record_label'] ?? '', $uf_review['release_year'] ?? '']);
 
 // The summary written for the album box, or the start of the review.
-$uf_summary = ($uf_review['description'] ?? '') !== '' ? $uf_review['description'] : wp_strip_all_tags(get_the_excerpt());
+$uf_summary = uf_get_album_review_summary();
 ?>
 
 <article id="post-<?php the_ID(); ?>" <?php post_class('review-lead'); ?>>
@@ -34,7 +34,7 @@ $uf_summary = ($uf_review['description'] ?? '') !== '' ? $uf_review['description
 			<p class="review-lead__facts"><?php echo esc_html(implode(' · ', $uf_facts)); ?></p>
 		<?php endif; ?>
 		<?php if ($uf_summary !== '') : ?>
-			<p class="review-lead__summary"><?php echo esc_html(html_entity_decode($uf_summary, ENT_QUOTES, 'UTF-8')); ?></p>
+			<p class="review-lead__summary"><?php echo esc_html($uf_summary); ?></p>
 		<?php endif; ?>
 
 		<div class="review-lead__footer">

@@ -44,7 +44,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 
 - Event import (roadmap Phase 5) takes a ticket link from the supported sites (with a clear error for any other link) or pasted text (decided 2026-12-20, replacing the earlier link-only rule). Pasted text creates one draft per event, leaves "a confirmar" fields blank and uses a bare ticket domain as the ticket link. No flyer or image reading.
 - Never use credentials or private APIs found in a third-party site's client code (for example 101 Tickets). Only public page content or an official API.
-- Album review titles follow house style: **Artist** – *Album* (Year) on the single review, and in cards the artist in bold on one line and the album in italics on the next, without the year. The album review block keeps "Artist – Album".
+- Album review titles follow house style: **Artist** – *Album* (Year) on the single review, and in cards the artist in bold on one line and the album in italics on the next, without the year (rows in archives and search put both on one line, "Artist – Album", except on phones; 2026-12-31). The album review block keeps "Artist – Album".
 - Score display in album reviews keeps the dot decimal (9.1). The Gatsby/GraphQL export is shelved.
 - The home page "Destaques" is trending posts from the theme's own view counter, not the authors' `top_story` checkbox and not Site Kit or Rank Math analytics (#64).
 - WhatsApp sharing stays one-tap from the editor's own phone or computer (Share plugin): no unofficial WhatsApp automation, which breaks its terms.
