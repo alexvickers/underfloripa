@@ -8,13 +8,21 @@ if (! defined('ABSPATH')) {
  * Google AdSense boxes, loaded only when the reader gets near them.
  *
  * The box is printed without Google's code. assets/js/lazy-ads.js turns it into
- * a real ad unit when it comes close to the screen. Until then the <ins> has no
+ * a real ad unit when it comes close to the screen, once the reader has scrolled,
+ * touched, moved the mouse or pressed a key. Until then the <ins> has no
  * "adsbygoogle" class, because Google fills the first unfilled unit with that
  * class on the page, not the one that asked.
  */
 if (! defined('UF_ADSENSE_CLIENT')) {
 	define('UF_ADSENSE_CLIENT', 'ca-pub-2855642712528671');
 }
+
+/**
+ * Site Kit prints Google's ad library at the top of every page, where it loads
+ * before the page's main image. Leave it out: lazy-ads.js loads the library
+ * when the first ad needs it.
+ */
+add_filter('googlesitekit_adsense_tag_blocked', '__return_true');
 
 /**
  * Print an ad box.

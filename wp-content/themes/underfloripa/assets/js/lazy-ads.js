@@ -1,11 +1,13 @@
 // Requests each theme ad (uf_the_ad() in inc/ads.php) only when its box comes
-// near the screen. Boxes hidden with CSS, like the header banner on phones,
-// never request an ad.
+// near the screen, and none before the reader first scrolls, touches, moves the
+// mouse or presses a key: Google's ad code is heavy and would hold up the page.
+// Boxes hidden with CSS, like the header banner on phones, never request an ad.
 document.addEventListener("DOMContentLoaded", function () {
   const boxes = document.querySelectorAll(".lazy-google-ad");
   if (!boxes.length) return;
 
-  // Site Kit and the sidebar ads usually load Google's library already.
+  // Site Kit's own copy of the library is off (inc/ads.php), but an ad code
+  // pasted in a widget or a post may have loaded it already.
   function loadLibrary(client) {
     if (
       document.querySelector(
@@ -34,10 +36,17 @@ document.addEventListener("DOMContentLoaded", function () {
     (window.adsbygoogle = window.adsbygoogle || []).push({});
   }
 
-  let started = false;
+  const signs = [
+    "scroll",
+    "wheel",
+    "touchstart",
+    "pointerdown",
+    "mousemove",
+    "keydown",
+  ];
+
   function start() {
-    if (started) return;
-    started = true;
+    signs.forEach((sign) => window.removeEventListener(sign, start));
 
     const observer = new IntersectionObserver(
       (entries) => {
@@ -52,14 +61,12 @@ document.addEventListener("DOMContentLoaded", function () {
     boxes.forEach((box) => observer.observe(box));
   }
 
-  // main.css loads without blocking the page (media="print" until it arrives).
-  // Before it applies, positions are wrong and the header banner is visible on
-  // phones, so wait for it.
-  const css = document.getElementById("underfloripa-main-css");
-  if (css && css.media === "print") {
-    css.addEventListener("load", start);
-    window.addEventListener("load", start);
-  } else {
+  // Already scrolled: a link to a part of the page, or the back button.
+  if (window.scrollY > 0) {
     start();
+  } else {
+    signs.forEach((sign) =>
+      window.addEventListener(sign, start, { passive: true })
+    );
   }
 });
