@@ -56,9 +56,8 @@ add_filter( 'post_class', 'uf_album_review_post_class' );
 
 // Enqueue styles and scripts
 function underfloripa_assets() {
-	// Loaded as a normal stylesheet on purpose. Loading it in the background
-	// (media="print" until ready) paints the page unstyled first, and the header
-	// and everything under it then jump into place (layout shift).
+	// Printed inside the page by inc/inline-styles.php. Don't load it in the
+	// background (media="print" until ready): the page then jumps into place.
 	wp_enqueue_style(
 		'underfloripa-main',
 		get_template_directory_uri() . '/css/main.css',
