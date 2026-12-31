@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 ### Fixed
 
 - **Theme**: the logo, menu and everything under them no longer jump while a page loads (PageSpeed's "layout shift"). The theme's stylesheet was loaded in the background, so pages appeared unstyled for a moment first; it now loads before the page is drawn. Both logos carry their size, and their files are about 40% smaller with the same look. Version 1.29.3. (#157)
+- **Theme**: the home page's top images load right away on computers. PageSpeed warned that the main image was lazy-loaded and had no high priority; there it can be any of the five Destaques or the lead photo of Últimas Notícias, depending on the ad above the news. None of them is lazy now, and wide screens fetch them first (`uf_the_wide_screen_preload()` in `inc/trending.php`). On phones only the first Destaque keeps high priority. Version 1.29.4. (#158)
 
 ## [Share 1.8.1] - 2026-12-29
 

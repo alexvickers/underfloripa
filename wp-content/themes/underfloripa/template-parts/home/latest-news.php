@@ -52,7 +52,12 @@ if (! defined('ABSPATH')) {
 
 			<?php if (has_post_thumbnail()) : ?>
 				<div class="post-image">
-					<?php the_post_thumbnail('large', ['alt' => get_the_title(), 'loading' => 'lazy', 'decoding' => 'async']); ?>
+					<?php
+					// Often the largest image on screen on computers, so it is not lazy.
+					$lead_sizes = '(max-width: 1024px) 100vw, 1024px';
+					uf_the_wide_screen_preload(get_post_thumbnail_id(), 'large', $lead_sizes);
+					the_post_thumbnail('large', ['alt' => get_the_title(), 'loading' => 'eager', 'decoding' => 'async', 'sizes' => $lead_sizes]);
+					?>
 				</div>
 			<?php endif; ?>
 		</article>
