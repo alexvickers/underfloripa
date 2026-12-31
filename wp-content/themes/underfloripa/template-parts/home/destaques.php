@@ -38,23 +38,23 @@ if ($destaques->have_posts()) : ?>
 						<a href="<?php the_permalink(); ?>">
 							<div class="destaque-img">
 								<?php
-								// Only the first Destaque is the page's main image: load it
-								// first and at once. The others wait until they near the screen.
-								the_post_thumbnail(
-									[320, 180],
-									0 === $destaques->current_post
-										? [
-											'alt'           => get_the_title(),
-											'fetchpriority' => 'high',
-											'loading'       => 'eager',
-											'decoding'      => 'async',
-										]
-										: [
-											'alt'      => get_the_title(),
-											'loading'  => 'lazy',
-											'decoding' => 'async',
-										]
-								);
+								// All five are on screen at once on computers, so none is
+								// lazy: any of them can be the page's main image there. The
+								// first is the main image on phones and has priority everywhere.
+								$destaque_image = [
+									'alt'      => get_the_title(),
+									'loading'  => 'eager',
+									'decoding' => 'async',
+									// Real card widths (sass/sections/_destaques.scss).
+									'sizes'    => '(max-width: 640px) 72vw, (max-width: 768px) 50vw, (max-width: 1350px) 19vw, 250px',
+								];
+								if (0 === $destaques->current_post) {
+									$destaque_image['fetchpriority'] = 'high';
+									$destaque_image['sizes']         = str_replace('72vw', '100vw', $destaque_image['sizes']);
+								} else {
+									uf_the_wide_screen_preload(get_post_thumbnail_id(), [320, 180], $destaque_image['sizes']);
+								}
+								the_post_thumbnail([320, 180], $destaque_image);
 								?>
 							</div>
 							<span class="destaque-date"><?php echo get_the_date(); ?></span>

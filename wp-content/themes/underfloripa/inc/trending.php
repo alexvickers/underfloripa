@@ -435,6 +435,32 @@ function uf_home_section_query($args, $count)
 }
 
 /**
+ * Print a preload that gives a home page image high priority on wide screens
+ * only. The same HTML goes to every device (pages are cached), and on phones
+ * these images must not compete with the first Destaque.
+ *
+ * @param int          $image_id Attachment ID.
+ * @param string|int[] $size     The size the <img> uses.
+ * @param string       $sizes    The sizes attribute the <img> uses. Both must match
+ *                               the <img>, or the browser downloads two files.
+ */
+function uf_the_wide_screen_preload($image_id, $size, $sizes)
+{
+	$src = wp_get_attachment_image_url($image_id, $size);
+	if (! $src) {
+		return;
+	}
+
+	$srcset = wp_get_attachment_image_srcset($image_id, $size);
+
+	printf(
+		'<link rel="preload" as="image" fetchpriority="high" media="(min-width: 1025px)" href="%s"%s>',
+		esc_url($src),
+		$srcset ? sprintf(' imagesrcset="%s" imagesizes="%s"', esc_attr($srcset), esc_attr($sizes)) : ''
+	);
+}
+
+/**
  * The "Últimas Publicações" widget is for internal pages only: the home page
  * already lists the newest posts.
  *
