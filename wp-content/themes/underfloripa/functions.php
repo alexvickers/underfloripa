@@ -56,6 +56,9 @@ add_filter( 'post_class', 'uf_album_review_post_class' );
 
 // Enqueue styles and scripts
 function underfloripa_assets() {
+	// Loaded as a normal stylesheet on purpose. Loading it in the background
+	// (media="print" until ready) paints the page unstyled first, and the header
+	// and everything under it then jump into place (layout shift).
 	wp_enqueue_style(
 		'underfloripa-main',
 		get_template_directory_uri() . '/css/main.css',
@@ -80,18 +83,6 @@ function underfloripa_assets() {
 	);
 }
 add_action('wp_enqueue_scripts', 'underfloripa_assets');
-
-add_filter('style_loader_tag', function ($html, $handle) {
-	if ($handle !== 'underfloripa-main') {
-		return $html;
-	}
-
-	return str_replace(
-		"rel='stylesheet'",
-		"rel='stylesheet' media='print' onload=\"this.media='all'\"",
-		$html
-	);
-}, 10, 2);
 
 function underfloripa_optimize_jquery() {
 	if (is_admin()) return;

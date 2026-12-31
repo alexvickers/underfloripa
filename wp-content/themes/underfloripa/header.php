@@ -15,11 +15,6 @@ if (! defined('ABSPATH')) {
 	<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/heebo-latin.woff2'); ?>" as="font" type="font/woff2" crossorigin>
 	<link rel="preload" href="<?php echo esc_url(get_template_directory_uri() . '/assets/fonts/archivo-condensed-latin.woff2'); ?>" as="font" type="font/woff2" crossorigin>
 
-	<?php // main.css itself is enqueued in functions.php with its file time as version, so browsers never keep an old copy. ?>
-	<noscript>
-		<link rel="stylesheet" href="<?php echo esc_url(add_query_arg('ver', filemtime(get_template_directory() . '/css/main.css'), get_template_directory_uri() . '/css/main.css')); ?>">
-	</noscript>
-
 	<?php wp_head(); ?>
 </head>
 
@@ -31,14 +26,14 @@ if (! defined('ABSPATH')) {
 				<?php if (is_front_page()) { ?>
 					<h1 class="site-title">
 						<span class="logo-svg" aria-hidden="true">
-							<img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/logo-underfloripa.svg" alt="Under Floripa Logo" role="presentation" />
+							<img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/logo-underfloripa.svg" alt="Under Floripa Logo" role="presentation" width="400" height="50" />
 						</span>
 						<span class="visually-hidden">Under Floripa</span>
 					</h1>
 				<?php } else { ?>
 					<p class="site-title">
 						<span class="logo-svg" aria-hidden="true">
-							<img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/logo-underfloripa.svg" alt="Under Floripa Logo" role="presentation" />
+							<img src="<?php echo get_stylesheet_directory_uri(); ?>/assets/img/logo-underfloripa.svg" alt="Under Floripa Logo" role="presentation" width="400" height="50" />
 						</span>
 						<span class="visually-hidden">Under Floripa</span>
 					</p>
@@ -57,7 +52,7 @@ if (! defined('ABSPATH')) {
 			<div class="nav-container site-container">
 				<div class="nav-left">
 					<a class="mini-logo" href="<?php echo home_url(); ?>" target="_self">
-						<img src="<?php echo get_template_directory_uri(); ?>/assets/img/logo-uf.svg" alt="Underfloripa logo icon" />
+						<img src="<?php echo get_template_directory_uri(); ?>/assets/img/logo-uf.svg" alt="Underfloripa logo icon" width="163" height="126" />
 					</a>
 					<?php wp_nav_menu([
 						'theme_location' => 'main_menu',

@@ -9,6 +9,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
 
+### Fixed
+
+- **Theme**: the logo, menu and everything under them no longer jump while a page loads (PageSpeed's "layout shift"). The theme's stylesheet was loaded in the background, so pages appeared unstyled for a moment first; it now loads before the page is drawn. Both logos carry their size, and their files are about 40% smaller with the same look. Version 1.29.3. (#157)
+
 ## [Share 1.8.1] - 2026-12-29
 
 ### Added
