@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.2 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.3 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.2 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.8.2 |
@@ -58,7 +58,7 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - Ads: templates print every AdSense unit with `uf_the_ad()` (`inc/ads.php`), an empty box without Google's code. `assets/js/lazy-ads.js` requests the ad when its box is within 600px of the screen; boxes hidden with CSS, such as the header banner on phones, never request one. Story listings (Notícias, Resenhas, categories, authors) have one ad after the sixth story (`uf_the_listing_ad()`) and the agenda one between two dates, after about 10 shows (`uf_get_agenda_ad_date()`); short lists have none. Posts and events have no ad above the headline. Ads in sidebar widgets are HTML blocks edited in the admin and are not covered unless they use the same markup.
 - `assets/js/`: header, lazy-loaded ads, load more, share buttons (`share.js`, single posts only).
 - `assets/fonts/`: the self-hosted fonts, Archivo Condensed (headlines and labels) and Heebo (body text), with their licence (`OFL.txt`). Declared in `sass/base/_fonts.scss` and preloaded in `header.php`; nothing loads from Google Fonts.
-- `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed.
+- `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed. `main.css` is loaded as a normal stylesheet, not in the background, so the page never paints unstyled and jumps (layout shift).
 
 ### Album reviews
 
