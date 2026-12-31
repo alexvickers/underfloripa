@@ -40,17 +40,16 @@ if ($destaques->have_posts()) : ?>
 								<?php
 								// All five are on screen at once on computers, so none is
 								// lazy: any of them can be the page's main image there. The
-								// first is the main image on phones and has priority everywhere.
+								// first is the main image on phones and has priority everywhere
+								// (also preloaded in the <head>, see inc/trending.php).
 								$destaque_image = [
 									'alt'      => get_the_title(),
 									'loading'  => 'eager',
 									'decoding' => 'async',
-									// Real card widths (sass/sections/_destaques.scss).
-									'sizes'    => '(max-width: 640px) 72vw, (max-width: 768px) 50vw, (max-width: 1350px) 19vw, 250px',
+									'sizes'    => uf_get_destaque_sizes(0 === $destaques->current_post),
 								];
 								if (0 === $destaques->current_post) {
 									$destaque_image['fetchpriority'] = 'high';
-									$destaque_image['sizes']         = str_replace('72vw', '100vw', $destaque_image['sizes']);
 								} else {
 									uf_the_wide_screen_preload(get_post_thumbnail_id(), [320, 180], $destaque_image['sizes']);
 								}
