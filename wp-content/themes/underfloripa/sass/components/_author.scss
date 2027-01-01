@@ -94,12 +94,6 @@
 	}
 }
 
-// Several authors at the end of a post: boxes closer together (the margins
-// collapse, so this takes 1.5rem off the usual 3rem).
-.author-bio + .author-bio {
-	margin-top: -1.5rem;
-}
-
 // "Autores atuais" block (Sobre page): the same boxes, stacked closer together.
 .uf-current-writers {
 	margin: 2rem 0;

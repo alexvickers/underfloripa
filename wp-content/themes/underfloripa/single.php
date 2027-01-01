@@ -117,9 +117,7 @@ get_header(); ?>
 						<?php the_content(); ?>
 					</div>
 					<?php get_template_part('template-parts/share-buttons'); ?>
-					<?php foreach (uf_get_post_author_ids() as $uf_author_id) : ?>
-						<?php get_template_part('template-parts/author-bio', null, ['author_id' => $uf_author_id]); ?>
-					<?php endforeach; ?>
+					<?php get_template_part('template-parts/author-bio'); // The post's own author only, also on co-signed stories. ?>
 				</article>
 
 				<?php uf_the_ad('3442625715', [
