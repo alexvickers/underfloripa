@@ -7,13 +7,21 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
-- **Theme**: stories can be signed by two or more authors. A "Coautores" box in the post editor adds the others after the post's author, and every name shows in the byline, in the lists and cards, and as its own box at the end of the story. The story is listed on each author's page, and co-authors count for "Autores atuais", the RSS feed, link previews and the data Google reads. Posts with one author look the same. New files `inc/coauthors.php` and `acf-json/group_6b47e1c0a2d31.json`. Version 1.30.0. (#166)
 - **Share**: Instagram carousel for the Você Precisa Conhecer column, in four slides: cover with two photos, who the artist is with an album cover, a second text with a tall photo, and the show's date, venue and tickets, or a short text when there is no show coming. Claude writes the texts and the caption. New file `includes/carousel-discover.php`. Version 1.9.0. (#165)
 
 ### Changed
 
-- **Theme**: Google's ad code no longer loads while a page opens. Site Kit's copy of the AdSense library is left out of the top of the page (`googlesitekit_adsense_tag_blocked`), and `assets/js/lazy-ads.js` loads it for the first ad that comes near the screen, after the reader scrolls, touches, moves the mouse or presses a key. Version 1.29.9. (#164)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
+
+## [Theme 1.30.0] - 2027-01-01
+
+### Added
+
+- **Theme**: stories can be signed by two or more authors. A "Coautores" box in the post editor adds the others after the post's author, and every name shows in the byline, in the lists and cards, and as its own box at the end of the story. The story is listed on each author's page, and co-authors count for "Autores atuais", the RSS feed, link previews and the data Google reads. Posts with one author look the same. New files `inc/coauthors.php` and `acf-json/group_6b47e1c0a2d31.json`. Version 1.30.0. (#166)
+
+### Changed
+
+- **Theme**: Google's ad code no longer loads while a page opens. Site Kit's copy of the AdSense library is left out of the top of the page (`googlesitekit_adsense_tag_blocked`), and `assets/js/lazy-ads.js` loads it for the first ad that comes near the screen, after the reader scrolls, touches, moves the mouse or presses a key. Version 1.29.9. (#164)
 
 ## [Theme 1.29.8] - 2026-12-31
 
