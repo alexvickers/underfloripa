@@ -1,0 +1,52 @@
+{
+    "key": "group_6b47e1c0a2d31",
+    "title": "Coautores",
+    "fields": [
+        {
+            "key": "field_6b47e1c0a2d32",
+            "label": "Também assinam este texto",
+            "name": "uf_coauthors",
+            "aria-label": "",
+            "type": "user",
+            "instructions": "Só para textos com mais de um autor. O autor do post aparece primeiro; adicione aqui os outros, na ordem da assinatura.",
+            "required": 0,
+            "conditional_logic": 0,
+            "wrapper": {
+                "width": "",
+                "class": "",
+                "id": ""
+            },
+            "role": [
+                "administrator",
+                "editor",
+                "author",
+                "contributor"
+            ],
+            "return_format": "id",
+            "multiple": 1,
+            "allow_null": 1,
+            "allow_in_bindings": 0,
+            "bidirectional": 0,
+            "bidirectional_target": []
+        }
+    ],
+    "location": [
+        [
+            {
+                "param": "post_type",
+                "operator": "==",
+                "value": "post"
+            }
+        ]
+    ],
+    "menu_order": 0,
+    "position": "side",
+    "style": "default",
+    "label_placement": "top",
+    "instruction_placement": "label",
+    "hide_on_screen": "",
+    "active": true,
+    "description": "Outros autores do texto, além do autor do post.",
+    "show_in_rest": 0,
+    "modified": 1798838400
+}

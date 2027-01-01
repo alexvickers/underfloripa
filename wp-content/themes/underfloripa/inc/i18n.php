@@ -50,8 +50,8 @@ add_action('wp_ajax_load_more_posts', 'uf_theme_use_site_language', 1);
 add_action('wp_ajax_load_more_search', 'uf_theme_use_site_language', 1);
 
 /**
- * Translate the labels and help texts of the album review fields, which live
- * in acf-json/ in Portuguese. Runs only when a field is shown, so the saved
+ * Translate the labels and help texts of the album review and co-author
+ * fields, which live in acf-json/ in Portuguese. Runs only when a field is shown, so the saved
  * field group is never changed.
  *
  * @param array|false $field ACF field, or false when another filter hid it.
@@ -78,6 +78,7 @@ foreach (
 		'field_67dddaa8cb970', // Record label.
 		'field_67e848a3ea7a3', // Score.
 		'field_67e848ccea7a4', // Summary.
+		'field_6b47e1c0a2d32', // Co-authors.
 	] as $uf_field_key
 ) {
 	add_filter('acf/prepare_field/key=' . $uf_field_key, 'uf_theme_translate_acf_field');

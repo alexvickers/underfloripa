@@ -7,6 +7,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Added
 
+- **Theme**: stories can be signed by two or more authors. A "Coautores" box in the post editor adds the others after the post's author, and every name shows in the byline, in the lists and cards, and as its own box at the end of the story. The story is listed on each author's page, and co-authors count for "Autores atuais", the RSS feed, link previews and the data Google reads. Posts with one author look the same. New files `inc/coauthors.php` and `acf-json/group_6b47e1c0a2d31.json`. Version 1.30.0. (#166)
 - **Share**: Instagram carousel for the Você Precisa Conhecer column, in four slides: cover with two photos, who the artist is with an album cover, a second text with a tall photo, and the show's date, venue and tickets, or a short text when there is no show coming. Claude writes the texts and the caption. New file `includes/carousel-discover.php`. Version 1.9.0. (#165)
 
 ### Changed

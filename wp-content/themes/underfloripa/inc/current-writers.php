@@ -5,8 +5,8 @@ if (! defined('ABSPATH')) {
 }
 
 /**
- * Current writers: authors with at least one published post in the last
- * 12 months, shown by the "Autores atuais" block on the Sobre page.
+ * Current writers: authors (and co-authors) with at least one published
+ * post in the last 12 months, shown by the "Autores atuais" block on the Sobre page.
  */
 
 /**
@@ -35,11 +35,26 @@ function uf_get_current_writer_ids() {
 			)
 		);
 
+		// Co-authors (inc/coauthors.php): one serialized list of IDs per post.
+		$coauthor_lists = $wpdb->get_col(
+			$wpdb->prepare(
+				"SELECT m.meta_value FROM {$wpdb->postmeta} m
+				INNER JOIN {$wpdb->posts} p ON p.ID = m.post_id
+				WHERE m.meta_key = %s AND m.meta_value <> ''
+				AND p.post_type = 'post' AND p.post_status = 'publish' AND p.post_date >= %s",
+				UF_COAUTHORS_META,
+				$since
+			)
+		);
+		foreach ($coauthor_lists as $list) {
+			$author_ids = array_merge($author_ids, (array) maybe_unserialize($list));
+		}
+
 		$ids = [];
 		if (! empty($author_ids)) {
 			// Sorted by name, and drops IDs of users that no longer exist.
 			$ids = get_users([
-				'include' => array_map('absint', $author_ids),
+				'include' => array_unique(array_map('absint', $author_ids)),
 				'orderby' => 'display_name',
 				'order'   => 'ASC',
 				'fields'  => 'ID',

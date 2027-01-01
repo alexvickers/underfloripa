@@ -62,9 +62,7 @@ if (! empty($args['main_image'])) {
 			<time datetime="<?php echo esc_attr(get_the_date('c')); ?>" itemprop="datePublished">
 				<?php echo esc_html(get_the_date()); ?>
 			</time>
-			<span class="news-meta__author" itemprop="author" itemscope itemtype="https://schema.org/Person">
-				<a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>" itemprop="name"><?php the_author(); ?></a>
-			</span>
+			<?php echo uf_get_news_meta_authors(true); // Escaped in inc/coauthors.php. ?>
 		</div>
 	</div>
 </article>

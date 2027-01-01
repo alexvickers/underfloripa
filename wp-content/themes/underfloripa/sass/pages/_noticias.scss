@@ -252,9 +252,9 @@
 }
 
 // Archives (archive.php, author.php): the category or the author is already in
-// the page's title.
+// the page's title. Stories signed with someone else still name everyone.
 .news-list--one-category .news-category,
-.news-list--one-author .news-meta__author {
+.news-list--one-author .news-meta__author:not(.news-meta__author--shared) {
 	display: none;
 }
 
