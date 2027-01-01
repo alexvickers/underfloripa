@@ -70,7 +70,8 @@ function underfloripa_assets() {
 		get_stylesheet_directory_uri() . '/assets/js/header.js',
 		[],
 		filemtime(get_template_directory() . '/assets/js/header.js'),
-		true
+		// Deferred: the browser draws the page and gets its main image first.
+		['strategy' => 'defer', 'in_footer' => true]
 	);
 
 	wp_enqueue_script(
@@ -78,7 +79,7 @@ function underfloripa_assets() {
 		get_stylesheet_directory_uri() . '/assets/js/lazy-ads.js',
 		[],
 		filemtime(get_template_directory() . '/assets/js/lazy-ads.js'),
-		true
+		['strategy' => 'defer', 'in_footer' => true]
 	);
 }
 add_action('wp_enqueue_scripts', 'underfloripa_assets');
