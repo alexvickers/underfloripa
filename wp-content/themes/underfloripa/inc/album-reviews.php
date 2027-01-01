@@ -374,12 +374,7 @@ function uf_album_review_json_ld($data, $jsonld = null)
 			'bestRating'  => '10',
 			'worstRating' => '0',
 		],
-		'author'           => [
-			'@type' => 'Person',
-			'@id'   => get_author_posts_url($post->post_author),
-			'name'  => get_the_author_meta('display_name', $post->post_author),
-			'url'   => get_author_posts_url($post->post_author),
-		],
+		'author'           => uf_get_post_authors_json_ld($post),
 		'publisher'        => ['@id' => home_url('/#organization')],
 		'mainEntityOfPage' => ['@id' => $permalink . '#webpage'],
 	];

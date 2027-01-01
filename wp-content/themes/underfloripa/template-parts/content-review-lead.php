@@ -45,9 +45,7 @@ $uf_summary = uf_get_album_review_summary();
 			<?php endif; ?>
 			<div class="news-meta">
 				<time datetime="<?php echo esc_attr(get_the_date('c')); ?>"><?php echo esc_html(get_the_date()); ?></time>
-				<span class="news-meta__author">
-					<a href="<?php echo esc_url(get_author_posts_url(get_the_author_meta('ID'))); ?>"><?php the_author(); ?></a>
-				</span>
+				<?php echo uf_get_news_meta_authors(); // Escaped in inc/coauthors.php. ?>
 			</div>
 		</div>
 	</div>

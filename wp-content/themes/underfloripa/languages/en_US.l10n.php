@@ -80,5 +80,10 @@ return [
 		'De 0 a 10, em passos de 0.1, com ponto (ex.: 9.1).' => 'From 0 to 10, in steps of 0.1, with a dot (e.g. 9.1).',
 		'Resumo'            => 'Summary',
 		'Frase curta exibida no bloco, abaixo da gravadora.' => 'Short sentence shown in the block, below the record label.',
+
+		// Co-authors box: inc/coauthors.php, acf-json/group_6b47e1c0a2d31.json.
+		'Coautores'                 => 'Co-authors',
+		'Também assinam este texto' => 'Also signed by',
+		'Só para textos com mais de um autor. O autor do post aparece primeiro; adicione aqui os outros, na ordem da assinatura.' => 'Only for stories with more than one author. The post\'s author comes first; add the others here, in byline order.',
 	],
 ];

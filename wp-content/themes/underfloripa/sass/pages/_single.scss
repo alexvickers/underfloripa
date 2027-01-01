@@ -38,6 +38,15 @@
 			}
 		}
 
+		// Several authors: the photos overlap a little.
+		.entry-author-photo + .entry-author-photo {
+			margin-left: -1.375rem;
+
+			img {
+				box-shadow: 0 0 0 2px $color-offwhite;
+			}
+		}
+
 		.entry-byline-text {
 			min-width: 0;
 			line-height: 1.35;
@@ -48,10 +57,15 @@
 			display: inline-block;
 			font-size: $fs-base;
 			color: $color-dark;
+			word-spacing: 0.12em; // Keeps the "e" between two names readable.
 
-			&:hover,
-			&:focus-visible {
-				color: $color-accent;
+			a {
+				color: inherit;
+
+				&:hover,
+				&:focus-visible {
+					color: $color-accent;
+				}
 			}
 		}
 

@@ -45,15 +45,23 @@
 		}
 	}
 
+	// Several authors: the photos overlap a little.
+	.coluna-byline__photo + .coluna-byline__photo {
+		margin-left: -1.25rem;
+	}
+
 	.coluna-byline__author {
 		display: block;
 		font-weight: 700;
-		color: inherit;
 
-		&:hover,
-		&:focus-visible {
+		a {
 			color: inherit;
-			text-decoration: underline;
+
+			&:hover,
+			&:focus-visible {
+				color: inherit;
+				text-decoration: underline;
+			}
 		}
 	}
 }

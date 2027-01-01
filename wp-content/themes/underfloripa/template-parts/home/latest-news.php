@@ -41,7 +41,7 @@ if (! defined('ABSPATH')) {
 				</a>
 				<div class="post-info">
 					<span class="post-date"><?php echo get_the_date(); ?></span> –
-					<span class="post-author"><?php the_author(); ?></span>
+					<span class="post-author"><?php echo esc_html(uf_get_post_authors_names()); ?></span>
 				</div>
 				<div class="post-excerpt">
 					<a href="<?php the_permalink(); ?>">
@@ -88,7 +88,7 @@ if (! defined('ABSPATH')) {
 						</h3>
 						<div class="post-info">
 							<span class="post-date"><?php echo get_the_date(); ?></span>
-							<span class="post-author"><?php the_author(); ?></span>
+							<span class="post-author"><?php echo esc_html(uf_get_post_authors_names()); ?></span>
 						</div>
 					</div>
 				</article>

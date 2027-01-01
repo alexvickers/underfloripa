@@ -203,7 +203,8 @@ function uf_get_listing_request_args($request)
 	}
 
 	if (! empty($request['author_id'])) {
-		$args['author'] = absint($request['author_id']);
+		$args['author']             = absint($request['author_id']);
+		$args['uf_with_coauthored'] = true; // Same as the page: inc/coauthors.php.
 	}
 
 	foreach (['year', 'monthnum', 'day'] as $part) {
