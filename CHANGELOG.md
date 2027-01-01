@@ -11,6 +11,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
+- **Theme**: stories signed by several authors show only the main author's box at the end. The byline, lists and author pages still name everyone. Version 1.30.1. (#PRNUM)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
 
 ## [Theme 1.30.0] - 2027-01-01
