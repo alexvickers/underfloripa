@@ -6,7 +6,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.8 |
+| Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.9 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.2 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.9.0 |
@@ -55,7 +55,7 @@ Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfl
 - Images: the browser's own lazy loading (`loading="lazy"`), not Smush's, which is off. Only the page's main image loads at once with `fetchpriority="high"`: the first Destaque on the home page, the featured image on posts and events, and the lead story on Notícias (class `lcp`). WebP copies come from the Converter for Media plugin, so templates keep the normal image URLs.
 - Share buttons: under the story on single posts (`template-parts/share-buttons.php`, `inc/share-buttons.php`): WhatsApp, Facebook, X, Threads and Bluesky as plain links to each network's own share page, "Copiar link", and on phones a pink "Compartilhar" button that opens the phone's own share sheet. No third-party scripts or tracking; the icons are inline SVG (Simple Icons, CC0; Lucide, ISC). Filters: `uf_share_links` (add, remove or reorder networks) and `uf_show_share_buttons`.
 - Byline: single posts show the author's photo (small and round) and name under the title, both linking to the author page, with the dates underneath. The photo is the one uploaded in the author's profile ("custom_author_avatar"), otherwise their WordPress avatar, from `uf_get_author_avatar_html()` (`inc/authors.php`), which the author box at the end of the post uses too, so the page downloads it once. No script.
-- Ads: templates print every AdSense unit with `uf_the_ad()` (`inc/ads.php`), an empty box without Google's code. `assets/js/lazy-ads.js` requests the ad when its box is within 600px of the screen; boxes hidden with CSS, such as the header banner on phones, never request one. Story listings (Notícias, Resenhas, categories, authors) have one ad after the sixth story (`uf_the_listing_ad()`) and the agenda one between two dates, after about 10 shows (`uf_get_agenda_ad_date()`); short lists have none. Posts and events have no ad above the headline. Ads in sidebar widgets are HTML blocks edited in the admin and are not covered unless they use the same markup.
+- Ads: templates print every AdSense unit with `uf_the_ad()` (`inc/ads.php`), an empty box without Google's code. `assets/js/lazy-ads.js` requests the ad when its box is within 600px of the screen, and none before the reader first scrolls, touches, moves the mouse or presses a key. Site Kit's own copy of the AdSense library is left out of the page (`googlesitekit_adsense_tag_blocked` in `inc/ads.php`); boxes hidden with CSS, such as the header banner on phones, never request one. Story listings (Notícias, Resenhas, categories, authors) have one ad after the sixth story (`uf_the_listing_ad()`) and the agenda one between two dates, after about 10 shows (`uf_get_agenda_ad_date()`); short lists have none. Posts and events have no ad above the headline. Ads in sidebar widgets are HTML blocks edited in the admin and are not covered unless they use the same markup.
 - `assets/js/`: header, lazy-loaded ads, load more, share buttons (`share.js`, single posts only).
 - `assets/fonts/`: the self-hosted fonts, Archivo Condensed (headlines and labels) and Heebo (body text), with their licence (`OFL.txt`). Declared in `sass/base/_fonts.scss` and preloaded in `header.php`; nothing loads from Google Fonts.
 - `sass/`: styles, compiled to `css/` with Gulp. `css/` is not committed. `main.css` and the cookie banner's styles are printed inside the page (`inc/inline-styles.php`), so nothing blocks the first paint and the page never shows unstyled and jumps. After changing the styles, empty W3 Total Cache, or cached pages keep the old ones.
@@ -118,7 +118,7 @@ Features, settings, files and how to build its zip are in the plugin's own [READ
 
 Only open work is listed here. Finished items are removed once they merge; what shipped, and when, is in `CHANGELOG.md`. Items marked *outside the repo* are WordPress settings, the host or design work, not code here.
 
-**Where things stand (2026-12-31):** theme 1.29.7, Events 1.14.1, Revisor 1.5.0, Compartilhar Under Floripa 1.8.2 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
+**Where things stand (2026-12-31):** theme 1.29.8, Events 1.14.1, Revisor 1.5.0, Compartilhar Under Floripa 1.8.0 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
 
 This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
