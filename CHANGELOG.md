@@ -5,6 +5,10 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ## [Unreleased]
 
+### Added
+
+- **Share**: Instagram carousel for the Você Precisa Conhecer column, in four slides: cover with two photos, who the artist is with an album cover, a second text with a tall photo, and the show's date, venue and tickets, or a short text when there is no show coming. Claude writes the texts and the caption. New file `includes/carousel-discover.php`. Version 1.9.0. (#165)
+
 ### Changed
 
 - **Theme**: Google's ad code no longer loads while a page opens. Site Kit's copy of the AdSense library is left out of the top of the page (`googlesitekit_adsense_tag_blocked`), and `assets/js/lazy-ads.js` loads it for the first ad that comes near the screen, after the reader scrolls, touches, moves the mouse or presses a key. Version 1.29.9. (#164)
@@ -34,6 +38,12 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 - **Theme**: the logo, menu and everything under them no longer jump while a page loads (PageSpeed's "layout shift"). The theme's stylesheet was loaded in the background, so pages appeared unstyled for a moment first; it now loads before the page is drawn. Both logos carry their size, and their files are about 40% smaller with the same look. Version 1.29.3. (#157)
 - **Theme**: the home page's top images load right away on computers. PageSpeed warned that the main image was lazy-loaded and had no high priority; there it can be any of the five Destaques or the lead photo of Últimas Notícias, depending on the ad above the news. None of them is lazy now, and wide screens fetch them first (`uf_the_wide_screen_preload()` in `inc/trending.php`). On phones only the first Destaque keeps high priority. Version 1.29.4. (#158)
+
+## [Share 1.8.2] - 2026-12-29
+
+### Changed
+
+- **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
 
 ## [Share 1.8.1] - 2026-12-29
 

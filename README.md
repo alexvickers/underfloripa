@@ -9,7 +9,7 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 | Underfloripa theme | `wp-content/themes/underfloripa` | 1.29.9 |
 | [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.2 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
-| [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.8.2 |
+| [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.9.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
 
 When a new custom plugin is added, give it a section under **Plugins** below, a row in this table, and an exception in `.gitignore` (all of `wp-content/plugins/*` is ignored by default). A plugin with more than a few features keeps its details in its own `README.md`, and its section here stays short and links to it.
@@ -98,7 +98,7 @@ Features, requirements, fields, supported ticket sites, files and deploy steps a
 
 ### Compartilhar Under Floripa
 
-Ready-to-post material for social networks, made by the editor from the post itself (`wp-content/plugins/underfloripa-share`, text domain `underfloripa-share`): a WhatsApp message for new stories, and the Instagram carousels of the Singles Singulares and Indispensáveis columns, the album reviews, the interviews and the news. It does not post anything by itself.
+Ready-to-post material for social networks, made by the editor from the post itself (`wp-content/plugins/underfloripa-share`, text domain `underfloripa-share`): a WhatsApp message for new stories, and the Instagram carousels of the Singles Singulares, Indispensáveis and Você Precisa Conhecer columns, the album reviews, the interviews and the news. It does not post anything by itself.
 
 Features, files, the carousel's art (kept out of this public repository) and deploy steps are in the plugin's own [README](wp-content/plugins/underfloripa-share/README.md).
 
@@ -150,7 +150,7 @@ From the [December 2026 site review](https://claude.ai/artifact/QrZgYzEdCNHM6Ya8
 
 ### Instagram carousels (Phase D)
 
-Singles Singulares, album reviews, Indispensáveis, interviews and news are done (Compartilhar Under Floripa 1.8.0). The slides are drawn in the browser, so the host doesn't need Imagick.
+Singles Singulares, album reviews, Indispensáveis, interviews, news and Você Precisa Conhecer are done (Compartilhar Under Floripa 1.9.0). The slides are drawn in the browser, so the host doesn't need Imagick.
 
 - [ ] The other carousel types, one at a time, once Alexandre lists them.
 

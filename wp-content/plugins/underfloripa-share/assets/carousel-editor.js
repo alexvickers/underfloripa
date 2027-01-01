@@ -36,7 +36,7 @@
 	}
 
 	/** Photos of each item, by carousel type. An Indispensáveis, interview or news carousel also has one of its own, on the cover. */
-	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ], picks: [ 'cover' ], interview: [ 'photo' ], news: [ 'photo' ] };
+	var PHOTOS = { singles: [ 'cover', 'band' ], review: [ 'cover', 'band', 'band2' ], picks: [ 'cover' ], interview: [ 'photo' ], news: [ 'photo' ], discover: [ 'band', 'band2', 'cover', 'photo' ] };
 
 	/** Position of each photo as the server stores it, without the loaded image. */
 	function forServer( carousel ) {
@@ -109,6 +109,28 @@
 				} )
 			};
 		}
+		if ( 'discover' === carousel.type ) {
+			return {
+				artist: carousel.artist,
+				place: carousel.place,
+				event: carousel.event,
+				details: carousel.details,
+				note: carousel.note,
+				caption: carousel.caption,
+				items: carousel.items.map( function ( item ) {
+					return {
+						text: item.text,
+						headline: item.headline,
+						more: item.more,
+						source: item.source,
+						band: photo( item.band ),
+						band2: photo( item.band2 ),
+						cover: photo( item.cover ),
+						photo: photo( item.photo )
+					};
+				} )
+			};
+		}
 		return {
 			number: carousel.number,
 			subtitle: carousel.subtitle,
@@ -157,6 +179,15 @@
 				{ type: 'news-details', event: carousel.event, details: carousel.details }
 			];
 		}
+		if ( 'discover' === carousel.type ) {
+			var only = carousel.items[ 0 ];
+			return [
+				{ type: 'discover-cover', artist: carousel.artist, place: carousel.place, band: only.band, band2: only.band2 },
+				{ type: 'discover-text', headline: carousel.artist, text: only.text, cover: only.cover },
+				{ type: 'discover-more', headline: only.headline, text: only.more, photo: only.photo },
+				{ type: 'discover-details', event: carousel.event, details: carousel.details }
+			];
+		}
 		return [ { type: 'cover', subtitle: carousel.subtitle, number: carousel.number } ].concat(
 			carousel.items.map( function ( item ) {
 				return Object.assign( { type: 'single' }, item );
@@ -180,6 +211,8 @@
 			name = 'entrevista-' + ( slug( carousel.artist ) || 'x' );
 		} else if ( 'news' === carousel.type ) {
 			name = 'noticia-' + ( slug( carousel.headline ) || 'x' );
+		} else if ( 'discover' === carousel.type ) {
+			name = 'voce-precisa-conhecer-' + ( slug( carousel.artist ) || 'x' );
 		}
 		return name + '-' + ( index < 9 ? '0' : '' ) + ( index + 1 ) + '.jpg';
 	}
@@ -510,6 +543,19 @@
 					} );
 					return;
 				}
+				if ( 'discover' === carousel.type ) {
+					change( function ( current ) {
+						return {
+							artist: texts.artist,
+							place: texts.place,
+							event: texts.event,
+							details: texts.details,
+							caption: texts.caption,
+							items: [ Object.assign( {}, current.items[ 0 ], texts.items[ 0 ] ) ]
+						};
+					} );
+					return;
+				}
 				if ( 'interview' === carousel.type ) {
 					change( function ( current ) {
 						return {
@@ -757,6 +803,22 @@
 			);
 		}
 
+		/** What Claude should know besides the post, for the news and Você Precisa Conhecer. */
+		function noteBox() {
+			return el(
+				'div',
+				{ className: 'uf-carousel__fields uf-carousel__intro', key: 'note' },
+				el( C.TextareaControl, {
+					label: t( 'O que mudou desde o post? (opcional)' ),
+					help: t( 'Troca de banda, novo horário, ingressos esgotados. O Claude usa isto no lugar do que está no post. Ele escreve para publicar hoje: se for outro dia, diga aqui.' ),
+					value: carousel.note,
+					rows: 2,
+					__nextHasNoMarginBottom: true,
+					onChange: ownField( 'note' )
+				} )
+			);
+		}
+
 		/** Slides of a news story, with their fields. */
 		function newsSlides() {
 			var slides = slidesOf( carousel );
@@ -795,18 +857,7 @@
 				);
 			}
 			return [
-				el(
-					'div',
-					{ className: 'uf-carousel__fields uf-carousel__intro', key: 'note' },
-					el( C.TextareaControl, {
-						label: t( 'O que mudou desde o post? (opcional)' ),
-						help: t( 'Troca de banda, novo horário, ingressos esgotados. O Claude usa isto no lugar do que está no post. Ele escreve para publicar hoje: se for outro dia, diga aqui.' ),
-						value: carousel.note,
-						rows: 2,
-						__nextHasNoMarginBottom: true,
-						onChange: ownField( 'note' )
-					} )
-				),
+				noteBox(),
 				row( 0, '', t( 'Abertura' ), el(
 					wp.element.Fragment,
 					null,
@@ -830,6 +881,82 @@
 					null,
 					el( C.TextControl, { label: t( 'Nome do evento' ), value: carousel.event, __nextHasNoMarginBottom: true, onChange: ownField( 'event' ) } ),
 					el( C.TextareaControl, { label: t( 'Local, data e ingressos' ), help: t( 'Uma linha em branco separa os blocos.' ), value: carousel.details, rows: 8, __nextHasNoMarginBottom: true, onChange: ownField( 'details' ) } ),
+					captionBox()
+				) )
+			];
+		}
+
+		/** Slides of a Você Precisa Conhecer column, with their fields. */
+		function discoverSlides() {
+			var slides = slidesOf( carousel );
+			var item = carousel.items[ 0 ];
+			function itemField( key ) {
+				return function ( value ) {
+					var update = {};
+					update[ key ] = value;
+					changeItem( item.key, update );
+				};
+			}
+			function photoControl( name, label, failedText ) {
+				return el( PhotoControl, {
+					label: label,
+					photo: item[ name ],
+					failedText: failedText || t( 'Não consegui abrir a foto. Escolha outra.' ),
+					onChange: function ( values ) {
+						changePhoto( item.key, name, values );
+					}
+				} );
+			}
+			function row( index, label, fields ) {
+				return el(
+					'div',
+					{ className: 'uf-carousel__slide', key: index },
+					el( Preview, {
+						slide: slides[ index ],
+						index: 0,
+						label: label,
+						onMove: index < 3 ? function ( photo, position ) {
+							changePhoto( item.key, photo, position );
+						} : null
+					} ),
+					el( 'div', { className: 'uf-carousel__fields' }, el( 'h3', null, label ), fields )
+				);
+			}
+			return [
+				noteBox(),
+				row( 0, t( 'Abertura' ), el(
+					wp.element.Fragment,
+					null,
+					el( 'div', { className: 'uf-carousel__pair' },
+						el( C.TextControl, { label: t( 'Artista' ), value: carousel.artist, __nextHasNoMarginBottom: true, onChange: ownField( 'artist' ) } ),
+						el( C.TextControl, { label: t( 'De onde é' ), value: carousel.place, __nextHasNoMarginBottom: true, onChange: ownField( 'place' ) } )
+					),
+					el( 'div', { className: 'uf-carousel__pair' },
+						photoControl( 'band', t( 'Foto da esquerda' ) ),
+						photoControl( 'band2', t( 'Foto da direita' ) )
+					),
+					el( 'p', { className: 'uf-carousel__note' }, t( 'Arraste as fotos no card para ajustar o enquadramento. Elas ficam em preto e branco sozinhas.' ) )
+				) ),
+				row( 1, t( 'Quem é' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextareaControl, { label: t( 'Texto' ), value: item.text, rows: 6, __nextHasNoMarginBottom: true, onChange: itemField( 'text' ) } ),
+					photoControl( 'cover', t( 'Capa do álbum' ), t( 'Não consegui buscar a capa. Escolha uma imagem.' ) ),
+					el( 'p', { className: 'uf-carousel__note' }, t( 'A capa vem do player do post. Se o texto fala de outro disco, troque.' ) )
+				) ),
+				row( 2, t( 'Show ou mais sobre o artista' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextControl, { label: t( 'Chamada' ), value: item.headline, __nextHasNoMarginBottom: true, onChange: itemField( 'headline' ) } ),
+					el( C.TextareaControl, { label: t( 'Texto' ), value: item.more, rows: 6, __nextHasNoMarginBottom: true, onChange: itemField( 'more' ) } ),
+					photoControl( 'photo', t( 'Foto' ) ),
+					el( 'p', { className: 'uf-carousel__note' }, t( 'O quadro é alto e estreito: fotos em pé funcionam melhor.' ) )
+				) ),
+				row( 3, t( 'Card final' ), el(
+					wp.element.Fragment,
+					null,
+					el( C.TextControl, { label: t( 'Faixa no topo' ), value: carousel.event, __nextHasNoMarginBottom: true, onChange: ownField( 'event' ) } ),
+					el( C.TextareaControl, { label: t( 'Serviço do show ou resumo' ), help: t( 'Uma linha em branco separa os blocos.' ), value: carousel.details, rows: 8, __nextHasNoMarginBottom: true, onChange: ownField( 'details' ) } ),
 					captionBox()
 				) )
 			];
@@ -1014,13 +1141,14 @@
 		var isPicks = 'picks' === carousel.type;
 		var isInterview = 'interview' === carousel.type;
 		var isNews = 'news' === carousel.type;
+		var isDiscover = 'discover' === carousel.type;
 		var isSingles = 'singles' === carousel.type;
-		// Something is missing on a slide of a review, an interview or a news story.
-		var incomplete = isReview
-			? ! carousel.items[ 0 ].text || PHOTOS.review.some( function ( name ) { return ! carousel.items[ 0 ][ name ].img; } )
+		// Something is missing on a slide of a review, an interview, a news story or a Você Precisa Conhecer.
+		var incomplete = isReview || isDiscover
+			? ! carousel.items[ 0 ].text || ( isDiscover && ( ! carousel.items[ 0 ].more || ! carousel.details ) ) || PHOTOS[ carousel.type ].some( function ( name ) { return ! carousel.items[ 0 ][ name ].img; } )
 			: isNews ? ! carousel.headline || ! carousel.intro || ! carousel.details || ! carousel.photo.img || ! carousel.items[ 0 ].text || ! carousel.items[ 0 ].photo.img
 			: isInterview && ( ! carousel.intro || ! carousel.photo.img || carousel.items.some( function ( item ) { return ! item.quote || ! item.photo.img; } ) );
-		var missing = isReview || isInterview || isNews ? 0 : carousel.items.filter( function ( item ) {
+		var missing = isReview || isInterview || isNews || isDiscover ? 0 : carousel.items.filter( function ( item ) {
 			return ! item.text || ! item.cover.img || ( item.band && ! item.band.img );
 		} ).length;
 		var working = 'load' === busy || 'write' === busy || 'download' === busy;
@@ -1067,6 +1195,7 @@
 			isPicks ? picksSlides() : null,
 			isInterview ? interviewSlides() : null,
 			isNews ? newsSlides() : null,
+			isDiscover ? discoverSlides() : null,
 			! isSingles ? null : el(
 				'div',
 				{ className: 'uf-carousel__slide' },
@@ -1189,7 +1318,8 @@
 						review: t( 'Carrossel da resenha' ),
 						picks: t( 'Carrossel da Indispensáveis' ),
 						interview: t( 'Carrossel da entrevista' ),
-						news: t( 'Carrossel da notícia' )
+						news: t( 'Carrossel da notícia' ),
+						discover: t( 'Carrossel da Você Precisa Conhecer' )
 					}[ props.type ],
 					className: 'uf-carousel-modal',
 					shouldCloseOnClickOutside: false,
@@ -1208,7 +1338,7 @@
 				return config.types[ id ];
 			} );
 			// Same order as the server: a post in several of these categories gets the first carousel.
-			return [ 'singles', 'review', 'picks', 'interview', 'news' ].filter( function ( type ) {
+			return [ 'singles', 'review', 'picks', 'interview', 'discover', 'news' ].filter( function ( type ) {
 				return found.indexOf( type ) >= 0;
 			} )[ 0 ] || '';
 		}, [] );
