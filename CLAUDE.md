@@ -21,6 +21,7 @@ Custom WordPress theme and plugins for Under Floripa, a Brazilian music publicat
 
 ## Code conventions
 
+- The name is always written "Under Floripa", two words with capitals, in docs, pull requests and texts people read. Only folders, file names, code, addresses and the #UnderFloripa hashtag write it together.
 - Front-end text is Brazilian Portuguese. Code, comments, commit messages and docs are English.
 - Admin texts in the theme are written in Portuguese inside `__('…', 'underfloripa')` (or `esc_html__()` and the like), with the English version in the theme's `languages/en_US.l10n.php` in the same pull request (the album review fields' labels go there too; a new field's key goes in `inc/i18n.php`). Each user sees the language of their WordPress profile. Never put a text visitors see in that file: the public site stays in Portuguese.
 - The Events, Share and Revisor plugins work the same way: Portuguese in the code with the plugin's text domain, English in `languages/<text domain>-en_US.l10n.php`, loaded by `includes/i18n.php`. Scripts use `wp.i18n` (helper `t()`) and get the English texts from `uf_events_add_script_translations()`, `uf_share_add_script_translations()` or `uf_revisor_add_script_translations()`. The Editorial Desk plugin is the other way round: English in the code, Portuguese in its `.po`/`.mo`.
