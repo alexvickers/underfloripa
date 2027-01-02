@@ -1,9 +1,9 @@
 <?php
 
 /**
- * Plugin Name: Underfloripa Events
+ * Plugin Name: Under Floripa Events
  * Description: Gerencia e mostra os próximos shows e eventos no Under Floripa.
- * Version: 1.14.3
+ * Version: 1.14.4
  * Author: Alexandre Aimbiré
  * Text Domain: underfloripa-events
  * Domain Path: /languages

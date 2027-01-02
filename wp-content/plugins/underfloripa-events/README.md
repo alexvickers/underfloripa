@@ -2,7 +2,7 @@
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 
-- **Version:** 1.14.3 (see [Version history](#version-history))
+- **Version:** 1.14.4 (see [Version history](#version-history))
 - **Path:** `wp-content/plugins/underfloripa-events`
 - **Text domain:** `underfloripa-events`. Front-end text is Brazilian Portuguese. Admin texts are Portuguese too, or English for users whose WordPress profile language is English (see [Languages](#languages)).
 
@@ -141,7 +141,7 @@ Field groups live in `acf-json/` and load automatically. Change them in the Word
 
 | Group | Fields |
 | --- | --- |
-| Event ("Underfloripa Events") | `event_date` (date, stored `Ymd`), `doors_time`, `venue_post` (Venue), `min_age` (for example "18 Anos"), `is_festival`, `show_opening`, `show_tour`, `lineup`, `opening_acts`, `tour`, `link` (related article), `ticket_link`, `free_event`, `ticket_office` |
+| Event ("Under Floripa Events") | `event_date` (date, stored `Ymd`), `doors_time`, `venue_post` (Venue), `min_age` (for example "18 Anos"), `is_festival`, `show_opening`, `show_tour`, `lineup`, `opening_acts`, `tour`, `link` (related article), `ticket_link`, `free_event`, `ticket_office` |
 | Venue | `venue_address`, `venue_city` (City term) |
 | Event Details block | `selected_event` (list of Events) |
 

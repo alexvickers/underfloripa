@@ -52,7 +52,7 @@ if (! defined('ABSPATH')) {
 			<div class="nav-container site-container">
 				<div class="nav-left">
 					<a class="mini-logo" href="<?php echo home_url(); ?>" target="_self">
-						<img src="<?php echo get_template_directory_uri(); ?>/assets/img/logo-uf.svg" alt="Underfloripa logo icon" width="163" height="126" />
+						<img src="<?php echo get_template_directory_uri(); ?>/assets/img/logo-uf.svg" alt="Under Floripa" width="163" height="126" />
 					</a>
 					<?php wp_nav_menu([
 						'theme_location' => 'main_menu',
