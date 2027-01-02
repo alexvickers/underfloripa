@@ -11,9 +11,14 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 
 ### Changed
 
-- **Theme**: the menu and ads scripts (`header.js`, `lazy-ads.js`) are deferred, so the page and its main image no longer compete with them while it opens. Version 1.30.2. (#170)
-- **Events**: the same for the widget's script (`underfloripa-events.js`). Version 1.14.3. (#170)
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
+
+## [Theme 1.30.2 and Events 1.14.3] - 2027-01-01
+
+### Changed
+
+- **Theme**: the menu and ads scripts (`header.js`, `lazy-ads.js`) are deferred, so the page and its main image no longer compete with them while it opens. Version 1.30.2. (#170)
+- **Events**: the widget's script (`underfloripa-events.js`) is deferred, so the page and its main image no longer compete with it while it opens. Version 1.14.3. (#170)
 
 ## [Theme 1.30.1] - 2027-01-01
 
