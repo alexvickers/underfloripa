@@ -1,4 +1,4 @@
-# Underfloripa Events
+# Under Floripa Events
 
 Manages and displays upcoming concerts and events on [underfloripa.com.br](https://underfloripa.com.br): the agenda at `/agenda`, single event pages, a sidebar widget, an event details block for articles, and an importer that fills in draft events from ticket pages or pasted announcements.
 

@@ -12,6 +12,7 @@ The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Eac
 ### Changed
 
 - **Share**: the news carousel of a post with several shows uses only the one in Florianópolis or, without one there, the one in São Paulo, on the slides and in the texts and caption. Posts with neither keep all the dates. Version 1.8.2. (#156)
+- **Repo**: the name is written "Under Floripa" everywhere in the docs, and `CLAUDE.md` has the rule. (#171)
 
 ## [Theme 1.30.2 and Events 1.14.3] - 2027-01-01
 

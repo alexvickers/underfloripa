@@ -6,8 +6,8 @@ Only the custom theme and custom plugins live in this repository. WordPress core
 
 | Component | Path | Version |
 | --- | --- | --- |
-| Underfloripa theme | `wp-content/themes/underfloripa` | 1.30.2 |
-| [Underfloripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.3 |
+| Under Floripa theme | `wp-content/themes/underfloripa` | 1.30.2 |
+| [Under Floripa Events plugin](wp-content/plugins/underfloripa-events/README.md) | `wp-content/plugins/underfloripa-events` | 1.14.3 |
 | [Revisor Under Floripa plugin](wp-content/plugins/under-floripa-revisor/README.md) | `wp-content/plugins/under-floripa-revisor` | 1.5.0 |
 | [Compartilhar Under Floripa plugin](wp-content/plugins/underfloripa-share/README.md) | `wp-content/plugins/underfloripa-share` | 1.9.0 |
 | [Editorial Desk plugin](wp-content/plugins/underfloripa-editorial/README.md) | `wp-content/plugins/underfloripa-editorial` | 1.10.0 |
@@ -25,13 +25,13 @@ When a new custom plugin is added, give it a section under **Plugins** below, a 
 
 Changes go to production by uploading files to the server by hand. **Always upload the whole plugin or theme folder, never single files.** Files depend on each other: on 2026-12-19 an upload of the updated widget, block and theme files without the new `includes/helpers.php` took the whole site down with a critical error. Since #44 the events plugin's files load the helpers themselves, but a partial upload can still leave the code out of step.
 
-- **Theme and Underfloripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin; see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#deploying)).
+- **Theme and Under Floripa Events**: upload the whole folder from `main`, replacing the one on the server (or zip the folder and use Plugins › Adicionar novo › Enviar plugin › "Substituir a versão atual" for the plugin; see the [events plugin README](wp-content/plugins/underfloripa-events/README.md#deploying)).
 - **Compartilhar Under Floripa**: zip the whole `underfloripa-share` folder, with the carousel's art in `assets/carousel/art/` (not in this repository, see its README), and upload it in Plugins › Adicionar novo › Enviar plugin (first time: activate it).
 - **Editorial Desk**: the same, with the `underfloripa-editorial` folder. Activating it schedules the nightly priority refresh.
 - **Revisor Under Floripa**: build the zip with `bin/build-zip.sh` and upload it (see the [plugin's README](wp-content/plugins/under-floripa-revisor/README.md#dependencies-and-install)), because `vendor/` is not in git.
 - After uploading, open the home page, a post, `/agenda` and the admin to check that nothing broke.
 
-## Theme: Underfloripa
+## Theme: Under Floripa
 
 Custom lightweight theme (`wp-content/themes/underfloripa`, text domain `underfloripa`).
 
@@ -91,7 +91,7 @@ NODE_ENV=production npx gulp build   # minified, no source maps
 
 The plugins' admin texts follow each user's profile language (Usuários › Perfil › Idioma): Portuguese by default, English for users who pick it. Events, Compartilhar and Revisor keep their English texts in `languages/<text domain>-en_US.l10n.php`, loaded by `includes/i18n.php`.
 
-### Underfloripa Events
+### Under Floripa Events
 
 Manages and displays upcoming concerts and events (`wp-content/plugins/underfloripa-events`): the **Event** and **Venue** post types and **City** taxonomy, the agenda at `/agenda` with city and venue filters (`?cidade=<city slug>&local=<venue slug>`), this weekend's shows at `/agenda/fim-de-semana/`, the upcoming events widget, the Event Details block, Rank Math titles, past event pages with a "Este show já aconteceu" notice, São José grouped with Florianópolis on the agenda, a widget that remembers the visitor's city and offers "Perto de mim", and **Importar evento**, which creates draft events from ticket links or pasted text with Claude (through the Revisor plugin).
 
@@ -121,7 +121,7 @@ Only open work is listed here. Finished items are removed once they merge; what 
 
 **Where things stand (2027-01-01):** theme 1.30.2, Events 1.14.3, Revisor 1.5.0, Compartilhar Under Floripa 1.8.0 and Editorial Desk 1.10.0 are on the live site. The events plugin roadmap and website Phases A, B, C and E are done.
 
-This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Underfloripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
+This roadmap is for the website. Plugins with their own keep it in their README: [Editorial Desk](wp-content/plugins/underfloripa-editorial/README.md#roadmap) (paused while the editors try it) and [Under Floripa Events](wp-content/plugins/underfloripa-events/README.md#roadmap) (done, with its decisions).
 
 ### Suggested order
 
